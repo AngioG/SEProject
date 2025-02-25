@@ -21,7 +21,6 @@ public class User {
     private long id;
 
     @Column(nullable = false)
-    @JsonIgnore
     private String password;
 
     @Column(nullable = false, unique = true)
