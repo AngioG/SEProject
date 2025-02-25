@@ -1,6 +1,6 @@
 <script setup>
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
+import { defineComponent } from 'vue';
+import { RouterLink } from 'vue-router';  // Importa il RouterLink per la navigazione
 </script>
 
 <template>
@@ -8,12 +8,18 @@ import TheWelcome from './components/TheWelcome.vue'
     <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
 
     <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+      <h1>Product Management</h1>
+      <nav>
+        <!-- Link per navigare tra le diverse pagine -->
+        <RouterLink to="/products">Product List</RouterLink>
+        <RouterLink to="/products/new">Add Product</RouterLink>
+      </nav>
     </div>
   </header>
 
+  <!-- Visualizza i componenti in base alla route -->
   <main>
-    <TheWelcome />
+    <router-view></router-view>
   </main>
 </template>
 
@@ -25,6 +31,17 @@ header {
 .logo {
   display: block;
   margin: 0 auto 2rem;
+}
+
+nav {
+  margin-top: 1rem;
+}
+
+nav a {
+  margin-right: 1rem;
+  text-decoration: none;
+  color: #42b983;
+  font-weight: bold;
 }
 
 @media (min-width: 1024px) {
