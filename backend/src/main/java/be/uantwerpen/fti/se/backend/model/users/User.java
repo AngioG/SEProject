@@ -1,6 +1,5 @@
 package be.uantwerpen.fti.se.backend.model.users;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "se_user")
+@Table(name = "\"users\"")
 public class User {
     private static final String DEFAULT_EMAIL = "default@default.com";
     private static final String DEFAULT_PASSWORD = "default_password";
