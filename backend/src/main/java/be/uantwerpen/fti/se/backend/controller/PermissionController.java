@@ -35,7 +35,7 @@ public class PermissionController {
 
     @GetMapping("/User/{id}")
     public List<Permission> getUserPermissions(@PathVariable long id) {
-        throw new UnsupportedOperationException();
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not yet implemented");
     }
 
     @PostMapping("/{id}")

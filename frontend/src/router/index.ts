@@ -14,6 +14,28 @@ const routes = [
         ],
     },
     {
+        path: '/admin',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                name: 'Admin',
+                component: () => import('@/views/admin/Admin.vue'),
+            },
+        ],
+    },
+    {
+        path: '/permissions',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                name: 'Permissions',
+                component: () => import('@/views/permissions/Permissions.vue'),
+            },
+        ],
+    },
+    {
         path: '/login',
         name: 'Login',
         children: [],
@@ -34,7 +56,8 @@ router.beforeEach((to, from, next) => {
     // trying to access a restricted page + not logged in
     // redirect to login page
     if (authRequired && !authStore.isLoggedIn) {
-        return next('/login')
+        //TODO force login
+        //return next('/login')
     }
 
     next()
