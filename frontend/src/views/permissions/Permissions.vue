@@ -13,9 +13,6 @@
         Name
       </th>
       <th class="text-left">
-        Type
-      </th>
-      <th class="text-left">
         Actions
       </th>
     </tr>
@@ -27,7 +24,6 @@
     >
       <td>{{ p.id }}</td>
       <td>{{ p.name }}</td>
-      <td>{{ p.type }}</td>
       <td>
         <v-btn
             color="primary"
@@ -74,16 +70,10 @@ import config from "../../../config";
 import {ref} from "vue";
 import {Permission} from "@/models/Permission";
 import {useAuthStore} from "@/stores/AuthStore"
-import {useRoute, useRouter} from "vue-router";
-import {types} from "sass-embedded";
-import Null = types.Null;
-
-const route = useRoute();
-const router = useRouter();
 
 const permissions = ref<Array<Permission>>([]);
 const deleteDialog = ref<boolean>(false);
-let currentPermission = ref<Permission>(Null);
+let currentPermission = ref<Permission>(null);
 const authStore = useAuthStore();
 
 async function initData() {
@@ -100,7 +90,7 @@ initData();
 function getPermissions(id: number | undefined) {
   if (!id)
     return;
-  currentPermission = ref(permissions.find((p) => p.id === id));
+  currentPermission = ref(permissions.value.find((p) => p.id === id));
   if (!currentPermission.value)
     return;
 }
