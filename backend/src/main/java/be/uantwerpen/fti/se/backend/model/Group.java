@@ -34,6 +34,8 @@ public class Group {
         this.name = name;
     }
 
+    public Group() {}
+
     public long getId() {
         return id;
     }

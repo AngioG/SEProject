@@ -50,6 +50,8 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+
+
   async function load_user() {
     if (document.cookie.includes('jwt-token')) {
       const token = document.cookie.split('; ').find(row => row.startsWith('jwt-token='))?.split('=')[1]

@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class DatabaseLoader {
@@ -30,44 +31,39 @@ public class DatabaseLoader {
     }
 
     @PostConstruct
-    private void initPermissions() {
+    private void initDatabase() {
         List<Permission> defaultPermissions = Arrays.asList(
                 new Permission("see_permissions", ""),
-                new Permission("see_permissions", ""),
+                new Permission("manage_permissions", ""),
 
                 new Permission("manage_products", ""),
-                new Permission("add_batches", ""),
+                new Permission("manage_batches", ""),
 
                 new Permission("see_users", ""),
                 new Permission("manage_users", ""),
                 new Permission("manage_wallet", ""),
 
                 new Permission("see_groups", ""),
-                new Permission("mangae_groups", ""),
+                new Permission("manage_groups", ""),
 
                 new Permission("manage_projects", ""),
                 new Permission("manage_events", "")
         );
         permissionRepository.saveAll(defaultPermissions);
-    }
 
-    @PostConstruct
-    private void initGroups(){
+
         Group gr1 = new Group("Admins");
-        gr1.setPermissions(((List<Permission>) permissionRepository.findAll())
-                .stream()
-                .toList());
+        gr1.setPermissions(((List<Permission>) permissionRepository.findAll()));
         groupRepository.save(gr1);
-    }
 
-    @PostConstruct
-    private void initUsers() {
+
         //Initialize the database with users
         User u1 = new User("john.doe@uantwerpen.be", passwordEncoder.encode("password"), "Jhon", "Doe");
         userRepository.save(u1);
         User u2 = new User("dieter.balemans@uantwerpen.be", passwordEncoder.encode("password"), "Dieter", "Balemans");
         userRepository.save(u2);
         User admin = new User("admin", passwordEncoder.encode("admin"), "Admin", "Admin");
+        admin.setGroups(((List<Group>) groupRepository.findAll()).stream().collect(Collectors.toSet()));
         userRepository.save(admin);
     }
 

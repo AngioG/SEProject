@@ -33,6 +33,11 @@ const routes = [
                 name: 'Permissions',
                 component: () => import('@/views/permissions/Permissions.vue'),
             },
+            {
+                path: ':id',
+                name: 'ViewPermissions',
+                component: () => import('@/views/permissions/View.vue'),
+            },
         ],
     },
     {
@@ -81,7 +86,10 @@ router.beforeEach((to, from, next) => {
         //return next('/login')
     }
 
-    next()
+    next();
+})
+
+router.afterEach((to, from, next) => {
 })
 
 export default router

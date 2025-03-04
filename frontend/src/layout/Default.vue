@@ -1,15 +1,15 @@
 <template>
   <v-app id="inspire">
     <v-app-bar>
-      <v-btn style="height: inherit" href="./">
+      <v-btn style="height: inherit" href="/">
         <v-icon icon="mdi-home"></v-icon>
         HOME
       </v-btn>
-      <v-btn style="height: inherit" href="./admin">
+      <v-btn style="height: inherit" href="/admin">
         <v-icon icon="mdi-wrench"></v-icon>
         ADMIN
       </v-btn>
-      <v-btn style="height: inherit" href="./products">
+      <v-btn style="height: inherit" href="/products">
         <v-icon icon="mdi-currency-usd"></v-icon>
         PRODUCTS
       </v-btn>
