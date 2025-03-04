@@ -45,6 +45,15 @@
             href="/home"
         ></v-card>
       </v-col>
+      <v-col cols="12" md="4">
+        <v-card
+            prepend-icon="mdi-application"
+            title="Manage Projects"
+            text="Go to the project management panel"
+            hover
+            href="/projects"
+        ></v-card>
+      </v-col>
 
     </v-row>
 </template>

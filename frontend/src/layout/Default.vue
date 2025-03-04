@@ -13,6 +13,11 @@
         <v-icon icon="mdi-currency-usd"></v-icon>
         PRODUCTS
       </v-btn>
+      <v-btn style="height: inherit" href="./projects">
+<!--        TODO : Change so it doesn't add up like ./projects/projects-->
+        <v-icon icon="mdi-application"></v-icon>
+        PROJECTS
+      </v-btn>
       <v-spacer></v-spacer>
       <v-avatar v-if="authStore.isLoggedIn"
           class="me-10 ms-4"

@@ -62,6 +62,38 @@ const routes = [
         children: [],
         component: () => import('@/views/auth/Login.vue'),
     },
+    {
+        path: '/projects',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                name: 'Projects',
+                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/Projects.vue')
+            },
+            {
+                path:'edit/:id',
+                name: 'Edit Projects',
+                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectEdit')
+            },
+            {
+                path:':id',
+                name: 'View Projects',
+                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectView')
+            }
+        ]
+    },
+    // {
+    //     path: '/projects/:id',
+    //     component: () => import('@/layout/Default.vue'),
+    //     children: [
+    //         {
+    //             path:'',
+    //             name: 'Edit Projects',
+    //             component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectEdit')
+    //         }
+    //     ]
+    // }
 ]
 
 const router = createRouter({

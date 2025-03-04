@@ -1,0 +1,136 @@
+<script setup lang="ts">
+
+import {Project} from "@/models/Project.js";
+import {ref} from "vue";
+import axios from "axios";
+import config from "../../../config";
+import {useAuthStore} from "@/stores/AuthStore";
+
+const authStore = useAuthStore();
+const projects = ref<Array<Project>>([])
+const deleteProjectId = ref<number>();
+const deleteDialog = ref<boolean>(false);
+const showError = ref<boolean>(false);
+const errorMessage = ref<string>("");
+
+async function initData() {
+  const res = await axios.get(config["API_URL"] + "/projects", {headers: authStore.authHeader()});
+  if(res && res.data)
+  {
+    projects.value = res.data;
+    console.log(projects.value)
+  }
+  else
+  {
+    projects.value = [];
+    console.log("No data returned from API: " + res.status)
+  }
+}
+initData();
+
+function deleteProject(id: number | undefined) {
+  if(!id) {
+    return;
+  }
+  axios.delete(config["API_URL"] + "/projects/" + id, {headers: authStore.authHeader()})
+      .then(() => {
+        initData();
+        deleteDialog.value = false;
+      })
+      .catch((err) => {
+        deleteDialog.value = false;
+        showError.value = true;
+        if(err.response.data.message) {
+          errorMessage.value = err.response.data.message;
+        }
+      });
+}
+
+</script>
+
+<template>
+  <v-alert
+      v-model="showError"
+      border="start"
+      variant="tonal"
+      closable
+      close-label="Close Alert"
+      color="error"
+      :title="errorMessage"
+  ></v-alert>
+  <div class="pa-5">
+    <div class="d-flex justify-space-between">
+      <h2>Projects</h2>
+      <v-btn
+          color="primary"
+          :to="'/projects/edit/new'"
+      > Create Project
+      </v-btn>
+    </div>
+
+    <p>Here is a list of your projects:</p>
+
+    <v-table>
+      <thead>
+      <tr>
+        <th class="text-left">ID</th>
+        <th class="text-left">NAME</th>
+        <th class="text-left">STATUS</th>
+        <th class="text-right">EDIT</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr
+          v-for="project in projects"
+          :key="project.id"
+      >
+        <td>{{ project.id }}</td>
+        <td>{{ project.name }}</td>
+        <td>{{ project.status }}</td>
+        <td class="text-right">
+          <v-btn
+              class="ml-1 ml-xs-0"
+              color="primary"
+              icon="mdi-eye-outline"
+              size="x-small"
+              :to="'/projects/' + project.id"
+          ></v-btn>
+          <v-btn
+              class="ml-1 ml-xs-0"
+              color="primary"
+              icon="mdi-pencil"
+              size="x-small"
+              :to="'/projects/edit/' + project.id"
+          ></v-btn>
+          <v-btn
+              class="ml-1 ml-xs-0"
+              color="error"
+              icon="mdi-delete"
+              size="x-small"
+              @click="deleteDialog = true; deleteProjectId = project.id"
+          ></v-btn>
+        </td>
+      </tr>
+      </tbody>
+    </v-table>
+
+    <v-dialog
+        v-model="deleteDialog"
+        max-width="300"
+    >
+      <v-card>
+        <v-card-text>
+          Are you sure you want to delete this project?
+        </v-card-text>
+        <v-card-actions>
+          <v-btn color="error" @click="deleteProject(deleteProjectId)">Confirm</v-btn>
+          <v-btn color="secondary" @click="deleteDialog = false">Cancel</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+  </div>
+</template>
+
+<style scoped>
+
+</style>
