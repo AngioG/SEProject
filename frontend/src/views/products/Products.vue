@@ -1,60 +1,44 @@
-<script setup>
-import { defineComponent } from 'vue';
-import { RouterLink } from 'vue-router';  // Importa il RouterLink per la navigazione
+<script lang="ts" setup>
+import { ref, onMounted } from 'vue';
+import axios from 'axios';
+
+const products = ref([]);
+
+const fetchProducts = async () => {
+  try {
+    const response = await axios.get('/api/products'); // Endpoint backend
+    products.value = response.data;
+  } catch (error) {
+    console.error('Error fetching products:', error);
+  }
+};
+
+onMounted(fetchProducts);
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+  <v-container>
+    <v-toolbar color="primary">
+      <v-icon icon="mdi-package-variant" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Product Management</v-toolbar-title>
+    </v-toolbar>
 
-    <div class="wrapper">
-      <h1>Product Management</h1>
-      <nav>
-        <!-- Link per navigare tra le diverse pagine-->
-        <RouterLink to="/products">Product List</RouterLink>
-        <RouterLink to="/products/new">Add Product</RouterLink>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Visualizza i componenti in base alla route -->
-  <main>
-    <router-view></router-view>
-  </main>
+    <v-row>
+      <v-col cols="12">
+        <v-card>
+          <v-card-title>Product List</v-card-title>
+          <v-data-table :items="products" :headers="[
+            { text: 'Name', value: 'name' },
+            { text: 'Quantity', value: 'quantity' },
+            { text: 'Actions', value: 'actions', sortable: false }
+          ]">
+            <template v-slot:item.actions="{ item }">
+              <v-btn color="blue" icon="mdi-pencil" @click="$router.push(`/products/edit/${item.id}`)"></v-btn>
+              <v-btn color="red" icon="mdi-delete" @click="deleteProduct(item.id)"></v-btn>
+            </template>
+          </v-data-table>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
-
-<style>
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-nav {
-  margin-top: 1rem;
-}
-
-nav a {
-  margin-right: 1rem;
-  text-decoration: none;
-  color: #42b983;
-  font-weight: bold;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-}
-</style>
