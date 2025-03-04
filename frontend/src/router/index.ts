@@ -36,6 +36,17 @@ const routes = [
         ],
     },
     {
+        path: '/products',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                name: 'Products',
+                component: () => import('@/views/products/Products.vue'),
+            },
+        ],
+    },
+    {
         path: '/login',
         name: 'Login',
         children: [],
