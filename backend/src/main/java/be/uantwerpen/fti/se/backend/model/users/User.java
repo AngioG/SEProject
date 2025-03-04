@@ -4,6 +4,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import be.uantwerpen.fti.se.backend.model.Role;
+
+import java.util.HashSet;
+import java.util.Set;
+
 
 @Getter
 @Setter
@@ -14,6 +19,7 @@ public class User {
     private static final String DEFAULT_PASSWORD = "default_password";
     private static final String DEFAULT_FIRSTNAME = "default_firstname";
     private static final String DEFAULT_LASTNAME = "default_lastname";
+    private static final Set<Role> DEFAULT_ROLES = new HashSet<>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -33,6 +39,14 @@ public class User {
 
     @Column
     private int imagineCoinBalance;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "USER_ROLE",
+            joinColumns = {@JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)},
+            inverseJoinColumns = {@JoinColumn(name = "role_id", referencedColumnName = "id", nullable = false)}
+    )
+    private Set<Role> roles;
 
     public User(String email, String password, String firstName, String lastName) {
         this.email = email;
