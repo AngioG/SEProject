@@ -112,7 +112,6 @@ async function save()
 
     <v-text-field
         v-model="project.description"
-        :counter="30"
         :error-messages="fieldErrors.get('description')"
         label="Project description"
         required
