@@ -22,6 +22,17 @@ const routes = [
                 name: 'Admin',
                 component: () => import('@/views/admin/Admin.vue'),
             },
+            {
+                path: '/users',
+                name: 'user management',
+                component: () => import('@/views/admin/UserManagement.vue'),
+            },
+            {
+                path: '/addUser',
+                name: 'add user',
+                children: [],
+                component: () => import('@/components/UserForm.vue'),
+            }
         ],
     },
     {
@@ -61,12 +72,6 @@ const routes = [
         name: 'Login',
         children: [],
         component: () => import('@/views/auth/Login.vue'),
-    },
-    {
-        path: '/users',
-        name: 'user management',
-        children: [],
-        component: () => import('@/views/admin/UserManagement.vue'),
     },
 ]
 
