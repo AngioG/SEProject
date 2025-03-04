@@ -10,7 +10,7 @@
         ADMIN
       </v-btn>
       <v-btn style="height: inherit" href="./products">
-        <v-icon icon="mdi-can"></v-icon>
+        <v-icon icon="mdi-currency-usd"></v-icon>
         PRODUCTS
       </v-btn>
       <v-spacer></v-spacer>

@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router';
+/*import { createRouter, createWebHistory } from 'vue-router';
 import ProductList from './components/ProductList.vue';
 import ProductForm from './components/ProductForm.vue';
 
@@ -25,4 +25,4 @@ const router = createRouter({
     routes,
 });
 
-export default router;
+//export default routerProducts;*/

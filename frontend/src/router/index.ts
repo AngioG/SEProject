@@ -43,7 +43,17 @@ const routes = [
                 path: '',
                 name: 'Products',
                 component: () => import('@/views/products/Products.vue'),
+            },/*
+            {
+                path: '/new',
+                name: 'AddProduct',
+                component: ProductForm,
             },
+            {
+                path: '/:id/edit',
+                name: 'EditProduct',
+                component: ProductForm,
+            },*/
         ],
     },
     {
