@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .cors((cors) -> cors
                         .configurationSource(request -> {
                                     var corsConf = new CorsConfiguration();
-                                    corsConf.setAllowedOrigins(List.of("http://localhost:3000", "http://127.0.0.1:3000"));
+                                    corsConf.setAllowedOrigins(List.of("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8080"));
                                     corsConf.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                                     corsConf.setAllowedHeaders(List.of("*"));
                                     return corsConf;
@@ -46,12 +46,17 @@ public class SecurityConfig {
                 .authorizeHttpRequests(requests -> {
                     requests.requestMatchers("/auth/**").permitAll();
                     requests.requestMatchers("/swagger-ui/**").permitAll();
-                    //requests.requestMatchers("/h2-console/**").permitAll();
+                    requests.requestMatchers("/h2-console/**").permitAll();
                     requests.requestMatchers("/v3/api-docs/**").permitAll();
                     requests.requestMatchers("/error").anonymous(); // To allow error messages to be shown
                     requests.anyRequest().authenticated();
                 })
                 .csrf(AbstractHttpConfigurer::disable)
+                .headers(httpSecurityHeadersConfigurer -> {
+                    httpSecurityHeadersConfigurer.frameOptions(frameOptionsConfig -> {
+                        frameOptionsConfig.disable();
+                    });
+                })
                 .exceptionHandling((exceptionHandling) ->
                         exceptionHandling
                                 .authenticationEntryPoint((request, response, authException) ->
@@ -62,27 +67,29 @@ public class SecurityConfig {
                         sessionManagement
                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         http.addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class);
-        ;
         return http.build();
     }
-
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
+/*
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable()) // Disable CSRF for stateless REST APIs
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS)) // Stateless session management
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/public/**").permitAll() // Allow unauthenticated access to specific paths
+                        .requestMatchers("/**").permitAll() // Allow unauthenticated access to specific paths
                         .anyRequest().permitAll() // For now other request don't need authentication either
                 );
 
         return http.build();
     }
+*/
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+
+    @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }

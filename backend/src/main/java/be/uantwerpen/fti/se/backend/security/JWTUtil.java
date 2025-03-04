@@ -1,7 +1,7 @@
 package be.uantwerpen.fti.se.backend.security;
 
-import be.uantwerpen.fti.se.backend.model.DTOs.UserJWTDTO;
 import be.uantwerpen.fti.se.backend.model.Permission;
+import be.uantwerpen.fti.se.backend.model.users.User;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class JWTUtil {
@@ -20,13 +22,14 @@ public class JWTUtil {
     @Value("${jwt_secret}")
     private String secret;
 
-    public String generateToken(UserJWTDTO user) throws IllegalArgumentException, JWTCreationException {
-        List<String> permissions = user.getPermssions().stream()
-                .map(Permission::getName).toList();
+    public String generateToken(User user) throws IllegalArgumentException, JWTCreationException {
+        Set<Permission> permissions = user.getGroups().stream()
+                .flatMap(group -> group.getPermissions().stream()).collect(Collectors.toSet());
+        List<String> permissionNames = permissions.stream().map(Permission::getName).toList();
         return JWT.create()
                 .withSubject("User Details")
                 .withClaim("email", user.getEmail())
-                .withClaim("permissions", permissions)
+                .withClaim("permissions", permissionNames)
                 .withIssuedAt(new Date())
                 .withExpiresAt(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24)) // expires in 24 hours
                 .withIssuer("ImagineFrame")

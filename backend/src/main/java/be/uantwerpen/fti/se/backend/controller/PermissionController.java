@@ -26,7 +26,7 @@ public class PermissionController {
         permissionRepository.save(newPermission);
     }
 
-    @GetMapping("/All")
+    @GetMapping("/all")
     public List<Permission> getAllPermissions() {
         return ((List<Permission>) permissionRepository.findAll())
                 .stream()

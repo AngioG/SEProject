@@ -1,6 +1,8 @@
 package be.uantwerpen.fti.se.backend.security;
 
 import be.uantwerpen.fti.se.backend.model.Permission;
+import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -26,7 +28,7 @@ public class IFUserDetailsService implements UserDetailsService {
         User user = userRes.get();
         // Get list of user privileges
         Set<Permission> privileges = user.getGroups().stream()
-                .flatMap(group -> group.getPrivileges().stream()).collect(Collectors.toSet());
+                .flatMap(group -> group.getPermissions().stream()).collect(Collectors.toSet());
         Set<SimpleGrantedAuthority> grantedAuthorities = privileges.stream()
                 .map(privilege -> new SimpleGrantedAuthority(privilege.getName())).collect(Collectors.toSet());
         return new org.springframework.security.core.userdetails.User(
