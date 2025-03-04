@@ -5,16 +5,15 @@
         <v-icon icon="mdi-home"></v-icon>
         HOME
       </v-btn>
-      <v-btn style="height: inherit" href="./admin">
+      <v-btn style="height: inherit" href="/admin">
         <v-icon icon="mdi-wrench"></v-icon>
         ADMIN
       </v-btn>
-      <v-btn style="height: inherit" href="./products">
+      <v-btn style="height: inherit" href="/products">
         <v-icon icon="mdi-currency-usd"></v-icon>
         PRODUCTS
       </v-btn>
-      <v-btn style="height: inherit" href="./projects">
-<!--        TODO : Change so it doesn't add up like ./projects/projects-->
+      <v-btn style="height: inherit" href="/projects">
         <v-icon icon="mdi-application"></v-icon>
         PROJECTS
       </v-btn>
