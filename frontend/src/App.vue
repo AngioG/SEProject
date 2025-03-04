@@ -23,10 +23,7 @@ import { RouterLink } from 'vue-router';  // Importa il RouterLink per la naviga
   </main>
 </template>
 
-<style scoped>
-header {
-  line-height: 1.5;
-}
+<script lang="ts" setup>
 
 .logo {
   display: block;
