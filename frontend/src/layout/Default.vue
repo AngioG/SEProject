@@ -9,6 +9,10 @@
         <v-icon icon="mdi-wrench"></v-icon>
         ADMIN
       </v-btn>
+      <v-btn style="height: inherit" href="./products">
+        <v-icon icon="mdi-can"></v-icon>
+        PRODUCTS
+      </v-btn>
       <v-spacer></v-spacer>
       <v-avatar v-if="authStore.isLoggedIn"
           class="me-10 ms-4"
