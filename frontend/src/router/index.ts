@@ -62,6 +62,12 @@ const routes = [
         children: [],
         component: () => import('@/views/auth/Login.vue'),
     },
+    {
+        path: '/users',
+        name: 'user management',
+        children: [],
+        component: () => import('@/views/admin/UserManagement.vue'),
+    },
 ]
 
 const router = createRouter({
