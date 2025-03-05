@@ -37,7 +37,6 @@
   </v-row>
 
   <v-row style="margin-top:3%;margin-right:10%;margin-left:10%;">
-
     <v-col cols="auto">
       <v-btn size="x-large"
              color="primary"

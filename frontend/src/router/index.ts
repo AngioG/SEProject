@@ -41,6 +41,27 @@ const routes = [
         ],
     },
     {
+        path: '/profile',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                component: () => import('@/views/users/Edit/Options.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'Profile',
+                        component: () => import('@/views/users/Edit/Profile.vue'),
+                    },
+                    {
+                        path: 'password',
+                        name: 'Change Password',
+                        component: () => import('@/views/users/Edit/ChangePassword.vue'),
+                    }
+                ],
+            },]
+    },
+    {
         path: '/products',
         component: () => import('@/layout/Default.vue'),
         children: [
@@ -82,8 +103,7 @@ router.beforeEach((to, from, next) => {
     // trying to access a restricted page + not logged in
     // redirect to login page
     if (authRequired && !authStore.isLoggedIn) {
-        //TODO force login
-        //return next('/login')
+        return next('/login')
     }
 
     next();
