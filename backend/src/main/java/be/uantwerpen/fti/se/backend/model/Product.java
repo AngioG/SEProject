@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -17,9 +18,9 @@ public class Product {
     private double price;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Batch> batches;
 
-    // Costruttori
     public Product() {}
 
     public Product(String name, String description, double price) {
@@ -28,7 +29,7 @@ public class Product {
         this.price = price;
     }
 
-    // Getters e Setters
+    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

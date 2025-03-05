@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import {useAuthStore} from "@/stores/AuthStore";
 
 const routes = [
     {
@@ -22,6 +21,22 @@ const routes = [
                 name: 'Admin',
                 component: () => import('@/views/admin/Admin.vue'),
             },
+            {
+                path: 'products',
+                name: 'AdminProducts',
+                component: () => import('@/views/products/Products.vue'),
+            },
+            {
+                path: 'products/new',
+                name: 'AdminAddProduct',
+                component: () => import('@/views/products/ProductForm.vue'),
+            },
+            {
+                path: 'products/:id/edit',
+                name: 'AdminEditProduct',
+                component: () => import('@/views/products/ProductForm.vue'),
+                props: true,
+            },
         ],
     },
     {
@@ -33,27 +48,6 @@ const routes = [
                 name: 'Permissions',
                 component: () => import('@/views/permissions/Permissions.vue'),
             },
-        ],
-    },
-    {
-        path: '/products',
-        component: () => import('@/layout/Default.vue'),
-        children: [
-            {
-                path: '',
-                name: 'Products',
-                component: () => import('@/views/products/Products.vue'),
-            },/*
-            {
-                path: '/new',
-                name: 'AddProduct',
-                component: ProductForm,
-            },
-            {
-                path: '/:id/edit',
-                name: 'EditProduct',
-                component: ProductForm,
-            },*/
         ],
     },
     {
@@ -69,19 +63,4 @@ const router = createRouter({
     routes,
 })
 
-router.beforeEach((to, from, next) => {
-    const publicPages = ['/login', '/', '/home']
-    const authRequired = !publicPages.includes(to.path)
-    const authStore = useAuthStore()
-
-    // trying to access a restricted page + not logged in
-    // redirect to login page
-    if (authRequired && !authStore.isLoggedIn) {
-        //TODO force login
-        //return next('/login')
-    }
-
-    next()
-})
-
-export default router
+export default router;
