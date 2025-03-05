@@ -21,13 +21,11 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
-                .headers(headers -> headers.frameOptions().disable())
-                .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
+                .csrf(csrf -> csrf.disable()) // Disable CSRF for stateless REST APIs
+                .sessionManagement(session -> session.sessionCreationPolicy(STATELESS)) // Stateless session management
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers("/public/**").permitAll()
-                        .anyRequest().permitAll()
+                        .requestMatchers("/public/**").permitAll() // Allow unauthenticated access to specific paths
+                        .anyRequest().permitAll() // For now other request don't need authentication either
                 );
 
         return http.build();
