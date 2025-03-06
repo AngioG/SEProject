@@ -58,9 +58,10 @@ const router = useRouter()
 const authStore = useAuthStore()
 
 function login(){
-authStore.login(new UserCredentials(email.value, password.value)).then(() => {
-console.log('login success')
-router.push('/')
+  const loginCredentials = new UserCredentials(email.value, password.value)
+authStore.login(loginCredentials).then(() => {
+    console.log('login success')
+    router.push('/')
 }).catch(() => {
 console.log('login error')
 showError.value = true

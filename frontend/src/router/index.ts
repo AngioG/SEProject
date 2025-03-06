@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import {useAuthStore} from "@/stores/AuthStore";
 
 const routes = [
     {
@@ -50,7 +49,33 @@ const routes = [
                 name: 'Permissions',
                 component: () => import('@/views/permissions/Permissions.vue'),
             },
+            {
+                path: ':id',
+                name: 'ViewPermissions',
+                component: () => import('@/views/permissions/View.vue'),
+            },
         ],
+    },
+    {
+        path: '/profile',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                component: () => import('@/views/users/Edit/Options.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'Profile',
+                        component: () => import('@/views/users/Edit/Profile.vue'),
+                    },
+                    {
+                        path: 'password',
+                        name: 'Change Password',
+                        component: () => import('@/views/users/Edit/ChangePassword.vue'),
+                    }
+                ],
+            },]
     },
     {
         path: '/products',
@@ -94,11 +119,13 @@ router.beforeEach((to, from, next) => {
     // trying to access a restricted page + not logged in
     // redirect to login page
     if (authRequired && !authStore.isLoggedIn) {
-        //TODO force login
-        //return next('/login')
+        return next('/login')
     }
 
-    next()
+    next();
+})
+
+router.afterEach((to, from, next) => {
 })
 
 export default router

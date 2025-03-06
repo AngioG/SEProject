@@ -5,6 +5,7 @@ import be.uantwerpen.fti.se.backend.service.BatchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,11 +22,13 @@ public class BatchController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('manage_batches')")
     public ResponseEntity<Batch> createBatch(@RequestBody Batch batch) {
         return new ResponseEntity<>(batchService.createBatch(batch), HttpStatus.CREATED);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('manage_batches')")
     public ResponseEntity<?> deleteBatch(@PathVariable Long id) {
         batchService.deleteBatch(id);
         return ResponseEntity.ok().build();
