@@ -1,15 +1,21 @@
 <template>
   <v-app id="inspire">
     <v-app-bar>
-      <v-btn style="height: inherit" href="./">
+      <v-btn style="height: inherit" href="/">
         <v-icon icon="mdi-home"></v-icon>
         HOME
       </v-btn>
-      <v-btn style="height: inherit" href="/admin">
+      <v-btn
+          style="height: inherit"
+          href="/admin"
+          v-if="authStore.isLoggedIn">
         <v-icon icon="mdi-wrench"></v-icon>
         ADMIN
       </v-btn>
-      <v-btn style="height: inherit" href="/products">
+      <v-btn
+          style="height: inherit"
+          href="/products"
+          v-if="authStore.isLoggedIn">
         <v-icon icon="mdi-currency-usd"></v-icon>
         PRODUCTS
       </v-btn>
@@ -21,8 +27,10 @@
       <v-avatar v-if="authStore.isLoggedIn"
           class="me-10 ms-4"
           color="grey-darken-1"
-          size="32"
-      ></v-avatar>
+          size="40" @click="router.push('/profile')"
+      >
+        <v-icon icon="mdi-account-circle"></v-icon>
+      </v-avatar>
       <v-btn v-if="authStore.isLoggedIn"
           style="background-color:red;
                   margin-right: 10px"
@@ -52,7 +60,7 @@
 
 <script lang="ts" setup>
 import {useAuthStore} from "@/stores/AuthStore";
+import router from "@/router";
 
 const authStore = useAuthStore()
-
 </script>

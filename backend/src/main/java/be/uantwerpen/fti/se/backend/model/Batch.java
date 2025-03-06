@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -12,13 +13,13 @@ public class Batch {
 
     @ManyToOne
     @JoinColumn(name = "product_id", nullable = false)
+    @JsonBackReference
     private Product product;
 
     private int quantity;
     private double purchasePrice;
     private LocalDateTime purchaseDate;
 
-    // Costruttori
     public Batch() {}
 
     public Batch(Product product, int quantity, double purchasePrice, LocalDateTime purchaseDate) {
@@ -28,7 +29,6 @@ public class Batch {
         this.purchaseDate = purchaseDate;
     }
 
-    // Getters e Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

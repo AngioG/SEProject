@@ -4,6 +4,7 @@ import be.uantwerpen.fti.se.backend.model.DTOs.PermissionEditDTO;
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "\"permissions\"")
 public class Permission {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -14,6 +15,7 @@ public class Permission {
 
     @Column
     private String description;
+
     public Permission() {
     }
 
