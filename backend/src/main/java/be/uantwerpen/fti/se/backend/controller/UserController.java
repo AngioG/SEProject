@@ -59,6 +59,7 @@ public class UserController {
     }
 
     @PostMapping("/edit_with_password/{id}")
+    @PreAuthorize("hasAuthority('manage_users')")
     public void updateUser(@PathVariable Long id, @RequestBody UserEditDto user) throws ResponseStatusException{
         logger.info("POST: /users/edit_with_password/{}", id);
         User existingUser =userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
@@ -66,6 +67,7 @@ public class UserController {
     }
 
     @PostMapping("/edit_without_password/{id}")
+    @PreAuthorize("hasAuthority('manage_users')")
     public void updateUserNoPw(@PathVariable Long id, @RequestBody UserEditNoPwDto user) throws ResponseStatusException{
         logger.info("POST: /users/edit_without_password/{}", id);
         User existingUser =userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
