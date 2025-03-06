@@ -5,6 +5,7 @@ import be.uantwerpen.fti.se.backend.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,12 +32,14 @@ public class ProductController {
 
     // Crea un nuovo prodotto
     @PostMapping
+    @PreAuthorize("hasAuthority('manage_products')")
     public ResponseEntity<Product> createProduct(@RequestBody Product product) {
         return new ResponseEntity<>(productService.createProduct(product), HttpStatus.CREATED);
     }
 
     // Aggiorna un prodotto esistente
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('manage_products')")
     public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody Product product) {
         Product updatedProduct = productService.updateProduct(id, product);
         return updatedProduct != null ? ResponseEntity.ok(updatedProduct) : ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -44,6 +47,7 @@ public class ProductController {
 
     // Elimina un prodotto
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('manage_products')")
     public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
         boolean deleted = productService.deleteProduct(id);
         return deleted ? ResponseEntity.ok().build() : ResponseEntity.status(HttpStatus.NOT_FOUND).build();

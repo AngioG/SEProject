@@ -48,6 +48,53 @@ const routes = [
                 name: 'Permissions',
                 component: () => import('@/views/permissions/Permissions.vue'),
             },
+            {
+                path: ':id',
+                name: 'ViewPermissions',
+                component: () => import('@/views/permissions/View.vue'),
+            },
+        ],
+    },
+    {
+        path: '/profile',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                component: () => import('@/views/users/Edit/Options.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'Profile',
+                        component: () => import('@/views/users/Edit/Profile.vue'),
+                    },
+                    {
+                        path: 'password',
+                        name: 'Change Password',
+                        component: () => import('@/views/users/Edit/ChangePassword.vue'),
+                    }
+                ],
+            },]
+    },
+    {
+        path: '/products',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                name: 'Products',
+                component: () => import('@/views/products/Products.vue'),
+            },/*
+            {
+                path: '/new',
+                name: 'AddProduct',
+                component: ProductForm,
+            },
+            {
+                path: '/:id/edit',
+                name: 'EditProduct',
+                component: ProductForm,
+            },*/
         ],
     },
     {
@@ -63,4 +110,21 @@ const router = createRouter({
     routes,
 })
 
-export default router;
+router.beforeEach((to, from, next) => {
+    const publicPages = ['/login', '/', '/home']
+    const authRequired = !publicPages.includes(to.path)
+    const authStore = useAuthStore()
+
+    // trying to access a restricted page + not logged in
+    // redirect to login page
+    if (authRequired && !authStore.isLoggedIn) {
+        return next('/login')
+    }
+
+    next();
+})
+
+router.afterEach((to, from, next) => {
+})
+
+export default router

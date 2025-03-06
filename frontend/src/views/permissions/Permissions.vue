@@ -3,8 +3,14 @@
     <v-icon icon="mdi-key" style="margin-left:2%"></v-icon>
     <v-toolbar-title>Permission Panel</v-toolbar-title>
   </v-toolbar>
-  <v-table>
-    <thead>
+  <v-table
+      height = "400px"
+      fixed-header
+      hover
+      style="margin-left: 5%; margin-right: 5%;
+              font-size: large"
+  >
+    <thead style="font-size: larger">
     <tr>
       <th class="text-left">
         Id
@@ -13,7 +19,7 @@
         Name
       </th>
       <th class="text-left">
-        Actions
+        Description
       </th>
     </tr>
     </thead>
@@ -21,46 +27,18 @@
     <tr
         v-for="p in permissions"
         :key="p.id"
+        @click="view(p.id)"
     >
       <td>{{ p.id }}</td>
       <td>{{ p.name }}</td>
-      <td>
-        <v-btn
-            color="primary"
-            icon="mdi-pencil"
-            size="x-small"
-            :to="'/permissions/' + p.id"
-        >
-        </v-btn>
-        <v-btn
-            class="ml-1 ml-xs-0"
-            color="error"
-            icon="mdi-delete"
-            size="x-small"
-            @click="deleteDialog = true;
-                      getPermissions(p.id);"
-        >
-        </v-btn>
+      <td>{{ p.description.length < 30
+          ? p.description
+        : p.description.substring(0, 30) + "..."}}
       </td>
     </tr>
     </tbody>
   </v-table>
 
-  <v-dialog
-      v-model="deleteDialog"
-      max-width="300"
-  >
-    <v-card>
-      <v-card-text>
-        Are you sure you want to delete the permission {{ currentPermission.name }}?
-        This action cannot be undone. It's recommended to not perform this action.
-      </v-card-text>
-      <v-card-actions>
-        <v-btn color="error" @click="deleteUser(currentPermission.id)">Confirm</v-btn>
-        <v-btn color="secondary" @click="deleteDialog = false">Cancel</v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
 </template>
 
 <script lang="ts" setup>
@@ -70,10 +48,9 @@ import config from "../../../config";
 import {ref} from "vue";
 import {Permission} from "@/models/Permission";
 import {useAuthStore} from "@/stores/AuthStore"
+import router from "@/router";
 
 const permissions = ref<Array<Permission>>([]);
-const deleteDialog = ref<boolean>(false);
-let currentPermission = ref<Permission>(null);
 const authStore = useAuthStore();
 
 async function initData() {
@@ -87,25 +64,8 @@ async function initData() {
 }
 initData();
 
-function getPermissions(id: number | undefined) {
-  if (!id)
-    return;
-  currentPermission = ref(permissions.value.find((p) => p.id === id));
-  if (!currentPermission.value)
-    return;
-}
 
-function deleteUser(id: number | undefined) {
-  if(!id) {
-    return;
-  }
-  axios.delete(config["API_URL"] + "/permissions/" + id, {headers: authStore.authHeader()})
-      .then(() => {
-        initData();
-        deleteDialog.value = false;
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+function view(id: number | undefined) {
+  router.push('/permissions/' + id);
 }
 </script>
