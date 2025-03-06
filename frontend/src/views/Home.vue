@@ -1,7 +1,7 @@
 <template>
   <div class="pa-5 text-center">
-    <h2>Home</h2>
-    <p>This is our homepage of our tutorial application</p>
+    <h2>IMAGINEFRAME</h2>
+    <p>WIP landing page</p>
   </div>
 
 </template>

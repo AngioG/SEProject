@@ -1,6 +1,7 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import {createRouter, createWebHistory, RouteRecordRaw} from 'vue-router'
+import {useAuthStore} from "@/stores/AuthStore";
 
-const routes = [
+const routes : RouteRecordRaw[] = [
     {
         path: '/',
         component: () => import('@/layout/Default.vue'),

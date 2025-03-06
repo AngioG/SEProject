@@ -71,7 +71,6 @@ import config from "../../../../config.js";
 import router from "@/router/index.js";
 import {Passwords} from "@/models/User.js";
 import {useAuthStore} from "@/stores/AuthStore";
-
 const authStore = useAuthStore()
 
 const passwordCurrent = ref('')

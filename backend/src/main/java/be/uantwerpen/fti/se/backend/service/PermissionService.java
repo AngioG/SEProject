@@ -19,7 +19,7 @@ public class PermissionService {
     private PermissionRepository permissionRepository;
 
     public Permission NewPermission(PermissionEditDTO newPermission) {
-        return EditPermission(newPermission, new Permission());
+        return EditPermission(newPermission, new Permission("", ""));
     }
 
     public Permission EditPermission(PermissionEditDTO newPermission, Permission oldPermission) {

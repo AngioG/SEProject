@@ -2,8 +2,13 @@ package be.uantwerpen.fti.se.backend.model;
 
 import be.uantwerpen.fti.se.backend.model.DTOs.PermissionEditDTO;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import org.springframework.validation.annotation.Validated;
 
+@Getter
 @Entity
+@Validated
 @Table(name = "\"permissions\"")
 public class Permission {
     @Id
@@ -11,6 +16,7 @@ public class Permission {
     private long id;
 
     @Column
+    @NotBlank
     private String name;
 
     @Column
@@ -24,20 +30,8 @@ public class Permission {
         this.description = desc;
     }
 
-    public long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
     }
 
     public void setDescription(String description) {
