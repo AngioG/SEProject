@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import {useAuthStore} from "@/stores/AuthStore";
 
 const routes = [
     {
@@ -21,6 +20,22 @@ const routes = [
                 path: '',
                 name: 'Admin',
                 component: () => import('@/views/admin/Admin.vue'),
+            },
+            {
+                path: 'products',
+                name: 'AdminProducts',
+                component: () => import('@/views/products/Products.vue'),
+            },
+            {
+                path: 'products/new',
+                name: 'AdminAddProduct',
+                component: () => import('@/views/products/ProductForm.vue'),
+            },
+            {
+                path: 'products/:id/edit',
+                name: 'AdminEditProduct',
+                component: () => import('@/views/products/ProductForm.vue'),
+                props: true,
             },
         ],
     },
