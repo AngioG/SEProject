@@ -32,6 +32,12 @@ const routes = [
                 name: 'add user',
                 children: [],
                 component: () => import('@/components/UserForm.vue'),
+            },
+            {
+                path: '/editUser/:userId',
+                name: 'edit user',
+                children: [],
+                component: () => import('@/components/UserEditForm.vue'),
             }
         ],
     },

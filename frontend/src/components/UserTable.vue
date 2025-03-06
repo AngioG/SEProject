@@ -17,6 +17,7 @@
         <th class="text-left">Last name</th>
         <th class="text-left">Email</th>
         <th class="text-left">Imaginecoin balance</th>
+        <th class="text-left"></th>
       </tr>
       </thead>
       <tbody>
@@ -25,6 +26,14 @@
         <td>{{ user.lastName }}</td>
         <td>{{ user.email }}</td>
         <td>{{ user.imagineCoinBalance }}</td>
+        <td>
+          <v-btn style="height: inherit" :to="'/editUser/' + user.id">
+            <v-icon icon="mdi-pencil"></v-icon>
+          </v-btn>
+          <v-btn style="height: inherit" @click="deleteUser(user.id)">
+            <v-icon icon="mdi-delete"></v-icon>
+          </v-btn>
+        </td>
       </tr>
       </tbody>
     </v-table>
@@ -51,6 +60,14 @@
           this.users = response.data;
         } catch (error) {
           console.error("Error fetching users:", error);
+        }
+      },
+      async deleteUser(id) {
+        try {
+          await axios.delete('http://localhost:8080/users/' + id);
+          this.getUsers()
+        } catch (error) {
+          console.error("Error deleting user with id ", id, ": ", error)
         }
       }
     }
