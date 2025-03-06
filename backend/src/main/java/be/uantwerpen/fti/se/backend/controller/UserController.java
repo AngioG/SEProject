@@ -4,6 +4,7 @@ import be.uantwerpen.fti.se.backend.model.Permission;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.UserService;
@@ -57,12 +58,18 @@ public class UserController {
         return modelmapper.map(user, UserGetDto.class);
     }
 
-    @PostMapping("/{id}")
-    @PreAuthorize("hasAuthority('manage_users')")
+    @PostMapping("/edit_with_password/{id}")
     public void updateUser(@PathVariable Long id, @RequestBody UserEditDto user) throws ResponseStatusException{
-        logger.info("POST: /users/{}", id);
+        logger.info("POST: /users/edit_with_password/{}", id);
         User existingUser =userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         userRepository.save(userService.updateUserInformation(existingUser, user));
+    }
+
+    @PostMapping("/edit_without_password/{id}")
+    public void updateUserNoPw(@PathVariable Long id, @RequestBody UserEditNoPwDto user) throws ResponseStatusException{
+        logger.info("POST: /users/edit_without_password/{}", id);
+        User existingUser =userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        userRepository.save(userService.updateUserInformationNoPw(existingUser, user));
     }
 
     @PutMapping("/new")
