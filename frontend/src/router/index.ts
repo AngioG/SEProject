@@ -48,6 +48,16 @@ const routes: RouteRecordRaw[] = [
                 name: 'ProductsManagement',
                 component: () => import('@/views/products/ProductsManagement.vue'),
             },
+            {
+                path: 'new',
+                name: 'AdminAddProduct',
+                component: () => import('@/views/products/ProductForm.vue'),
+            },
+            {
+                path: ':id/edit',
+                name: 'AdminEditProduct',
+                component: () => import('@/views/products/ProductForm.vue'),
+            },
         ],
     },
     {
