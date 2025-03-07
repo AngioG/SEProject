@@ -35,13 +35,13 @@ public class SecurityConfig {
         http
                 .cors((cors) -> cors
                         .configurationSource(request -> {
-                                    var corsConf = new CorsConfiguration();
-                                    corsConf.setAllowedOrigins(List.of("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8080"));
-                                    corsConf.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-                                    corsConf.setAllowedHeaders(List.of("*"));
-                                    return corsConf;
-                                }
-                        )
+                            var corsConf = new CorsConfiguration();
+                            corsConf.setAllowedOrigins(List.of("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8080"));
+                            corsConf.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                            corsConf.setAllowedHeaders(List.of("*"));
+                            corsConf.setAllowCredentials(true);
+                            return corsConf;
+                        })
                 )
                 .authorizeHttpRequests(requests -> {
                     requests.requestMatchers("/auth/**").permitAll();
