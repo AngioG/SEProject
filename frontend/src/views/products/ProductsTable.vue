@@ -33,19 +33,19 @@ import { useRouter } from 'vue-router';
 import axios from '@/axios';
 
 const router = useRouter();
-
 const products = ref([]);
 
 const headers = [
   { text: 'Name', value: 'name' },
   { text: 'Description', value: 'description' },
   { text: 'Price', value: 'price' },
-  { text: 'Actions', value: 'actions', sortable: false }
+  { text: 'Actions', value: 'actions', sortable: false },
 ];
 
 const fetchProducts = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/api/products');
+    const response = await axios.get('products');
+    console.log("Products response:", response.data);
     products.value = response.data;
   } catch (error) {
     console.error('Error fetching products:', error);
@@ -55,7 +55,7 @@ const fetchProducts = async () => {
 const deleteProduct = async (productId: number) => {
   if (!confirm("Are you sure you want to delete this product?")) return;
   try {
-    await axios.delete(`http://localhost:8080/api/products/${productId}`);
+    await axios.delete(`products/${productId}`);
     fetchProducts();
   } catch (error) {
     console.error('Error deleting product:', error);
