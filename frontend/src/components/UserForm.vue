@@ -59,6 +59,8 @@
   
 <script>
   import axios from "axios";
+  import config from "@/../config";
+  import {useAuthStore} from "@/stores/AuthStore";
   
   export default {
     data() {
@@ -78,12 +80,16 @@
           email: (value) => /.+@.+\..+/.test(value) || "Enter a valid email address",
           integer: (value) => Number.isInteger(Number(value)) || "The coin balance must be an integer"
         },
+        authStore: null,
       };
+    },
+    created() {
+      this.authStore = useAuthStore();
     },
     methods: {
       async addUser() {
         try {
-            await axios.put("http://localhost:8080/users/new", this.user);
+            await axios.put(config["API_URL"] + '/users/new', this.user, {headers: this.authStore.authHeader()});
             this.message = "User added successfully!";
             this.alertType = "success";
             

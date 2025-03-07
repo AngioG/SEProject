@@ -41,22 +41,26 @@
 </template>
   
 <script>
-  import axios from 'axios'
+  import axios from 'axios';
+  import config from "@/../config";
+  import {useAuthStore} from "@/stores/AuthStore";
 
   export default{
     name: 'Table',
     data () {
       return {
-        users: null
+        users: null,
+        authStore: null
       }
     },
     created() {
+      this.authStore = useAuthStore();
       this.getUsers()
     },
     methods: {
       async getUsers() {
         try {
-          const response = await axios.get('http://localhost:8080/users');
+          const response = await axios.get(config["API_URL"] + '/users', {headers: this.authStore.authHeader()});
           this.users = response.data;
         } catch (error) {
           console.error("Error fetching users:", error);
@@ -64,7 +68,7 @@
       },
       async deleteUser(id) {
         try {
-          await axios.delete('http://localhost:8080/users/' + id);
+          await axios.delete(config["API_URL"] + '/users/' + id, {headers: this.authStore.authHeader()});
           this.getUsers()
         } catch (error) {
           console.error("Error deleting user with id ", id, ": ", error)

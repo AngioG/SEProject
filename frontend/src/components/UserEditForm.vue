@@ -66,6 +66,8 @@
   
 <script>
   import axios from "axios";
+  import config from "@/../config";
+  import {useAuthStore} from "@/stores/AuthStore";
   
   export default {
     data() {
@@ -83,7 +85,8 @@
       };
     },
     created() {
-      this.userId = this.$route.params.userId.trim(),
+      this.authStore = useAuthStore()
+      this.userId = this.$route.params.userId.trim()
       this.getUser()
     },
     methods: {
@@ -92,7 +95,7 @@
       },
       async getUser() {
         try {
-          const response = await axios.get('http://localhost:8080/users/' + this.userId);
+          const response = await axios.get(config["API_URL"] + '/users/' + this.userId, {headers: this.authStore.authHeader()});
           console.log("User: ", response.data)
           this.user = response.data;
         } catch (error) {
@@ -108,7 +111,7 @@
       },
       async editUserWithPw() {
         try {
-            await axios.post("http://localhost:8080/users/edit_with_password/" + this.userId, this.user);
+            await axios.post(config["API_URL"] + '/users/edit_with_password/' + this.userId, this.user, {headers: this.authStore.authHeader()});
             this.message = "User edited successfully!";
             this.alertType = "success";
             
@@ -122,7 +125,7 @@
       },
       async editUserWithoutPw() {
         try {
-            await axios.post("http://localhost:8080/users/edit_without_password/" + this.userId, this.user);
+          await axios.post(config["API_URL"] + '/users/edit_without_password/' + this.userId, this.user, {headers: this.authStore.authHeader()});
             this.message = "User edited successfully!";
             this.alertType = "success";
             
