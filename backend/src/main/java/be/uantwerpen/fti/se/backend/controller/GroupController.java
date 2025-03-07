@@ -36,7 +36,7 @@ public class GroupController {
     @PreAuthorize("hasAuthority('see_groups')")
     public Iterable<Group> getGroups() {
         logger.info("GET: /groups");
-        return (List<Group>)groupRepository.findAll();
+        return groupRepository.findAll();
     }
 
     @GetMapping("/{id}")
@@ -44,7 +44,18 @@ public class GroupController {
     public Group getGroupById(@PathVariable Long id) {
         logger.info("GET: /groups/{}", id);
         Group group = groupRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
         return group;
+    }
+    @GetMapping("/users/{id}")
+    @PreAuthorize("hasAuthority('see_groups')")
+    public Iterable<UserGetDto> getUserById(@PathVariable Long id) {
+        logger.info("GET: /groups/users/{}", id);
+        Group group = groupRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
+        return ((List<User>)group.getUsers())
+                .stream()
+                .map(user -> modelmapper.map(user, UserGetDto.class))
+                .toList();
     }
 }

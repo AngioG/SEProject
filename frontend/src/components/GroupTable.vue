@@ -1,0 +1,62 @@
+<template>
+    <div>
+      <h1>Group List</h1>
+      <v-btn style="height: inherit" @click="getGroups">
+          <v-icon icon="mdi-refresh"></v-icon>
+      </v-btn>
+  
+      <v-btn style="height: inherit" href='/addGroup'>
+          <v-icon icon="mdi-plus"></v-icon>
+      </v-btn>
+    </div>
+    <div>
+      <v-table>
+        <thead>
+        <tr>
+          <th class="text-left">Name</th>
+          <th class="text-right">Settings</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr v-for="group in groups" :key="group.id">
+          <td>{{ group.name }}</td>
+          <td class="text-right">
+            <v-btn style="height: inherit" :to="'/editgroup/' + group.id">
+              <v-icon icon="mdi-dots-vertical"></v-icon>
+            </v-btn>
+          </td>
+        </tr>
+        </tbody>
+      </v-table>
+    </div>
+  </template>
+    
+  <script>
+    import axios from 'axios';
+    import config from "@/../config";
+    import {useAuthStore} from "@/stores/AuthStore";
+  
+    export default{
+      name: 'Table',
+      data () {
+        return {
+          groups: null,
+          authStore: null
+        }
+      },
+      created() {
+        this.authStore = useAuthStore();
+        this.getGroups()
+      },
+      methods: {
+        async getGroups() {
+          try {
+            const response = await axios.get(config["API_URL"] + '/groups', {headers: this.authStore.authHeader()});
+            this.groups = response.data;
+          } catch (error) {
+            console.error("Error fetching groups:", error);
+          }
+        }
+      }
+    }
+  </script>

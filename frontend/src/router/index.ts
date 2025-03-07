@@ -38,7 +38,17 @@ const routes = [
                 name: 'edit user',
                 children: [],
                 component: () => import('@/components/UserEditForm.vue'),
-            }
+            },
+            {
+                path: '/groups',
+                name: 'group management',
+                component: () => import('@/views/admin/GroupManagement.vue'),
+            },
+            {
+                path: '/editgroup/:groupId',
+                name: 'edit group',
+                component: () => import('@/components/GroupEdit.vue'),
+            },
         ],
     },
     {

@@ -1,0 +1,104 @@
+<template>
+    <v-toolbar color="primary" >
+        <v-icon icon="mdi-wrench" style="margin-left:2%"></v-icon>
+        <v-toolbar-title>{{ group.name }} Group Management Panel</v-toolbar-title>
+    </v-toolbar>
+    <v-btn style="height: inherit" @click="refresh">
+        <v-icon icon="mdi-refresh"></v-icon>
+    </v-btn>
+    <div>
+        <h1>User List</h1>
+    </div>
+    <div>
+        <v-table>
+            <thead>
+                <tr>
+                    <th class="text-left">First name</th>
+                    <th class="text-left">Last name</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="user in users" :key="user.id">
+                    <td>{{ user.firstName }}</td>
+                    <td>{{ user.lastName }}</td>
+                    <td class="text-right">
+                        <v-btn style="height: inherit">
+                            <v-icon icon="mdi-dots-vertical"></v-icon>
+                        </v-btn>
+                    </td>
+                </tr>
+            </tbody>
+        </v-table>
+    </div>
+    <div>
+        <h1>Permissions List</h1>
+    </div>
+    <div>
+        <v-table>
+            <thead>
+                <tr>
+                    <th class="text-left">Name</th>
+                    <th class="text-left">Description</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="permission in permissions" :key="permission.id">
+                    <td>{{ permission.name }}</td>
+                    <td>{{ permission.description }}</td>
+                    <td class="text-right">
+                        <v-btn style="height: inherit">
+                            <v-icon icon="mdi-dots-vertical"></v-icon>
+                        </v-btn>
+                    </td>
+                </tr>
+            </tbody>
+        </v-table>
+    </div>
+</template>
+
+<script>
+    import axios from "axios";
+    import config from "@/../config";
+    import {useAuthStore} from "@/stores/AuthStore";
+
+    export default {
+        data() {
+            return {
+                group: null,
+                users: [],
+                permissions: [],
+                authStore: null,
+            }
+        },
+        created() {
+            this.authStore = useAuthStore()
+            this.groupId = this.$route.params.groupId.trim()
+            this.refresh()
+        },
+        methods: {
+            async refresh() {
+                await this.getGroup()
+                await this.getUsers()
+                this.permissions = this.group.permissions
+            },
+            async getGroup() {
+                try {
+                    const response = await axios.get(config["API_URL"] + '/groups/' + this.groupId, {headers: this.authStore.authHeader()});
+                    this.group = response.data;
+                } catch (error) {
+                    console.error("Error getting group with id ", this.groupId, ": ", error)
+                }
+            },
+            async getUsers() {
+                try {
+                    const response = await axios.get(config["API_URL"] + '/groups/users/' + this.groupId, {headers: this.authStore.authHeader()});
+                    this.users = response.data;
+                } catch (error) {
+                    console.error("Error getting users from group with id ", this.groupId, ": ", error)
+                }
+            }
+        }
+    }
+</script>
