@@ -17,7 +17,7 @@ const authStore = useAuthStore()
           title="Manage Users"
           text="Go to the user management panel"
           hover
-          href="/users"
+          href="admin/users"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">
@@ -26,7 +26,7 @@ const authStore = useAuthStore()
           title="Manage Groups"
           text="Go to the group management panel"
           hover
-          href="/groups"
+          href="admin/groups"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">
@@ -35,7 +35,7 @@ const authStore = useAuthStore()
           title="Manage Permissions"
           text="Go to the permission management panel"
           hover
-          href="/permissions"
+          href="admin/permissions"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">

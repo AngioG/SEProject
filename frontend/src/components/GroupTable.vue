@@ -5,7 +5,7 @@
           <v-icon icon="mdi-refresh"></v-icon>
       </v-btn>
   
-      <v-btn style="height: inherit" href='/addGroup'>
+      <v-btn style="height: inherit" :to="'groups/addGroup'">
           <v-icon icon="mdi-plus"></v-icon>
       </v-btn>
     </div>
@@ -24,7 +24,7 @@
             <v-btn size="small" @click="deleteGroup(group.id)">
               <v-icon icon="mdi-delete"></v-icon>
             </v-btn>
-            <v-btn size="small" :to="'/editgroup/' + group.id">
+            <v-btn size="small" :to="'groups/editgroup/' + group.id">
               <v-icon icon="mdi-dots-vertical"></v-icon>
             </v-btn>
           </td>

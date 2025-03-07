@@ -34,6 +34,19 @@ public class GroupController {
 
     Logger logger = LoggerFactory.getLogger(GroupController.class);
 
+    @PutMapping("/new")
+    @PreAuthorize("hasAuthority('manage_groups')")
+    public void createGroup(@RequestBody NewGroupDto group) {
+        logger.info("POST: /groups/new");
+        Group newGroup = groupService.createNewGroup(group);
+        groupRepository.save(newGroup);
+    }
+/*
+    @PostMapping("")
+    @PreAuthorize("hasAuthority('manage_groups')")
+    @PreAuthorize("hasAuthority('manage_permissions')")
+    public void addPermission(@PathVariable Long groupId, @PathVariable Long permissionId)*/
+
     @GetMapping
     @PreAuthorize("hasAuthority('see_groups')")
     public Iterable<Group> getGroups() {
@@ -59,14 +72,6 @@ public class GroupController {
                 .stream()
                 .map(user -> modelmapper.map(user, UserGetDto.class))
                 .toList();
-    }
-
-    @PutMapping("/new")
-    @PreAuthorize("hasAuthority('manage_groups')")
-    public void createGroup(@RequestBody NewGroupDto group) {
-        logger.info("POST: /groups/new");
-        Group newGroup = groupService.createNewGroup(group);
-        groupRepository.save(newGroup);
     }
 
     @DeleteMapping("/{id}")

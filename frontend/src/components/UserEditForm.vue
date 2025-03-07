@@ -4,7 +4,7 @@
         <v-card-title>Edit User</v-card-title>
   
         <v-form ref="form" @submit.prevent="editUser">
-            <v-btn color="primary" href="/users">
+            <v-btn color="primary" :to="'/admin/users'">
             back
             </v-btn>
             

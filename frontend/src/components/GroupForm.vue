@@ -4,7 +4,7 @@
         <v-card-title>Add New Group</v-card-title>
   
         <v-form ref="form" @submit.prevent="addGroup">
-            <v-btn color="primary" href="/groups">
+            <v-btn color="primary" :to='"/admin/groups"'>
             back
             </v-btn>
             

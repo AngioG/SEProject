@@ -4,7 +4,7 @@
         <v-card-title>Add New User</v-card-title>
   
         <v-form ref="form" @submit.prevent="addUser">
-            <v-btn color="primary" href="/users">
+            <v-btn color="primary" :to="'/admin/users'">
             back
             </v-btn>
             

@@ -1,7 +1,7 @@
 <template>
     <v-toolbar color="primary" >
         <v-icon icon="mdi-wrench" style="margin-left:2%"></v-icon>
-        <v-toolbar-title>{{ group?.name || 'Loading...' }} Group Management Panel</v-toolbar-title>
+        <v-toolbar-title>Management Panel Group: "{{ group?.name || 'Loading...' }}"</v-toolbar-title>
     </v-toolbar>
     <v-btn style="height: inherit" @click="refresh">
         <v-icon icon="mdi-refresh"></v-icon>
@@ -9,7 +9,7 @@
     <div>
         <h1>User List</h1>
     </div>
-    <v-btn style="height: inherit" href='/addUserToGroup'>
+    <v-btn style="height: inherit" :to="groupId + '/addUser'">
         <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
     <div>
@@ -37,7 +37,7 @@
     <div>
         <h1>Permissions List</h1>
     </div>
-    <v-btn style="height: inherit" href='/addPermissionToGroup'>
+    <v-btn style="height: inherit" :to="groupId + '/addPermission'">
         <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
     <div>
@@ -76,6 +76,7 @@
                 users: [],
                 permissions: [],
                 authStore: null,
+                groupId: null,
             }
         },
         created() {

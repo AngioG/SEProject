@@ -23,37 +23,48 @@ const routes = [
                 component: () => import('@/views/admin/Admin.vue'),
             },
             {
-                path: '/users',
-                name: 'user management',
-                component: () => import('@/views/admin/UserManagement.vue'),
+                path: 'users',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'user management',
+                        component: () => import('@/views/admin/UserManagement.vue'),
+                    },
+                    {
+                        path: 'addUser',
+                        name: 'add user',
+                        component: () => import('@/components/UserForm.vue'),
+                    },
+                    {
+                        path: 'editUser/:userId',
+                        name: 'edit user',
+                        component: () => import('@/components/UserEditForm.vue'),
+                    },
+                ],
             },
             {
-                path: '/addUser',
-                name: 'add user',
-                children: [],
-                component: () => import('@/components/UserForm.vue'),
+                path: 'groups',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'group management',
+                        component: () => import('@/views/admin/GroupManagement.vue'),
+                    },
+                    {
+                        path: 'editgroup/:groupId',
+                        name: 'edit group',
+                        component: () => import('@/components/GroupEdit.vue'),
+                    },
+                    {
+                        path: 'addGroup',
+                        name: 'add group',
+                        component: () => import('@/components/GroupForm.vue'),
+                    }
+                ],
             },
-            {
-                path: '/editUser/:userId',
-                name: 'edit user',
-                children: [],
-                component: () => import('@/components/UserEditForm.vue'),
-            },
-            {
-                path: '/groups',
-                name: 'group management',
-                component: () => import('@/views/admin/GroupManagement.vue'),
-            },
-            {
-                path: '/editgroup/:groupId',
-                name: 'edit group',
-                component: () => import('@/components/GroupEdit.vue'),
-            },
-            {
-                path: '/addGroup',
-                name: 'add group',
-                component: () => import('@/components/GroupForm.vue'),
-            },
+            
         ],
     },
     {
