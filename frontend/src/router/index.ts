@@ -1,7 +1,7 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import {useAuthStore} from "@/stores/AuthStore";
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useAuthStore } from "@/stores/AuthStore";
 
-const routes = [
+const routes: RouteRecordRaw[] = [
     {
         path: '/',
         component: () => import('@/layout/Default.vue'),
@@ -23,22 +23,31 @@ const routes = [
                 component: () => import('@/views/admin/Admin.vue'),
             },
             {
-                path: '/users',
-                name: 'user management',
+                path: 'users',
+                name: 'UserManagement',
                 component: () => import('@/views/admin/UserManagement.vue'),
             },
             {
-                path: '/addUser',
-                name: 'add user',
-                children: [],
+                path: 'addUser',
+                name: 'AddUser',
                 component: () => import('@/components/UserForm.vue'),
             },
             {
-                path: '/editUser/:userId',
-                name: 'edit user',
-                children: [],
+                path: 'editUser/:userId',
+                name: 'EditUser',
                 component: () => import('@/components/UserEditForm.vue'),
-            }
+            },
+        ],
+    },
+    {
+        path: '/products',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                name: 'ProductsManagement',
+                component: () => import('@/views/products/ProductsManagement.vue'),
+            },
         ],
     },
     {
@@ -72,61 +81,37 @@ const routes = [
                     },
                     {
                         path: 'password',
-                        name: 'Change Password',
+                        name: 'ChangePassword',
                         component: () => import('@/views/users/Edit/ChangePassword.vue'),
-                    }
+                    },
                 ],
-            },]
-    },
-    {
-        path: '/products',
-        component: () => import('@/layout/Default.vue'),
-        children: [
-            {
-                path: '',
-                name: 'Products',
-                component: () => import('@/views/products/Products.vue'),
-            },/*
-            {
-                path: '/new',
-                name: 'AddProduct',
-                component: ProductForm,
             },
-            {
-                path: '/:id/edit',
-                name: 'EditProduct',
-                component: ProductForm,
-            },*/
         ],
     },
     {
         path: '/login',
         name: 'Login',
-        children: [],
         component: () => import('@/views/auth/Login.vue'),
     },
-]
+];
 
 const router = createRouter({
     history: createWebHistory(),
     routes,
-})
+});
 
 router.beforeEach((to, from, next) => {
-    const publicPages = ['/login', '/', '/home']
-    const authRequired = !publicPages.includes(to.path)
-    const authStore = useAuthStore()
+    const publicPages = ['/login', '/', '/home'];
+    const authRequired = !publicPages.includes(to.path);
+    const authStore = useAuthStore();
 
-    // trying to access a restricted page + not logged in
-    // redirect to login page
     if (authRequired && !authStore.isLoggedIn) {
-        return next('/login')
+        return next('/login');
     }
 
     next();
-})
+});
 
-router.afterEach((to, from, next) => {
-})
+router.afterEach((to, from) => {});
 
-export default router
+export default router;

@@ -1,53 +1,50 @@
 <template>
   <v-app id="inspire">
     <v-app-bar>
-      <v-btn style="height: inherit" href="/">
-        <v-icon icon="mdi-home"></v-icon>
+      <v-btn style="height: inherit" to="/">
+        <v-icon>mdi-home</v-icon>
         HOME
       </v-btn>
-      <v-btn
-          style="height: inherit"
-          href="/admin"
-          v-if="authStore.isLoggedIn">
-        <v-icon icon="mdi-wrench"></v-icon>
+      <v-btn style="height: inherit" to="/admin" v-if="authStore.isLoggedIn">
+        <v-icon>mdi-wrench</v-icon>
         ADMIN
       </v-btn>
-      <v-btn
-          style="height: inherit"
-          href="/products"
-          v-if="authStore.isLoggedIn">
-        <v-icon icon="mdi-currency-usd"></v-icon>
+      <v-btn style="height: inherit" to="/products" v-if="authStore.isLoggedIn">
+        <v-icon>mdi-currency-usd</v-icon>
         PRODUCTS
       </v-btn>
       <v-spacer></v-spacer>
-      <v-avatar v-if="authStore.isLoggedIn"
+      <v-avatar
+          v-if="authStore.isLoggedIn"
           class="me-10 ms-4"
           color="grey-darken-1"
-          size="40" @click="router.push('/profile')"
+          size="40"
+          @click="router.push('/profile')"
       >
-        <v-icon icon="mdi-account-circle"></v-icon>
+        <v-icon>mdi-account-circle</v-icon>
       </v-avatar>
-      <v-btn v-if="authStore.isLoggedIn"
-          style="background-color:red;
-                  margin-right: 10px"
+      <v-btn
+          v-if="authStore.isLoggedIn"
+          style="background-color: red; margin-right: 10px"
           @click="authStore.logout()"
-          size="40">
-        <v-icon icon="mdi-logout"></v-icon>
+          size="40"
+      >
+        <v-icon>mdi-logout</v-icon>
       </v-btn>
-      <v-btn v-if="!authStore.isLoggedIn"
-          style="height: inherit;" color="primary"
-          href="/login">
-        <v-icon icon="mdi-account" style="font-size: x-large"></v-icon>
+      <v-btn
+          v-if="!authStore.isLoggedIn"
+          style="height: inherit;"
+          color="primary"
+          to="/login"
+      >
+        <v-icon style="font-size: x-large">mdi-account</v-icon>
         <p style="font-size: x-large">LOGIN</p>
       </v-btn>
     </v-app-bar>
     <v-main>
       <v-container>
-        <v-sheet
-            min-height="70vh"
-            rounded="lg"
-        >
-          <RouterView/>
+        <v-sheet min-height="70vh" rounded="lg">
+          <RouterView />
         </v-sheet>
       </v-container>
     </v-main>
@@ -55,8 +52,9 @@
 </template>
 
 <script lang="ts" setup>
-import {useAuthStore} from "@/stores/AuthStore";
-import router from "@/router";
+import { useAuthStore } from "@/stores/AuthStore";
+import { useRouter } from "vue-router";
 
-const authStore = useAuthStore()
+const authStore = useAuthStore();
+const router = useRouter();
 </script>
