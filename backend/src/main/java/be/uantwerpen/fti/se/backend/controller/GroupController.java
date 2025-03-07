@@ -1,19 +1,18 @@
 package be.uantwerpen.fti.se.backend.controller;
 
-import be.uantwerpen.fti.se.backend.model.users.User;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
+import be.uantwerpen.fti.se.backend.model.DTOs.groups.NewGroupDto;
+import be.uantwerpen.fti.se.backend.model.User;
+import be.uantwerpen.fti.se.backend.model.DTOs.users.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
+import be.uantwerpen.fti.se.backend.service.GroupService;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import be.uantwerpen.fti.se.backend.model.Group;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -27,6 +26,9 @@ public class GroupController {
 
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    GroupService groupService;
 
     private final ModelMapper modelmapper = new ModelMapper();
 
@@ -57,5 +59,19 @@ public class GroupController {
                 .stream()
                 .map(user -> modelmapper.map(user, UserGetDto.class))
                 .toList();
+    }
+
+    @PutMapping("/new")
+    @PreAuthorize("hasAuthority('manage_groups')")
+    public void createGroup(@RequestBody NewGroupDto group) {
+        logger.info("POST: /groups/new");
+        Group newGroup = groupService.createNewGroup(group);
+        groupRepository.save(newGroup);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('manage_groups')")
+    public void deleteGroupById(@PathVariable Long id) {
+        groupService.deleteGroupById(id);
     }
 }

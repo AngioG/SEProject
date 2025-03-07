@@ -1,12 +1,8 @@
 package be.uantwerpen.fti.se.backend.model;
 
-import be.uantwerpen.fti.se.backend.model.users.User;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity

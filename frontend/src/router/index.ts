@@ -49,6 +49,11 @@ const routes = [
                 name: 'edit group',
                 component: () => import('@/components/GroupEdit.vue'),
             },
+            {
+                path: '/addGroup',
+                name: 'add group',
+                component: () => import('@/components/GroupForm.vue'),
+            },
         ],
     },
     {

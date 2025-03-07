@@ -1,4 +1,4 @@
-package be.uantwerpen.fti.se.backend.model.users.dto;
+package be.uantwerpen.fti.se.backend.model.DTOs.users;
 
 public class UserChangePasswordDTO {
     String oldPassword;

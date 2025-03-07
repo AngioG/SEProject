@@ -1,6 +1,6 @@
 package be.uantwerpen.fti.se.backend.repository;
 
-import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.model.User;
 import org.springframework.data.repository.CrudRepository;
 
 import java.util.Optional;

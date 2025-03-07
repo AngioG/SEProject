@@ -1,14 +1,10 @@
-package be.uantwerpen.fti.se.backend.model.users;
+package be.uantwerpen.fti.se.backend.model;
 
-import be.uantwerpen.fti.se.backend.model.Group;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.lang.invoke.ConstantCallSite;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 
 

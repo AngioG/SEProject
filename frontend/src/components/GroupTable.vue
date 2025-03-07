@@ -21,7 +21,10 @@
         <tr v-for="group in groups" :key="group.id">
           <td>{{ group.name }}</td>
           <td class="text-right">
-            <v-btn style="height: inherit" :to="'/editgroup/' + group.id">
+            <v-btn size="small" @click="deleteGroup(group.id)">
+              <v-icon icon="mdi-delete"></v-icon>
+            </v-btn>
+            <v-btn size="small" :to="'/editgroup/' + group.id">
               <v-icon icon="mdi-dots-vertical"></v-icon>
             </v-btn>
           </td>
@@ -56,6 +59,14 @@
           } catch (error) {
             console.error("Error fetching groups:", error);
           }
+        },
+        async deleteGroup(groupId) {
+            try {
+                await axios.delete(config["API_URL"] + '/groups/' + groupId, {headers: this.authStore.authHeader()});
+                this.getGroups()
+            } catch (error) {
+                console.error("Error deleting group with id " + groupId + " : ", error);
+            }
         }
       }
     }

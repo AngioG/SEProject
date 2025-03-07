@@ -1,7 +1,7 @@
 <template>
     <v-toolbar color="primary" >
         <v-icon icon="mdi-wrench" style="margin-left:2%"></v-icon>
-        <v-toolbar-title>{{ group.name }} Group Management Panel</v-toolbar-title>
+        <v-toolbar-title>{{ group?.name || 'Loading...' }} Group Management Panel</v-toolbar-title>
     </v-toolbar>
     <v-btn style="height: inherit" @click="refresh">
         <v-icon icon="mdi-refresh"></v-icon>
@@ -9,6 +9,9 @@
     <div>
         <h1>User List</h1>
     </div>
+    <v-btn style="height: inherit" href='/addUserToGroup'>
+        <v-icon icon="mdi-plus"></v-icon>
+    </v-btn>
     <div>
         <v-table>
             <thead>
@@ -23,7 +26,7 @@
                     <td>{{ user.firstName }}</td>
                     <td>{{ user.lastName }}</td>
                     <td class="text-right">
-                        <v-btn style="height: inherit">
+                        <v-btn size="small">
                             <v-icon icon="mdi-dots-vertical"></v-icon>
                         </v-btn>
                     </td>
@@ -34,6 +37,9 @@
     <div>
         <h1>Permissions List</h1>
     </div>
+    <v-btn style="height: inherit" href='/addPermissionToGroup'>
+        <v-icon icon="mdi-plus"></v-icon>
+    </v-btn>
     <div>
         <v-table>
             <thead>
@@ -48,8 +54,8 @@
                     <td>{{ permission.name }}</td>
                     <td>{{ permission.description }}</td>
                     <td class="text-right">
-                        <v-btn style="height: inherit">
-                            <v-icon icon="mdi-dots-vertical"></v-icon>
+                        <v-btn size="small" @click="deletePermission(permission.id)">
+                            <v-icon icon="mdi-delete"></v-icon>
                         </v-btn>
                     </td>
                 </tr>
@@ -74,7 +80,7 @@
         },
         created() {
             this.authStore = useAuthStore()
-            this.groupId = this.$route.params.groupId.trim()
+            this.groupId = this.$route.params.groupId
             this.refresh()
         },
         methods: {
@@ -82,6 +88,9 @@
                 await this.getGroup()
                 await this.getUsers()
                 this.permissions = this.group.permissions
+                console.log("Group: ", this.group)
+                console.log("Users: ", this.users)
+                console.log("Permissions: ", this.permissions)
             },
             async getGroup() {
                 try {
@@ -98,6 +107,9 @@
                 } catch (error) {
                     console.error("Error getting users from group with id ", this.groupId, ": ", error)
                 }
+            },
+            async deletePermission(permissionId) {
+                
             }
         }
     }
