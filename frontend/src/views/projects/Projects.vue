@@ -5,6 +5,7 @@ import {ref} from "vue";
 import axios from "axios";
 import config from "../../../config";
 import {useAuthStore} from "@/stores/AuthStore";
+import {useRoute} from "vue-router";
 
 const authStore = useAuthStore();
 const projects = ref<Array<Project>>([])
@@ -13,8 +14,16 @@ const deleteDialog = ref<boolean>(false);
 const showError = ref<boolean>(false);
 const errorMessage = ref<string>("");
 
-async function initData() {
-  const res = await axios.get(config["API_URL"] + "/projects", {headers: authStore.authHeader()});
+const route = useRoute();
+const isAdmin = ref<boolean>(false);
+
+
+async function initData()
+{
+  if (route.fullPath === "/projects/allProjects")
+    isAdmin.value = true
+
+  const res = await axios.get(config["API_URL"] + route.fullPath, {headers: authStore.authHeader()});
   if(res && res.data)
   {
     projects.value = res.data;
@@ -62,13 +71,15 @@ function deleteProject(id: number | undefined) {
     <div class="d-flex justify-space-between">
       <h2>Projects</h2>
       <v-btn
+          v-if="isAdmin"
           color="primary"
           :to="'/projects/edit/new'"
       > Create Project
       </v-btn>
     </div>
 
-    <p>Here is a list of your projects:</p>
+    <p v-if="!isAdmin">Here is a list of your projects:</p>
+    <p v-if="isAdmin">Here is a list of all projects:</p>
 
     <v-table>
       <thead>
@@ -107,6 +118,7 @@ function deleteProject(id: number | undefined) {
               color="error"
               icon="mdi-delete"
               size="x-small"
+              v-if="isAdmin"
               @click="deleteDialog = true; deleteProjectId = project.id"
           ></v-btn>
         </td>

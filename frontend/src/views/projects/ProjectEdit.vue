@@ -5,10 +5,11 @@ import {Project, Status} from "@/models/Project";
 import axios from "axios";
 import config from "../../../config";
 import {useAuthStore} from "@/stores/AuthStore";
+import {User} from "@/models/User";
 
 const route = useRoute();
 const action = ref("edit")
-const project = ref<Project>(new Project(0, '', '', ''))
+const project = ref<Project>(new Project(0, '', '', Status.Draft, new Array<User>()))
 const authStore = useAuthStore();
 const showError = ref<boolean>(false);
 const errorMessage = ref<string>("");
@@ -16,22 +17,44 @@ const showSuccess = ref<boolean>(false);
 const fieldErrors = ref<Map<string, string>>(new Map());
 const router = useRouter();
 
+const users = ref<User[]>([]);
+
 const statusOptions = Object.values(Status);
 
 
-async function init() {
+async function getUsers()
+{
+  axios.get(config["API_URL"] + "/users", {headers: authStore.authHeader()})
+      .then((response) => {
+        users.value = response.data;
+        console.log("USERS: " + users.value);
+      }).catch((error) => {
+    showError.value = true;
+    errorMessage.value = error.response.data.message;
+  })
+}
+
+async function getProject()
+{
+  axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
+      .then((response) => {
+        project.value = response.data;
+      }).catch((error) => {
+    showError.value = true;
+    errorMessage.value = error.response.data.message;
+  })
+}
+
+async function init()
+{
+  await getUsers();
+
   if (route.params.id === "new") {
     action.value = "new";
     return;
   }
 
-  await axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
-      .then((response) => {
-        project.value = response.data;
-      }).catch((error) => {
-        showError.value = true;
-        errorMessage.value = error.response.data.message;
-      })
+  await getProject();
 }
 
 init();
@@ -43,7 +66,7 @@ async function save()
         .then(async () => {
           showSuccess.value = true;
           await new Promise(resolve => setTimeout(resolve, 1500));
-          router.push("/projects")
+          router.push("/projects/myProjects")
         })
         .catch((error) => {
           showError.value = true;
@@ -61,7 +84,7 @@ async function save()
         .then(async () => {
           showSuccess.value = true;
           await new Promise(resolve => setTimeout(resolve, 1500));
-          router.push("/projects")
+          router.push("/projects/myProjects")
         })
         .catch((error) => {
           showError.value = true;
@@ -124,6 +147,16 @@ async function save()
         required
         :error-messages="fieldErrors.get('status')"
     ></v-select>
+
+    <v-combobox
+        multiple
+        chips
+        label="Contributors"
+        v-model="project.contributors"
+        :items="users"
+        :item-title="(user) => `${user.firstName} ${user.lastName}`"
+        item-value="id"
+    ></v-combobox>
 
 
     <v-row>

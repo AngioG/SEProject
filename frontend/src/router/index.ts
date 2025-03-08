@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import {useAuthStore} from "@/stores/AuthStore";
+
 
 const routes = [
     {
@@ -108,8 +110,13 @@ const routes = [
         component: () => import('@/layout/Default.vue'),
         children: [
             {
-                path: '',
-                name: 'Projects',
+                path: 'myProjects',
+                name: 'My Projects',
+                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/Projects.vue')
+            },
+            {
+                path: 'allProjects',
+                name: 'All Projects',
                 component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/Projects.vue')
             },
             {

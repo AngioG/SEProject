@@ -62,7 +62,7 @@ const authStore = useAuthStore()
           title="Manage Projects"
           text="Go to the project management panel"
           hover
-          href="/projects"
+          href="/projects/allProjects"
       ></v-card>
     </v-col>
   </v-row>
