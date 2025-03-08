@@ -5,8 +5,8 @@
         <v-icon icon="mdi-refresh"></v-icon>
     </v-btn>
 
-    <v-btn style="height: inherit" href='/addUser'>
-        <v-icon icon="mdi-plus"></v-icon>
+    <v-btn style="height: inherit" :to="'/admin/addUser'">
+      <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
   </div>
   <div>
@@ -27,7 +27,7 @@
         <td>{{ user.email }}</td>
         <td>{{ user.imagineCoinBalance }}</td>
         <td>
-          <v-btn style="height: inherit" :to="'/editUser/' + user.id">
+          <v-btn style="height: inherit" :to="'/admin/editUser/' + user.id">
             <v-icon icon="mdi-pencil"></v-icon>
           </v-btn>
           <v-btn style="height: inherit" @click="deleteUser(user.id)">
