@@ -170,7 +170,7 @@ async function save()
         <v-btn
             class="ml-2"
             color="secondary"
-            to="/projects"
+            to="/projects/myProjects"
         >
           Back
         </v-btn>

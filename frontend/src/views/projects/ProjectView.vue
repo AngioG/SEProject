@@ -27,7 +27,7 @@ init();
     <v-card class="pa-5">
       <v-card-title class="d-flex justify-space-between align-center">
         <span class="text-h3">{{ project.name }}</span>
-        <v-btn color="primary" :to="'/projects/edit/' + project.id">
+        <v-btn color="secondary" :to="'/projects/edit/' + project.id">
           Edit Project
         </v-btn>
       </v-card-title>
@@ -52,6 +52,12 @@ init();
         </v-sheet>
       </v-card-text>
     </v-card>
+
+    <v-btn
+    color="primary"
+    class="mt-4"
+    :to="'/projects/myProjects'"
+    >BACK</v-btn>
   </v-container>
 </template>
 
