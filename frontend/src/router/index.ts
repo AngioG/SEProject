@@ -53,14 +53,31 @@ const routes = [
                         component: () => import('@/views/admin/GroupManagement.vue'),
                     },
                     {
-                        path: 'editgroup/:groupId',
-                        name: 'edit group',
-                        component: () => import('@/components/GroupEdit.vue'),
-                    },
-                    {
                         path: 'addGroup',
                         name: 'add group',
                         component: () => import('@/components/GroupForm.vue'),
+                    },
+                    {
+                        path: 'editgroup/:groupId',
+                        component: () => import('@/layout/DefaultLink.vue'),
+                        children: [
+                            {
+                                path: '',
+                                name: 'edit group',
+                                component: () => import('@/components/GroupEdit.vue'),
+                            },
+                            {
+                                path: 'addUser',
+                                name: 'add user',
+                                component: () => import('@/components/GroupAddUser.vue'),
+                            },
+                            {
+                                path: 'addPermission',
+                                name: 'add permission',
+                                component: () => import('@/components/GroupAddPermission.vue'),
+                            },
+                            
+                        ]
                     }
                 ],
             },

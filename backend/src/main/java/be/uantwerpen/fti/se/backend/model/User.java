@@ -65,4 +65,12 @@ public class User {
     public void setGroups(Set<Group> groups) {
         this.groups = groups;
     }
+
+    public void removeGroup(Group group) {
+        groups.remove(group);
+    }
+
+    public void addGroup(Group group) {
+        groups.add(group);
+    }
 }

@@ -27,7 +27,7 @@
                     <td>{{ user.lastName }}</td>
                     <td class="text-right">
                         <v-btn size="small">
-                            <v-icon icon="mdi-dots-vertical"></v-icon>
+                            <v-icon icon="mdi-delete" @click="deleteUser(user.id)"></v-icon>
                         </v-btn>
                     </td>
                 </tr>
@@ -89,9 +89,6 @@
                 await this.getGroup()
                 await this.getUsers()
                 this.permissions = this.group.permissions
-                console.log("Group: ", this.group)
-                console.log("Users: ", this.users)
-                console.log("Permissions: ", this.permissions)
             },
             async getGroup() {
                 try {
@@ -103,13 +100,21 @@
             },
             async getUsers() {
                 try {
-                    const response = await axios.get(config["API_URL"] + '/groups/users/' + this.groupId, {headers: this.authStore.authHeader()});
+                    const response = await axios.get(config["API_URL"] + '/groups/users/' + this.groupId, {headers: this.authStore.authHeader(),});
                     this.users = response.data;
                 } catch (error) {
                     console.error("Error getting users from group with id ", this.groupId, ": ", error)
                 }
             },
             async deletePermission(permissionId) {
+                try {
+                    await axios.delete(config["API_URL"] + "/groups/permission/" + this.groupId +"/" + permissionId, {headers: this.authStore.authHeader()});
+                    this.refresh()
+                } catch (error) {
+                    console.error("Error deleting permission with id ", permissionId, " from group with id ", this.groupId, ": ", error)
+                }
+            },
+            async deleteUser(userId) {
                 
             }
         }

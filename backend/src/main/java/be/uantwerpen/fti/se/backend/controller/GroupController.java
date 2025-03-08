@@ -1,6 +1,7 @@
 package be.uantwerpen.fti.se.backend.controller;
 
 import be.uantwerpen.fti.se.backend.model.DTOs.groups.NewGroupDto;
+import be.uantwerpen.fti.se.backend.model.DTOs.permissions.PermissionIdDto;
 import be.uantwerpen.fti.se.backend.model.User;
 import be.uantwerpen.fti.se.backend.model.DTOs.users.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
@@ -41,11 +42,34 @@ public class GroupController {
         Group newGroup = groupService.createNewGroup(group);
         groupRepository.save(newGroup);
     }
-/*
-    @PostMapping("")
-    @PreAuthorize("hasAuthority('manage_groups')")
-    @PreAuthorize("hasAuthority('manage_permissions')")
-    public void addPermission(@PathVariable Long groupId, @PathVariable Long permissionId)*/
+
+    @PostMapping("/permission/{groupId}/{permissionId}")
+    @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
+    public void addPermissionById(@PathVariable Long groupId, @RequestBody Long permissionId) {
+        logger.info("POST: /groups/permission/{}/{}", groupId, permissionId);
+        groupService.addPermissionById(groupId, permissionId);
+    }
+
+    @DeleteMapping("/permission/{groupId}/{permissionId}")
+    @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
+    public void removePermissionById(@PathVariable Long groupId, @PathVariable Long permissionId) {
+        logger.info("DELETE: /groups/permission/{}/{}", groupId, permissionId);
+        groupService.removePermissionById(groupId, permissionId);
+    }
+
+    @PostMapping("/user/{groupId}/{userId}")
+    @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
+    public void addUserById(@PathVariable Long groupId, @PathVariable Long userId) {
+        logger.info("POST: /groups/permission/{}", groupId);
+        groupService.addUserById(groupId, userId);
+    }
+
+    @DeleteMapping("/user/{groupId}/{userId}")
+    @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
+    public void removeUserById(@PathVariable Long groupId, @PathVariable Long userId) {
+        logger.info("DELETE: /groups/permission/{}/{}", groupId, userId);
+        groupService.removeUserById(groupId, userId);
+    }
 
     @GetMapping
     @PreAuthorize("hasAuthority('see_groups')")
@@ -64,7 +88,7 @@ public class GroupController {
     }
     @GetMapping("/users/{id}")
     @PreAuthorize("hasAuthority('see_groups')")
-    public Iterable<UserGetDto> getUserById(@PathVariable Long id) {
+    public Iterable<UserGetDto> getUsersById(@PathVariable Long id) {
         logger.info("GET: /groups/users/{}", id);
         Group group = groupRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
@@ -77,6 +101,7 @@ public class GroupController {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_groups')")
     public void deleteGroupById(@PathVariable Long id) {
+        logger.info("DELETE: /groups/{}", id);
         groupService.deleteGroupById(id);
     }
 }
