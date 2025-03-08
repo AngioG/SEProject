@@ -4,6 +4,7 @@ package be.uantwerpen.fti.se.backend.service;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -48,6 +49,26 @@ public class UserService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
             }
             oldUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
+        }
+
+        oldUser.setImagineCoinBalance(newUser.getImagineCoinBalance());
+
+        return oldUser;
+    }
+
+    public User updateUserInformationNoPw(User oldUser, UserEditNoPwDto newUser) {
+        if (newUser.getFirstName() != null) {
+            oldUser.setFirstName(newUser.getFirstName());
+        }
+        if (newUser.getLastName() != null) {
+            oldUser.setLastName(newUser.getLastName());
+        }
+        if (newUser.getEmail() != null && !newUser.getEmail().equals("")) {
+            // Check if email is already in use
+            if (userRepository.findByEmail(newUser.getEmail()).isPresent() && !oldUser.getEmail().equals(newUser.getEmail())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email already in use");
+            }
+            oldUser.setEmail(newUser.getEmail());
         }
 
         oldUser.setImagineCoinBalance(newUser.getImagineCoinBalance());

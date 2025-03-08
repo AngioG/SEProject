@@ -17,27 +17,25 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
-    // Recupera tutti i prodotti
     @GetMapping
+    @PreAuthorize("hasAuthority('manage_products')")
     public List<Product> getAllProducts() {
         return productService.getAllProducts();
     }
 
-    // Recupera un singolo prodotto per ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('manage_products')")
     public ResponseEntity<Product> getProductById(@PathVariable Long id) {
         Product product = productService.getProductById(id);
         return product != null ? ResponseEntity.ok(product) : ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
-    // Crea un nuovo prodotto
     @PostMapping
     @PreAuthorize("hasAuthority('manage_products')")
     public ResponseEntity<Product> createProduct(@RequestBody Product product) {
         return new ResponseEntity<>(productService.createProduct(product), HttpStatus.CREATED);
     }
 
-    // Aggiorna un prodotto esistente
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_products')")
     public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody Product product) {
@@ -45,7 +43,6 @@ public class ProductController {
         return updatedProduct != null ? ResponseEntity.ok(updatedProduct) : ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
-    // Elimina un prodotto
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_products')")
     public ResponseEntity<?> deleteProduct(@PathVariable Long id) {

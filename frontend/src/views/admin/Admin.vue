@@ -1,9 +1,3 @@
-<script lang="ts" setup>
-import {useAuthStore} from "@/stores/AuthStore";
-
-const authStore = useAuthStore()
-</script>
-
 <template>
   <v-toolbar color="primary">
     <v-icon icon="mdi-wrench" style="margin-left:2%"></v-icon>
@@ -17,7 +11,7 @@ const authStore = useAuthStore()
           title="Manage Users"
           text="Go to the user management panel"
           hover
-          href="/users"
+          to="/admin/users"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">
@@ -26,7 +20,7 @@ const authStore = useAuthStore()
           title="Manage Groups"
           text="Go to the group management panel"
           hover
-          href="/groups"
+          to="/admin/groups"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">
@@ -35,7 +29,7 @@ const authStore = useAuthStore()
           title="Manage Permissions"
           text="Go to the permission management panel"
           hover
-          href="/permissions"
+          to="/permissions"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">
@@ -44,7 +38,7 @@ const authStore = useAuthStore()
           title="Place older"
           text="Description"
           hover
-          href="/home"
+          to="/home"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">
@@ -53,7 +47,7 @@ const authStore = useAuthStore()
           title="Manage Products"
           text="Create and edit products"
           hover
-          href="/admin/products"
+          to="/products"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">
@@ -67,3 +61,9 @@ const authStore = useAuthStore()
     </v-col>
   </v-row>
 </template>
+
+<script lang="ts" setup>
+import { useAuthStore } from "@/stores/AuthStore";
+
+const authStore = useAuthStore();
+</script>

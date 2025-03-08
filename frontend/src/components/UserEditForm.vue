@@ -1,0 +1,142 @@
+<template>
+    <v-container>
+      <v-card class="pa-4" elevation="4">
+        <v-card-title>Edit User</v-card-title>
+  
+        <v-form ref="form" @submit.prevent="editUser">
+            <v-btn color="primary" href="/users">
+            back
+            </v-btn>
+            
+            <v-btn color="primary" @click="togglePassword">
+                <p v-if="changePassword">Keep password</p>
+                <p v-else>Change password</p>
+            </v-btn>
+
+            <v-text-field
+                v-model="user.firstName"
+                label="First Name"
+                :rules="[rules.required]"
+            ></v-text-field>
+            
+            <v-text-field
+                v-model="user.lastName"
+                label="Last Name"
+                :rules="[rules.required]"
+            ></v-text-field>
+
+            <v-text-field
+                v-model="user.email"
+                label="Email"
+                type="email"
+                :rules="[rules.required, rules.email]"
+            ></v-text-field>
+            
+            <v-text-field
+                v-model="user.imagineCoinBalance"
+                label="Imaginecoin start balance"
+                type="number"
+                :rules="[rules.required, rules.integer]"
+            ></v-text-field>
+
+            <v-text-field
+                v-if="changePassword"
+                v-model="user.password"
+                label="Password"
+                type="password"
+                :rules="[rules.required]"
+            ></v-text-field>
+
+            <v-text-field
+                v-if="changePassword"
+                v-model="user.repeatPassword"
+                label="Enter password again"
+                type="password"
+                :rules="[rules.required]"
+            ></v-text-field>            
+            <v-btn type="submit" color="primary" class="mt-3">Save changes</v-btn>
+        </v-form>
+  
+        <v-alert v-if="message" :type="alertType" class="mt-3">
+          {{ message }}
+        </v-alert>
+      </v-card>
+    </v-container>
+</template>
+  
+<script>
+  import axios from "axios";
+  import config from "@/../config";
+  import {useAuthStore} from "@/stores/AuthStore";
+  
+  export default {
+    data() {
+      return {
+        userId: null,
+        user: { firstName: "", lastName: "", email: "", imagineCoinBalance: 0, password: "", repeatPassword: "" },
+        changePassword: false,
+        message: null,
+        alertType: "success",
+        rules: {
+          required: (value) => !!value || "This field is required",
+          email: (value) => /.+@.+\..+/.test(value) || "Enter a valid email address",
+          integer: (value) => Number.isInteger(Number(value)) || "The coin balance must be an integer"
+        },
+      };
+    },
+    created() {
+      this.authStore = useAuthStore()
+      this.userId = this.$route.params.userId.trim()
+      this.getUser()
+    },
+    methods: {
+      togglePassword() {
+        this.changePassword = !this.changePassword
+      },
+      async getUser() {
+        try {
+          const response = await axios.get(config["API_URL"] + '/users/' + this.userId, {headers: this.authStore.authHeader()});
+          console.log("User: ", response.data)
+          this.user = response.data;
+        } catch (error) {
+          console.error("Error getting user with id ", this.userId, ": ", error)
+        }
+      },
+      async editUser() {
+        if (this.changePassword) {
+            this.editUserWithPw()
+        } else {
+            this.editUserWithoutPw()
+        }
+      },
+      async editUserWithPw() {
+        try {
+            await axios.post(config["API_URL"] + '/users/edit_with_password/' + this.userId, this.user, {headers: this.authStore.authHeader()});
+            this.message = "User edited successfully!";
+            this.alertType = "success";
+            
+            // Reset form
+            this.getUser()
+            this.$refs.form.resetValidation();
+        } catch (error) {
+            this.message = "Failed to edit user. Please try again.";
+            this.alertType = "error";
+        }
+      },
+      async editUserWithoutPw() {
+        try {
+          await axios.post(config["API_URL"] + '/users/edit_without_password/' + this.userId, this.user, {headers: this.authStore.authHeader()});
+            this.message = "User edited successfully!";
+            this.alertType = "success";
+            
+            // Reset form
+            this.getUser()
+            this.$refs.form.resetValidation();
+        } catch (error) {
+            this.message = "Failed to edit user. Please try again.";
+            this.alertType = "error";
+        }
+      },
+    },
+  };
+</script>
