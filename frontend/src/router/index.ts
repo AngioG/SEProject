@@ -120,26 +120,15 @@ const routes: RouteRecordRaw[] = [
             {
                 path:'edit/:id',
                 name: 'Edit Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectEdit')
+                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectEdit.vue')
             },
             {
                 path:':id',
                 name: 'View Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectView')
+                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectView.vue')
             }
         ]
     },
-    // {
-    //     path: '/projects/:id',
-    //     component: () => import('@/layout/Default.vue'),
-    //     children: [
-    //         {
-    //             path:'',
-    //             name: 'Edit Projects',
-    //             component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectEdit')
-    //         }
-    //     ]
-    // }
 ]
 
 const router = createRouter({
