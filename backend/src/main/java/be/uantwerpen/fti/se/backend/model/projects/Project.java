@@ -38,14 +38,20 @@ public class Project
 
     // TODO private list of images (database)
 
-    @Transient // TODO Change later back to entity!
+    @ManyToMany
+    @JoinTable(
+            name = "project_contributors", // The join table
+            joinColumns = @JoinColumn(name = "project_id"), // Links to Project
+            inverseJoinColumns = @JoinColumn(name = "user_id") // Links to User
+    )
     private Set<User> contributors;
 
-    public Project(String name, String description, Status status)
+    public Project(String name, String description, Status status, Set<User> contributors)
     {
         this.name = name;
         this.description = description;
         this.status = status;
+        this.contributors = contributors;
     }
 
     public Project() {
