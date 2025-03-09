@@ -1,0 +1,7 @@
+package be.uantwerpen.fti.se.backend.repository;
+
+import be.uantwerpen.fti.se.backend.model.Group;
+import org.springframework.data.repository.CrudRepository;
+
+public interface GroupRepository extends CrudRepository<Group, Long> {
+}

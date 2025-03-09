@@ -1,37 +1,51 @@
 package be.uantwerpen.fti.se.backend.model.events.dto;
 
+// Import necessary validation annotations for constraints
 import be.uantwerpen.fti.se.backend.model.users.User;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-@Getter
-@Setter
+@Getter // Lombok annotation to automatically generate getter methods
+@Setter // Lombok annotation to automatically generate setter methods
 public class EventEditDto {
-    private byte[] coverPicture;
+
+    // Event ID, used to identify the event
+    private long id;
+
+    // URL of the cover picture for the event
+    private String coverPictureURL;
+
+    // Event name, must not be blank (validation)
     @NotBlank(message = "Event name is required")
     private String name;
 
+    // Event description, must not be blank (validation)
     @NotBlank(message = "Event description is required")
     private String description;
 
+    // Event location, must not be blank (validation)
     @NotBlank(message = "Event location is required")
     private String location;
 
+    // Event duration, must not be null (validation). Duration is in milliseconds
     @NotNull(message = "Event duration is required")
-    private long duration;  // Duration in milliseconds
+    private long duration;  // Duration in milliseconds (e.g., 3600000 for 1 hour)
 
+    // Set of participants (users) who are attending the event
     private Set<User> participants;
 
+    // Event date, must not be null (validation)
     @NotNull(message = "Event date is required")
-    private Date date;
+    private LocalDateTime date;
 
+    // Default constructor
     public EventEditDto() {
     }
 }
-

@@ -1,7 +1,10 @@
 package be.uantwerpen.fti.se.backend.controller;
 
+import be.uantwerpen.fti.se.backend.model.Permission;
 import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.UserService;
@@ -10,10 +13,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -30,6 +40,7 @@ public class UserController {
     Logger logger = LoggerFactory.getLogger(UserController.class);
 
     @GetMapping
+    @PreAuthorize("hasAuthority('see_users')")
     public Iterable<UserGetDto> getUsers() {
         logger.info("GET: /users");
         return ((List<User>)userRepository.findAll())
@@ -39,6 +50,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('see_users')")
     public UserGetDto getUserById(@PathVariable Long id) {
         logger.info("GET: /users/{}", id);
         User user = userRepository.findById(id)
@@ -46,14 +58,24 @@ public class UserController {
         return modelmapper.map(user, UserGetDto.class);
     }
 
-    @PostMapping("/{id}")
+    @PostMapping("/edit_with_password/{id}")
+    @PreAuthorize("hasAuthority('manage_users')")
     public void updateUser(@PathVariable Long id, @RequestBody UserEditDto user) throws ResponseStatusException{
-        logger.info("POST: /users/{}", id);
+        logger.info("POST: /users/edit_with_password/{}", id);
         User existingUser =userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         userRepository.save(userService.updateUserInformation(existingUser, user));
     }
 
+    @PostMapping("/edit_without_password/{id}")
+    @PreAuthorize("hasAuthority('manage_users')")
+    public void updateUserNoPw(@PathVariable Long id, @RequestBody UserEditNoPwDto user) throws ResponseStatusException{
+        logger.info("POST: /users/edit_without_password/{}", id);
+        User existingUser =userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        userRepository.save(userService.updateUserInformationNoPw(existingUser, user));
+    }
+
     @PutMapping("/new")
+    @PreAuthorize("hasAuthority('manage_users')")
     public void createUser(@RequestBody UserEditDto user) throws ResponseStatusException {
         logger.info("PUT: /users/new");
         User newUser = new User();
@@ -61,6 +83,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('manage_users')")
     public void deleteUser(@PathVariable Long id) {
         logger.info("DELETE: /users/{}", id);
         if(userRepository.findById(id).isPresent()) {
@@ -69,4 +92,46 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User does not exist");
         }
     }
+
+    @GetMapping("/current")
+    public UserGetDto getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof AnonymousAuthenticationToken)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        return modelmapper.map(user, UserGetDto.class);
+    }
+
+    @PostMapping("/current")
+    public void updateCurrentUser(@RequestBody UserEditDto userData) throws ResponseStatusException {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof AnonymousAuthenticationToken)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+
+        String email = authentication.getName();
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        userRepository.save(userService.updateUserInformation(currentUser, userData ));
+    }
+
+    @PostMapping("/changePassword")
+    public void changePassword(@RequestBody UserChangePasswordDTO passwords) throws ResponseStatusException {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof AnonymousAuthenticationToken)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+
+        String email = authentication.getName();
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        userRepository.save(userService.updateUserPassword(currentUser, passwords));
+    }
+
 }

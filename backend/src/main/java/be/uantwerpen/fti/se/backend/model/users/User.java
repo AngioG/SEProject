@@ -1,12 +1,16 @@
 package be.uantwerpen.fti.se.backend.model.users;
 
+import be.uantwerpen.fti.se.backend.model.Group;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import be.uantwerpen.fti.se.backend.model.Role;
 
 import java.util.HashSet;
+import java.lang.invoke.ConstantCallSite;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 
@@ -19,7 +23,6 @@ public class User {
     private static final String DEFAULT_PASSWORD = "default_password";
     private static final String DEFAULT_FIRSTNAME = "default_firstname";
     private static final String DEFAULT_LASTNAME = "default_lastname";
-    private static final Set<Role> DEFAULT_ROLES = new HashSet<>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -42,21 +45,30 @@ public class User {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
-            name = "USER_ROLE",
+            name = "USER_GROUP",
             joinColumns = {@JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)},
-            inverseJoinColumns = {@JoinColumn(name = "role_id", referencedColumnName = "id", nullable = false)}
+            inverseJoinColumns = {@JoinColumn(name = "group_id", referencedColumnName = "id", nullable = false)}
     )
-    private Set<Role> roles;
+    private Set<Group> groups;
 
     public User(String email, String password, String firstName, String lastName) {
         this.email = email;
         this.password = password;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.groups = new HashSet<Group>();
         this.imagineCoinBalance = 0; //A user always starts with an imagine coin balance of 0
     }
 
     public User() {
         this(User.DEFAULT_EMAIL, User.DEFAULT_PASSWORD, User.DEFAULT_FIRSTNAME, User.DEFAULT_LASTNAME);
+    }
+
+    public Set<Group> getGroups() {
+        return groups;
+    }
+
+    public void setGroups(Set<Group> groups) {
+        this.groups = groups;
     }
 }
