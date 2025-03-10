@@ -61,6 +61,27 @@ const routes: RouteRecordRaw[] = [
         ],
     },
     {
+        path: '/events',
+        component: () => import('@/layout/Default.vue'),
+        children: [
+            {
+                path: '',
+                name: 'Events',
+                component: () => import('@/views/events/Events.vue'),
+            },
+            {
+                path: '/events/new',
+                name: 'AddEvent',
+                component: () => import('@/components/EventsForm.vue'),
+            },
+            {
+                path: '/events/:id/edit',
+                name: 'EditEvent',
+                component: () => import('@/components/EventsForm.vue'),
+            },
+        ]
+    },
+    {
         path: '/permissions',
         component: () => import('@/layout/Default.vue'),
         children: [
