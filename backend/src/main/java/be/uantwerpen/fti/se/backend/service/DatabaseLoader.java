@@ -3,14 +3,18 @@ package be.uantwerpen.fti.se.backend.service;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.events.Event;
+import be.uantwerpen.fti.se.backend.model.projects.Project;
+import be.uantwerpen.fti.se.backend.model.projects.Status;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.*;
 import be.uantwerpen.fti.se.backend.model.Batch;
 import be.uantwerpen.fti.se.backend.model.Product;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.*;
@@ -36,6 +40,9 @@ public class DatabaseLoader {
 
     @Autowired
     private BatchRepository batchRepository;
+
+    @Autowired
+    private ProjectService projectService;
 
     public DatabaseLoader(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository) {
         this.userRepository = userRepository;
@@ -102,5 +109,10 @@ public class DatabaseLoader {
         participants.add(u2);
         Event test_event = new Event("test","this is a test event",LocalDateTime.of(2025, 3, 16, 10,30), 60, "Antwerp","Event_test_picture.jpg" , participants);
         eventRepository.save(test_event);
+
+        // Add a test project to the database
+        Set<User> contributors = new HashSet<>(){{add(u1);add(admin);}};
+        Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
+        projectService.createProject(testProject);
     }
 }
