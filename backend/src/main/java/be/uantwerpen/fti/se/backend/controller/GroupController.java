@@ -45,7 +45,7 @@ public class GroupController {
 
     @PostMapping("/permission/{groupId}/{permissionId}")
     @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
-    public void addPermissionById(@PathVariable Long groupId, @RequestBody Long permissionId) {
+    public void addPermissionById(@PathVariable Long groupId, @PathVariable Long permissionId) {
         logger.info("POST: /groups/permission/{}/{}", groupId, permissionId);
         groupService.addPermissionById(groupId, permissionId);
     }
@@ -60,7 +60,7 @@ public class GroupController {
     @PostMapping("/user/{groupId}/{userId}")
     @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
     public void addUserById(@PathVariable Long groupId, @PathVariable Long userId) {
-        logger.info("POST: /groups/permission/{}", groupId);
+        logger.info("POST: /groups/user/{}/{}", groupId, userId);
         groupService.addUserById(groupId, userId);
     }
 

@@ -1,11 +1,10 @@
 <template>
     <div class="p-4">
+    <v-btn :to="'/admin/groups/editgroup/' + groupId">Back</v-btn>
+    <h2 class="text-xl font-bold mb-4">Available users</h2>
     <v-btn style="height: inherit" @click="refresh">
         <v-icon icon="mdi-refresh"></v-icon>
     </v-btn>
-    <v-btn :to="'/admin/groups/editgroup/' + groupId">Back</v-btn>
-        <h2 class="text-xl font-bold mb-4">User List</h2>
-
         <v-table>
             <thead>
                 <tr>
@@ -15,13 +14,12 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="user in users" :key="user.id">
+                <tr v-for="user in availableUsers" :key="user.id">
                     <td>{{ user.firstName }}</td>
                     <td>{{ user.lastName }}</td>
                     <td class="text-right">
-                        <v-btn size="small">
-                            <v-icon icon="mdi-delete" @click="deleteUser(user.id)"></v-icon>
-                        </v-btn>
+                        <v-icon v-if="!isChecked[user.id]" icon="mdi-checkbox-blank-outline" @click="addUser(user.id)"></v-icon>
+                        <v-icon v-if="isChecked[user.id]" icon="mdi-checkbox-marked" @click="removeUser(user.id)"></v-icon>
                     </td>
                 </tr>
             </tbody>
@@ -42,7 +40,8 @@
                 allUsers: [],
                 groupUsers: [],
                 availableUsers: [],
-                userIds: []
+                userIds: [],
+                isChecked: []
             };
         },
         created() {
@@ -55,9 +54,6 @@
                 await this.getGroupUsers()
                 await this.getAllUsers()
                 this.getAvailableUsers()
-                console.log("All users: ", this.allUsers)
-                console.log("Group users: ", this.groupUsers)
-                console.log("Available users: ", this.availableUsers)
             },
             async getGroupUsers() {
                 try {
@@ -82,17 +78,23 @@
             },
             async addUsers() {
                 for (let i = 0; i < this.userIds.length; i++) {
-                    id = this.userIds[i]
+                    let id = this.userIds[i]
                     try {
-                        await axios.post(config["API_URL"] + 'groups/user/' + this.groupId + '/' + id, {headers: this.authStore.authHeader()});
+                        await axios.post(config["API_URL"] + '/groups/user/' + this.groupId + '/' + id,{}, {headers: this.authStore.authHeader()});
                     } catch (error) {
                         console.error("Error adding user with id " + id + " to group with id " + this.groupId + ": ", error);
+                    }
                 }
-                }
-                const newId = this.users.length + 1;
-                
-                this.users.push({ id: newId, name: `User ${newId}` });
+                this.refresh()
             },
+            addUser(id) {
+                this.isChecked[id] = true
+                this.userIds.push(id);
+            },
+            removeUser(id) {
+                this.isChecked[id] = false
+                this.userIds = this.userIds.filter(userId => userId !== id);
+            }
         }
     }
 </script>
