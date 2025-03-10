@@ -1,8 +1,12 @@
 {
   "compilerOptions": {
+    "baseUrl": ".",
+    "lib": ["ESNext", "DOM"],
+    "moduleResolution": "Node",
     "paths": {
       "@/*": ["./src/*"]
     }
   },
+  "references": [{ "path": "./jsconfig.node.json" }],
   "exclude": ["node_modules", "dist"]
 }

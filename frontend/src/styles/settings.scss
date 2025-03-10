@@ -1,0 +1,30 @@
+/**
+ * src/styles/settings.scss
+ *
+ * Configures SASS variables and Vuetify overwrites
+ */
+
+// https://next.vuetifyjs.com/features/sass-variables/`
+// @use 'vuetify' with (
+//   $color-pack: false
+// );
+
+$main-color : rgb(0, 0, 255);
+$secondary-color: rgb(50, 50, 200);
+
+#LoginTitle {
+  background-color: $main-color;
+  text-align:center;
+  width:50%; height:15%;
+  margin:0 auto;
+  padding: 5px;
+  margin-top:5%;
+}
+
+#Login {
+  text-align:center;
+  width:50%;
+  margin:0 auto;
+  background-color:cornflowerblue;
+  padding: 5px;
+}
