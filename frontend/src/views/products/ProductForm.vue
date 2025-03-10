@@ -28,7 +28,8 @@
             v-model="product.price"
             label="Price"
             type="number"
-            :rules="[rules.required, rules.integer]"
+            step="0.01"
+            :rules="[rules.required, rules.decimal]"
             outlined
             class="mb-3"
         ></v-text-field>
@@ -59,7 +60,7 @@ const isEditing = ref(false);
 const product = ref({
   name: '',
   description: '',
-  price: 0,
+  price: 0.0,
 });
 
 const message = ref<string | null>(null);
@@ -67,8 +68,8 @@ const alertType = ref<'success' | 'error'>('success');
 
 const rules = {
   required: (value: string | number) => !!value || 'This field is required',
-  integer: (value: string | number) =>
-      Number.isInteger(Number(value)) || 'Price must be an integer',
+  decimal: (value: string | number) =>
+      !isNaN(Number(value)) && Number(value) >= 0 || 'Price must be a valid number',
 };
 
 onMounted(async () => {
