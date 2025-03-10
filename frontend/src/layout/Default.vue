@@ -17,6 +17,10 @@
         <v-icon icon="mdi-application"></v-icon>
         PROJECTS
       </v-btn>
+      <v-btn style="height: inherit" href="/events" v-if="authStore.isLoggedIn">
+        <v-icon icon="mdi-application"></v-icon>
+        EVENTS
+      </v-btn>
       <v-spacer></v-spacer>
       <v-avatar
           v-if="authStore.isLoggedIn"
