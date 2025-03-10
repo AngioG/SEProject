@@ -5,7 +5,7 @@
         <v-icon icon="mdi-refresh"></v-icon>
     </v-btn>
 
-    <v-btn style="height: inherit" :to="'users/addUser'">
+    <v-btn style="height: inherit" :to="'users/addNewUser'">
         <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
   </div>
@@ -46,7 +46,7 @@
   import {useAuthStore} from "@/stores/AuthStore";
 
   export default{
-    name: 'Table',
+    name: 'UserTable',
     data () {
       return {
         users: null,

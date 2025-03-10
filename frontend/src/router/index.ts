@@ -32,8 +32,8 @@ const routes: RouteRecordRaw[] = [
                         component: () => import('@/views/admin/UserManagement.vue'),
                     },
                     {
-                        path: 'addUser',
-                        name: 'add user',
+                        path: 'addNewUser',
+                        name: 'add new user',
                         component: () => import('@/components/UserForm.vue'),
                     },
                     {

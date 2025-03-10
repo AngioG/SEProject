@@ -40,7 +40,7 @@
     import {useAuthStore} from "@/stores/AuthStore";
   
     export default{
-      name: 'Table',
+      name: 'UserTable',
       data () {
         return {
           groups: null,
