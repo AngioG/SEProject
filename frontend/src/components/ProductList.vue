@@ -22,27 +22,27 @@
 </template>
 
 <script>
-import api from '../axios';  // Importa la configurazione di axios
+import api from '../axios';
 
 export default {
   data() {
     return {
-      products: [],   // Array che conterrà i prodotti
-      loading: true,  // Flag per la visualizzazione del caricamento
+      products: [],
+      loading: true,
     };
   },
   created() {
-    this.fetchProducts();  // Quando la componente viene creata, carica i prodotti
+    this.fetchProducts();
   },
   methods: {
     async fetchProducts() {
       try {
-        const response = await api.get('products');  // Richiesta GET per ottenere i prodotti
-        this.products = response.data;  // Memorizza i dati dei prodotti
+        const response = await api.get('products');
+        this.products = response.data;
       } catch (error) {
         console.error("Error fetching products:", error);
       } finally {
-        this.loading = false;  // Disabilita il loading quando i dati sono caricati
+        this.loading = false;
       }
     },
   },

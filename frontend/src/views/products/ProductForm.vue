@@ -1,66 +1,112 @@
+<template>
+  <v-container>
+    <v-card class="pa-4" elevation="4">
+      <v-card-title>{{ isEditing ? 'Edit Product' : 'Add New Product' }}</v-card-title>
+
+      <v-form ref="form" @submit.prevent="submitForm">
+        <v-btn color="primary" class="mb-3" @click="goBack">
+          Back
+        </v-btn>
+
+        <v-text-field
+            v-model="product.name"
+            label="Product Name"
+            :rules="[rules.required]"
+            outlined
+            class="mb-3"
+        ></v-text-field>
+
+        <v-text-field
+            v-model="product.description"
+            label="Description"
+            :rules="[rules.required]"
+            outlined
+            class="mb-3"
+        ></v-text-field>
+
+        <v-text-field
+            v-model="product.price"
+            label="Price"
+            type="number"
+            :rules="[rules.required, rules.integer]"
+            outlined
+            class="mb-3"
+        ></v-text-field>
+
+        <v-btn type="submit" color="primary" class="mt-3">
+          {{ isEditing ? 'Update Product' : 'Add Product' }}
+        </v-btn>
+      </v-form>
+
+      <v-alert v-if="message" :type="alertType" class="mt-3">
+        {{ message }}
+      </v-alert>
+    </v-card>
+  </v-container>
+</template>
+
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import axios from 'axios';
+import api from '@/axios';
 
 const route = useRoute();
 const router = useRouter();
+
+const productId = route.params.id as string | undefined;
+const isEditing = ref(false);
+
 const product = ref({
-  id: null,
   name: '',
   description: '',
   price: 0,
 });
-const isEditing = ref(false);
+
+const message = ref<string | null>(null);
+const alertType = ref<'success' | 'error'>('success');
+
+const rules = {
+  required: (value: string | number) => !!value || 'This field is required',
+  integer: (value: string | number) =>
+      Number.isInteger(Number(value)) || 'Price must be an integer',
+};
 
 onMounted(async () => {
-  if (route.params.id) {
+  if (productId) {
     isEditing.value = true;
     try {
-      const res = await axios.get(`http://localhost:8080/api/products/${route.params.id}`);
-      product.value = res.data;
+      const response = await api.get(`products/${productId}`);
+      product.value = response.data;
     } catch (error) {
       console.error('Error fetching product:', error);
     }
-  } else {
-    isEditing.value = false;
-    product.value = { name: '', description: '', price: 0 };
   }
 });
 
-const saveProduct = async () => {
+async function submitForm() {
   try {
-    if (isEditing.value) {
-      await axios.put(`http://localhost:8080/api/products/${product.value.id}`, product.value);
+    if (isEditing.value && productId) {
+      await api.put(`products/${productId}`, product.value);
+      message.value = 'Product updated successfully!';
     } else {
-      await axios.post('http://localhost:8080/api/products', product.value);
+      await api.post('products', product.value);
+      message.value = 'Product added successfully!';
     }
-    router.push('/admin/products');
+    alertType.value = 'success';
   } catch (error) {
     console.error('Error saving product:', error);
+    message.value = 'Failed to save product. Please try again.';
+    alertType.value = 'error';
   }
-};
+}
+
+function goBack() {
+  router.push('/products');
+}
 </script>
 
-<template>
-  <v-container>
-    <v-card class="pa-5" max-width="500" outlined>
-      <v-card-title class="text-h5">
-        {{ isEditing ? 'Edit Product' : 'Add Product' }}
-      </v-card-title>
-      <v-form @submit.prevent="saveProduct">
-        <v-text-field v-model="product.name" label="Product Name" required></v-text-field>
-        <v-textarea v-model="product.description" label="Description" required></v-textarea>
-        <v-text-field v-model="product.price" label="Price" type="number" required></v-text-field>
-        <v-row class="mt-4" justify="end">
-          <v-btn color="blue" type="submit">
-            {{ isEditing ? 'Update' : 'Create' }}
-          </v-btn>
-          <v-btn color="grey" class="ml-3" @click="router.push('/admin/products')">
-            Cancel
-          </v-btn>
-        </v-row>
-      </v-form>
-    </v-card>
-  </v-container>
-</template>
+<style scoped>
+.mb-3 {
+  margin-bottom: 1rem;
+}
+</style>
