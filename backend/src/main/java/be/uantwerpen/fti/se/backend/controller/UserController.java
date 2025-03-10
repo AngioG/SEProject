@@ -1,10 +1,12 @@
 package be.uantwerpen.fti.se.backend.controller;
 
+import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
+import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.UserService;
 import org.modelmapper.ModelMapper;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Set;
 
 
 @RestController
@@ -27,6 +30,9 @@ import java.util.List;
 public class UserController {
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    EventRepository eventRepository;
 
     @Autowired
     UserService userService;
@@ -83,6 +89,13 @@ public class UserController {
     public void deleteUser(@PathVariable Long id) {
         logger.info("DELETE: /users/{}", id);
         if(userRepository.findById(id).isPresent()) {
+            Iterable<Event> events = eventRepository.findAll();
+            for (Event event : events) {
+                Set<User> participants = event.getParticipants();
+                participants.removeIf(item -> item.getId() == id);
+                event.setParticipants(participants);
+                eventRepository.save(event);
+            }
             userRepository.deleteById(id);
         } else{
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User does not exist");

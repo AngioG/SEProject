@@ -57,14 +57,14 @@ public class GroupController {
     }
 
     @PostMapping("/user/{groupId}/{userId}")
-    @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
+    @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_users')")
     public void addUserById(@PathVariable Long groupId, @PathVariable Long userId) {
         logger.info("POST: /groups/user/{}/{}", groupId, userId);
         groupService.addUserById(groupId, userId);
     }
 
     @DeleteMapping("/user/{groupId}/{userId}")
-    @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
+    @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_users')")
     public void removeUserById(@PathVariable Long groupId, @PathVariable Long userId) {
         logger.info("DELETE: /groups/user/{}/{}", groupId, userId);
         groupService.removeUserById(groupId, userId);
