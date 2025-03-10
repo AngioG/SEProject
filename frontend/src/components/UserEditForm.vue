@@ -4,7 +4,7 @@
         <v-card-title>Edit User</v-card-title>
   
         <v-form ref="form" @submit.prevent="editUser">
-            <v-btn color="primary" href="/users">
+            <v-btn color="primary" :to="'/admin/users'">
             back
             </v-btn>
             
@@ -76,6 +76,7 @@
         user: { firstName: "", lastName: "", email: "", imagineCoinBalance: 0, password: "", repeatPassword: "" },
         changePassword: false,
         message: null,
+        authStore: null,
         alertType: "success",
         rules: {
           required: (value) => !!value || "This field is required",
@@ -96,7 +97,6 @@
       async getUser() {
         try {
           const response = await axios.get(config["API_URL"] + '/users/' + this.userId, {headers: this.authStore.authHeader()});
-          console.log("User: ", response.data)
           this.user = response.data;
         } catch (error) {
           console.error("Error getting user with id ", this.userId, ": ", error)

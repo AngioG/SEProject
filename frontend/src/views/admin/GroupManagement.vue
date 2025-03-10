@@ -1,0 +1,19 @@
+<template>
+    <v-toolbar color="primary" >
+      <v-icon icon="mdi-wrench" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Group Management Panel</v-toolbar-title>
+    </v-toolbar>
+
+    <div class="container">
+        <GroupTable></GroupTable>
+    </div>
+  </template>
+
+<script>
+    import GroupTable from '@/components/GroupTable.vue'
+
+    export default {
+        components: { GroupTable },
+    }
+</script>
+

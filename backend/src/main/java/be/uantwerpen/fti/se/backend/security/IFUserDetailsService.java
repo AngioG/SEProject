@@ -1,7 +1,7 @@
 package be.uantwerpen.fti.se.backend.security;
 
 import be.uantwerpen.fti.se.backend.model.Permission;
-import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.model.User;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

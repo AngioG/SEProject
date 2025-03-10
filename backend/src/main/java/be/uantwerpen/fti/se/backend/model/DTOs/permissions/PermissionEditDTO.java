@@ -1,4 +1,4 @@
-package be.uantwerpen.fti.se.backend.model.DTOs;
+package be.uantwerpen.fti.se.backend.model.DTOs.permissions;
 
 public class PermissionEditDTO {
     private String name;

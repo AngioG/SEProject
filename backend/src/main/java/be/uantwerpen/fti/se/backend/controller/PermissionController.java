@@ -1,8 +1,7 @@
 package be.uantwerpen.fti.se.backend.controller;
 
-import be.uantwerpen.fti.se.backend.model.DTOs.PermissionEditDTO;
+import be.uantwerpen.fti.se.backend.model.DTOs.permissions.PermissionEditDTO;
 import be.uantwerpen.fti.se.backend.model.Permission;
-import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.PermissionRepository;
 import be.uantwerpen.fti.se.backend.service.PermissionService;
@@ -13,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/permissions")

@@ -24,19 +24,64 @@ const routes: RouteRecordRaw[] = [
             },
             {
                 path: 'users',
-                name: 'UserManagement',
-                component: () => import('@/views/admin/UserManagement.vue'),
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'user management',
+                        component: () => import('@/views/admin/UserManagement.vue'),
+                    },
+                    {
+                        path: 'addUser',
+                        name: 'add user',
+                        component: () => import('@/components/UserForm.vue'),
+                    },
+                    {
+                        path: 'editUser/:userId',
+                        name: 'edit user',
+                        component: () => import('@/components/UserEditForm.vue'),
+                    },
+                ],
             },
             {
-                path: 'addUser',
-                name: 'AddUser',
-                component: () => import('@/components/UserForm.vue'),
+                path: 'groups',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'group management',
+                        component: () => import('@/views/admin/GroupManagement.vue'),
+                    },
+                    {
+                        path: 'addGroup',
+                        name: 'add group',
+                        component: () => import('@/components/GroupForm.vue'),
+                    },
+                    {
+                        path: 'editgroup/:groupId',
+                        component: () => import('@/layout/DefaultLink.vue'),
+                        children: [
+                            {
+                                path: '',
+                                name: 'edit group',
+                                component: () => import('@/components/GroupEdit.vue'),
+                            },
+                            {
+                                path: 'addUser',
+                                name: 'add user',
+                                component: () => import('@/components/GroupAddUser.vue'),
+                            },
+                            {
+                                path: 'addPermission',
+                                name: 'add permission',
+                                component: () => import('@/components/GroupAddPermission.vue'),
+                            },
+                            
+                        ]
+                    }
+                ],
             },
-            {
-                path: 'editUser/:userId',
-                name: 'EditUser',
-                component: () => import('@/components/UserEditForm.vue'),
-            },
+            
         ],
     },
     {

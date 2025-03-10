@@ -1,6 +1,5 @@
 package be.uantwerpen.fti.se.backend.model;
 
-import be.uantwerpen.fti.se.backend.model.DTOs.PermissionEditDTO;
 import jakarta.persistence.*;
 
 @Entity
