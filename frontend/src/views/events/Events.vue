@@ -103,7 +103,7 @@ onMounted(fetchEvents);
               </v-col>
 
               <!-- Actions Column: Edit and Delete buttons -->
-              <v-col cols="4" class="actions-col">
+              <v-col cols="4" class="d-flex justify-end actions-col">
                 <v-btn color="blue" icon="mdi-pencil" @click="editEvent(event.id)"></v-btn>
                 <v-btn color="red" icon="mdi-delete" @click="deleteEvent(event.id)"></v-btn>
               </v-col>
