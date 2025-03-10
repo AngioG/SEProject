@@ -1,4 +1,4 @@
-package be.uantwerpen.fti.se.backend.model.DTOs.users;
+package be.uantwerpen.fti.se.backend.model.users.dto;
 
 public class UserLoginDTO {
     private String email;

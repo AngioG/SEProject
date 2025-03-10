@@ -1,7 +1,7 @@
 package be.uantwerpen.fti.se.backend.controller;
 
-import be.uantwerpen.fti.se.backend.model.User;
-import be.uantwerpen.fti.se.backend.model.DTOs.users.UserLoginDTO;
+import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserLoginDTO;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.security.JWTUtil;
 import be.uantwerpen.fti.se.backend.service.PermissionService;

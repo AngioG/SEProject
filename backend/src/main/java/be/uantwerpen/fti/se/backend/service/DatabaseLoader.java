@@ -1,7 +1,7 @@
 package be.uantwerpen.fti.se.backend.service;
 
-import be.uantwerpen.fti.se.backend.model.Group;
-import be.uantwerpen.fti.se.backend.model.Permission;
+import be.uantwerpen.fti.se.backend.model.groups.Group;
+import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.*;
@@ -12,9 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.time.LocalDateTime;

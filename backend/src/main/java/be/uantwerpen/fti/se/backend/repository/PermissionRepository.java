@@ -1,6 +1,6 @@
 package be.uantwerpen.fti.se.backend.repository;
 
-import be.uantwerpen.fti.se.backend.model.Permission;
+import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import org.springframework.data.repository.CrudRepository;
 
 import java.util.Optional;

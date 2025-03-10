@@ -1,4 +1,4 @@
-package be.uantwerpen.fti.se.backend.model;
+package be.uantwerpen.fti.se.backend.model.permissions;
 
 import jakarta.persistence.*;
 

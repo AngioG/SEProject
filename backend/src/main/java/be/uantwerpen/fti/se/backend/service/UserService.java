@@ -1,10 +1,10 @@
 package be.uantwerpen.fti.se.backend.service;
 
 
-import be.uantwerpen.fti.se.backend.model.User;
-import be.uantwerpen.fti.se.backend.model.DTOs.users.UserChangePasswordDTO;
-import be.uantwerpen.fti.se.backend.model.DTOs.users.UserEditDto;
-import be.uantwerpen.fti.se.backend.model.DTOs.users.UserEditNoPwDto;
+import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;

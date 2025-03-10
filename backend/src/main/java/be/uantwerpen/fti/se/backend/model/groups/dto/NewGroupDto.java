@@ -1,4 +1,4 @@
-package be.uantwerpen.fti.se.backend.model.DTOs.groups;
+package be.uantwerpen.fti.se.backend.model.groups.dto;
 
 import lombok.Getter;
 import lombok.Setter;

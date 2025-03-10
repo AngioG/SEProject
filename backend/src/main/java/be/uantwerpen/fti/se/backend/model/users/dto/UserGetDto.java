@@ -1,18 +1,17 @@
-package be.uantwerpen.fti.se.backend.model.DTOs.users;
+package be.uantwerpen.fti.se.backend.model.users.dto;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class UserEditDto {
+public class UserGetDto {
+    long id;
     String firstName;
     String lastName;
     String email;
-    String password;
-    String repeatPassword;
     int imagineCoinBalance;
 
-    public UserEditDto() {
+    public UserGetDto() {
     }
 }

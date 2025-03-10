@@ -1,5 +1,7 @@
-package be.uantwerpen.fti.se.backend.model;
+package be.uantwerpen.fti.se.backend.model.groups;
 
+import be.uantwerpen.fti.se.backend.model.permissions.Permission;
+import be.uantwerpen.fti.se.backend.model.users.User;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 

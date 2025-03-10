@@ -115,7 +115,12 @@
                 }
             },
             async deleteUser(userId) {
-                
+                try {
+                    await axios.delete(config["API_URL"] + "/groups/user/" + this.groupId +"/" + userId, {headers: this.authStore.authHeader()});
+                    this.refresh()
+                } catch (error) {
+                    console.error("Error deleting user with id ", userId, " from group with id ", this.groupId, ": ", error)
+                }
             }
         }
     }
