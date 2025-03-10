@@ -5,7 +5,7 @@
         <v-icon icon="mdi-refresh"></v-icon>
     </v-btn>
 
-    <v-btn style="height: inherit" href='/addUser'>
+    <v-btn style="height: inherit" :to="'users/addUser'">
         <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
   </div>
@@ -27,10 +27,10 @@
         <td>{{ user.email }}</td>
         <td>{{ user.imagineCoinBalance }}</td>
         <td>
-          <v-btn style="height: inherit" :to="'/editUser/' + user.id">
+          <v-btn size="small" :to="'users/editUser/' + user.id">
             <v-icon icon="mdi-pencil"></v-icon>
           </v-btn>
-          <v-btn style="height: inherit" @click="deleteUser(user.id)">
+          <v-btn size="small" @click="deleteUser(user.id)">
             <v-icon icon="mdi-delete"></v-icon>
           </v-btn>
         </td>
@@ -41,22 +41,26 @@
 </template>
   
 <script>
-  import axios from 'axios'
+  import axios from 'axios';
+  import config from "@/../config";
+  import {useAuthStore} from "@/stores/AuthStore";
 
   export default{
     name: 'Table',
     data () {
       return {
-        users: null
+        users: null,
+        authStore: null
       }
     },
     created() {
+      this.authStore = useAuthStore();
       this.getUsers()
     },
     methods: {
       async getUsers() {
         try {
-          const response = await axios.get('http://localhost:8080/users');
+          const response = await axios.get(config["API_URL"] + '/users', {headers: this.authStore.authHeader()});
           this.users = response.data;
         } catch (error) {
           console.error("Error fetching users:", error);
@@ -64,7 +68,7 @@
       },
       async deleteUser(id) {
         try {
-          await axios.delete('http://localhost:8080/users/' + id);
+          await axios.delete(config["API_URL"] + '/users/' + id, {headers: this.authStore.authHeader()});
           this.getUsers()
         } catch (error) {
           console.error("Error deleting user with id ", id, ": ", error)

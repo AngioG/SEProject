@@ -13,12 +13,7 @@
     import UserTable from '@/components/UserTable.vue'
 
     export default {
-        components: { UserTable },
-        data () {
-            return {
-                users: null
-            }
-        }
+        components: { UserTable }
     }
 </script>
 

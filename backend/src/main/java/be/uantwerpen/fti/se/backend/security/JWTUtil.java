@@ -1,6 +1,6 @@
 package be.uantwerpen.fti.se.backend.security;
 
-import be.uantwerpen.fti.se.backend.model.Permission;
+import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;

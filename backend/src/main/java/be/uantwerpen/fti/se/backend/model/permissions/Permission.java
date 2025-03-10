@@ -1,6 +1,5 @@
-package be.uantwerpen.fti.se.backend.model;
+package be.uantwerpen.fti.se.backend.model.permissions;
 
-import be.uantwerpen.fti.se.backend.model.DTOs.PermissionEditDTO;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;

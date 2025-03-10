@@ -1,0 +1,100 @@
+<template>
+    <div class="p-4">
+    <v-btn :to="'/admin/groups/editgroup/' + groupId">Back</v-btn>
+    <h2 class="text-xl font-bold mb-4">Available users</h2>
+    <v-btn style="height: inherit" @click="refresh">
+        <v-icon icon="mdi-refresh"></v-icon>
+    </v-btn>
+        <v-table>
+            <thead>
+                <tr>
+                    <th class="text-left">First name</th>
+                    <th class="text-left">Last name</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="user in availableUsers" :key="user.id">
+                    <td>{{ user.firstName }}</td>
+                    <td>{{ user.lastName }}</td>
+                    <td class="text-right">
+                        <v-icon v-if="!isChecked[user.id]" icon="mdi-checkbox-blank-outline" @click="addUser(user.id)"></v-icon>
+                        <v-icon v-if="isChecked[user.id]" icon="mdi-checkbox-marked" @click="removeUser(user.id)"></v-icon>
+                    </td>
+                </tr>
+            </tbody>
+        </v-table>
+    
+    <v-btn @click="addUsers">Add Users</v-btn>
+    </div>
+</template>
+  
+<script>
+    import axios from "axios";
+    import config from "@/../config";
+    import {useAuthStore} from "@/stores/AuthStore";
+    
+    export default {
+        data() {
+            return {
+                allUsers: [],
+                groupUsers: [],
+                availableUsers: [],
+                userIds: [],
+                isChecked: []
+            };
+        },
+        created() {
+                this.authStore = useAuthStore()
+                this.groupId = this.$route.params.groupId
+                this.refresh()
+            },
+        methods: {
+            async refresh() {
+                await this.getGroupUsers()
+                await this.getAllUsers()
+                this.getAvailableUsers()
+            },
+            async getGroupUsers() {
+                try {
+                    const response = await axios.get(config["API_URL"] + '/groups/users/' + this.groupId, {headers: this.authStore.authHeader(),});
+                    this.groupUsers = response.data;
+                } catch (error) {
+                    console.error("Error getting users from group with id ", this.groupId, ": ", error)
+                }
+            },
+            async getAllUsers() {
+                try {
+                    const response = await axios.get(config["API_URL"] + '/users', {headers: this.authStore.authHeader()});
+                    this.allUsers = response.data;
+                } catch (error) {
+                    console.error("Error fetching users:", error);
+                }
+            },
+            getAvailableUsers () {
+                this.availableUsers = this.allUsers.filter(item1 => 
+                    !this.groupUsers.some(item2 => item2.id === item1.id)
+                );
+            },
+            async addUsers() {
+                for (let i = 0; i < this.userIds.length; i++) {
+                    let id = this.userIds[i]
+                    try {
+                        await axios.post(config["API_URL"] + '/groups/user/' + this.groupId + '/' + id,{}, {headers: this.authStore.authHeader()});
+                    } catch (error) {
+                        console.error("Error adding user with id " + id + " to group with id " + this.groupId + ": ", error);
+                    }
+                }
+                this.refresh()
+            },
+            addUser(id) {
+                this.isChecked[id] = true
+                this.userIds.push(id);
+            },
+            removeUser(id) {
+                this.isChecked[id] = false
+                this.userIds = this.userIds.filter(userId => userId !== id);
+            }
+        }
+    }
+</script>

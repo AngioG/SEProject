@@ -1,20 +1,18 @@
 package be.uantwerpen.fti.se.backend.service;
 
-import be.uantwerpen.fti.se.backend.model.Group;
-import be.uantwerpen.fti.se.backend.model.Permission;
+import be.uantwerpen.fti.se.backend.model.groups.Group;
+import be.uantwerpen.fti.se.backend.model.permissions.Permission;
+import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.users.User;
-import be.uantwerpen.fti.se.backend.repository.GroupRepository;
-import be.uantwerpen.fti.se.backend.repository.PermissionRepository;
+import be.uantwerpen.fti.se.backend.repository.*;
 import be.uantwerpen.fti.se.backend.model.Batch;
 import be.uantwerpen.fti.se.backend.model.Product;
-import be.uantwerpen.fti.se.backend.repository.BatchRepository;
-import be.uantwerpen.fti.se.backend.repository.ProductRepository;
-import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.time.LocalDateTime;
@@ -30,7 +28,8 @@ public class DatabaseLoader {
     private PermissionRepository permissionRepository;
     @Autowired
     private GroupRepository groupRepository;
-
+    @Autowired
+    private EventRepository eventRepository;
 
     @Autowired
     private ProductRepository productRepository;
@@ -45,7 +44,7 @@ public class DatabaseLoader {
     }
 
     @PostConstruct
-    private void initDatabase() {
+    private void initDatabase() throws IOException {
         List<Permission> defaultPermissions = Arrays.asList(
                 new Permission("see_permissions", ""),
                 new Permission("manage_permissions", ""),
@@ -62,6 +61,7 @@ public class DatabaseLoader {
 
                 new Permission("manage_projects", ""),
                 new Permission("manage_events", "")
+
         );
         permissionRepository.saveAll(defaultPermissions);
 
@@ -95,5 +95,12 @@ public class DatabaseLoader {
         batchRepository.save(b1);
         batchRepository.save(b2);
         batchRepository.save(b3);
+
+        // Add a test event to the database
+        Set<User> participants = new HashSet<>();
+        participants.add(u1);
+        participants.add(u2);
+        Event test_event = new Event("test","this is a test event",LocalDateTime.of(2025, 3, 16, 10,30), 60, "Antwerp","Event_test_picture.jpg" , participants);
+        eventRepository.save(test_event);
     }
 }

@@ -56,6 +56,26 @@ public class UserService {
         return oldUser;
     }
 
+    public User updateUserInformationNoPw(User oldUser, UserEditNoPwDto newUser) {
+        if (newUser.getFirstName() != null) {
+            oldUser.setFirstName(newUser.getFirstName());
+        }
+        if (newUser.getLastName() != null) {
+            oldUser.setLastName(newUser.getLastName());
+        }
+        if (newUser.getEmail() != null && !newUser.getEmail().equals("")) {
+            // Check if email is already in use
+            if (userRepository.findByEmail(newUser.getEmail()).isPresent() && !oldUser.getEmail().equals(newUser.getEmail())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email already in use");
+            }
+            oldUser.setEmail(newUser.getEmail());
+        }
+
+        oldUser.setImagineCoinBalance(newUser.getImagineCoinBalance());
+
+        return oldUser;
+    }
+
     public User updateUserPassword(User oldUser, UserChangePasswordDTO passwords) {
             if (!passwords.getNewPassword().equals(passwords.getConfirmPassword())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
