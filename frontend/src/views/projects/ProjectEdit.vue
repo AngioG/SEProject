@@ -61,6 +61,22 @@ init();
 
 async function save()
 {
+  const errors: string[] = [];
+
+  // Validation rules
+  if (!project.value.name) errors.push("Project name is required.");
+  if (!project.value.description) errors.push("Project description is required.");
+  if (!project.value.status) errors.push("Project status is required.");
+  if (project.value.contributors.length <= 0) errors.push("Project contributors are required.");
+
+  // If there are errors, display them and stop execution
+  if (errors.length > 0) {
+    errorMessage.value = errors.join(" ");
+    showError.value = true;
+    return;
+  }
+
+
   if (action.value === "new") {
     await axios.put(config["API_URL"] + "/projects/new", project.value, {headers: authStore.authHeader()})
         .then(async () => {
@@ -128,24 +144,21 @@ async function save()
     <v-text-field
         v-model="project.name"
         :counter="30"
-        :error-messages="fieldErrors.get('name')"
         label="Project name"
         required
     ></v-text-field>
 
-    <v-text-field
+    <v-textarea
         v-model="project.description"
-        :error-messages="fieldErrors.get('description')"
         label="Project description"
         required
-    ></v-text-field>
+    ></v-textarea>
 
     <v-select
         v-model="project.status"
         :items="statusOptions"
         label="Project Status"
         required
-        :error-messages="fieldErrors.get('status')"
     ></v-select>
 
     <v-combobox

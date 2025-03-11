@@ -69,7 +69,8 @@ function deleteProject(id: number | undefined) {
   ></v-alert>
   <div class="pa-5">
     <div class="d-flex justify-space-between">
-      <h2>Projects</h2>
+      <h2 v-if="isAdmin">Project Management</h2>
+      <h2 v-if="!isAdmin">Projects</h2>
       <v-btn
           v-if="isAdmin"
           color="primary"
@@ -81,50 +82,62 @@ function deleteProject(id: number | undefined) {
     <p v-if="!isAdmin">Here is a list of your projects:</p>
     <p v-if="isAdmin">Here is a list of all projects:</p>
 
-    <v-table>
-      <thead>
-      <tr>
-        <th class="text-left">ID</th>
-        <th class="text-left">NAME</th>
-        <th class="text-left">STATUS</th>
-        <th class="text-right">EDIT</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr
-          v-for="project in projects"
-          :key="project.id"
-      >
-        <td>{{ project.id }}</td>
-        <td>{{ project.name }}</td>
-        <td>{{ project.status }}</td>
-        <td class="text-right">
-          <v-btn
-              class="ml-1 ml-xs-0"
-              color="primary"
-              icon="mdi-eye-outline"
-              size="x-small"
-              :to="'/projects/' + project.id"
-          ></v-btn>
-          <v-btn
-              class="ml-1 ml-xs-0"
-              color="primary"
-              icon="mdi-pencil"
-              size="x-small"
-              :to="'/projects/edit/' + project.id"
-          ></v-btn>
-          <v-btn
-              class="ml-1 ml-xs-0"
-              color="error"
-              icon="mdi-delete"
-              size="x-small"
-              v-if="isAdmin"
-              @click="deleteDialog = true; deleteProjectId = project.id"
-          ></v-btn>
-        </td>
-      </tr>
-      </tbody>
-    </v-table>
+    <v-container class="pa-0 mt-4" >
+      <v-row>
+        <v-col
+            v-for="project in projects"
+            :key="project.id"
+            cols="12" sm="6" md="4"
+        >
+          <v-card
+              outlined
+              class="pa-2 d-flex flex-column justify-space-between elevation-2 hover:elevation-4"
+              :style="{ backgroundColor: '#f9f9f9', borderRadius: '10px' }"
+          >
+            <v-card-title class="text-h6 font-weight-bold">
+              {{ project.name }}
+            </v-card-title>
+
+            <v-card-subtitle class="d-flex justify-space-between align-center">
+              <v-chip class="mb-3 rounded-lg font-weight-bold">
+                {{ project.status }}
+              </v-chip>
+
+              <div>
+                <v-btn
+                    icon="mdi-eye-outline"
+                    color="primary"
+                    :to="'/projects/' + project.id"
+                    size="x-small"
+                    class="mx-1"
+                ></v-btn>
+
+                <v-btn
+                    icon="mdi-pencil"
+                    color="primary"
+                    :to="'/projects/edit/' + project.id"
+                    size="x-small"
+                    class="mx-1"
+                ></v-btn>
+
+                <v-btn
+                    icon="mdi-delete"
+                    color="error"
+                    v-if="isAdmin"
+                    @click="deleteDialog = true; deleteProjectId = project.id"
+                    size="x-small"
+                    class="mx-1"
+                ></v-btn>
+              </div>
+            </v-card-subtitle>
+          </v-card>
+        </v-col>
+      </v-row>
+    </v-container>
+
+
+
+
 
     <v-dialog
         v-model="deleteDialog"
