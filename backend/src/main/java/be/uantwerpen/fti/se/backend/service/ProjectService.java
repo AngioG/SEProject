@@ -34,7 +34,7 @@ public class ProjectService
     @Autowired
     private GroupRepository groupRepository;
 
-    private final String PREFIX_PERMISSION = "project_";
+    private final static String PREFIX = "project_";
 
     @Autowired
     private UserRepository userRepository;
@@ -46,7 +46,7 @@ public class ProjectService
 
         // Fetch the project from the database
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new RuntimeException("Project not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
 
         // Build the required permission string
         String requiredPermission = "project_" + project.getName();
@@ -66,11 +66,11 @@ public class ProjectService
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Project name already exists");
 
         // Create a new group
-        Group group = new Group(PREFIX_PERMISSION + project.getName());
+        Group group = new Group(PREFIX + project.getName());
         groupRepository.save(group);
 
         // Add 2 permissions to group: access to project (new) + access to view all users (already exists)
-        Permission groupPermission = new Permission(PREFIX_PERMISSION + project.getName(), "Group permission");
+        Permission groupPermission = new Permission(PREFIX + project.getName(), "Group permission");
         Permission seeUserPermission = permissionRepository.findByName("see_users")
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission not found"));
 
@@ -83,6 +83,7 @@ public class ProjectService
         group.setPermissions(permissions);
 
         // Add All contributors to group and the other way
+        // TODO : add group to admin and other way
         List<User> users = getContributors(project);
         for (User u : users)
         {
@@ -116,18 +117,18 @@ public class ProjectService
         Project existingProject = projectRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
 
-        Permission existingPermission = permissionRepository.findByName(PREFIX_PERMISSION + existingProject.getName())
+        Permission existingPermission = permissionRepository.findByName(PREFIX + existingProject.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission not found"));
 
-        Group existingGroup = groupRepository.findByName(PREFIX_PERMISSION + existingProject.getName())
+        Group existingGroup = groupRepository.findByName(PREFIX + existingProject.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
 
         // Change permission name
-        existingPermission.setName(PREFIX_PERMISSION + project.getName());
+        existingPermission.setName(PREFIX + project.getName());
         permissionRepository.save(existingPermission);
 
         // Change group name
-        existingGroup.setName(PREFIX_PERMISSION + project.getName());
+        existingGroup.setName(PREFIX + project.getName());
         groupRepository.save(existingGroup);
 
         // Change project
@@ -146,9 +147,9 @@ public class ProjectService
 
         Project existingProject = projectRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
-        Permission existingPermission = permissionRepository.findByName(PREFIX_PERMISSION + existingProject.getName())
+        Permission existingPermission = permissionRepository.findByName(PREFIX + existingProject.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission not found"));
-        Group existingGroup = groupRepository.findByName(PREFIX_PERMISSION + existingProject.getName())
+        Group existingGroup = groupRepository.findByName(PREFIX + existingProject.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
 
         List<User> users = getContributors(existingProject);
