@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from "@/stores/AuthStore";
 
 const routes: RouteRecordRaw[] = [
+    // Home
     {
         path: '/',
         component: () => import('@/layout/Default.vue'),
@@ -13,6 +14,8 @@ const routes: RouteRecordRaw[] = [
             },
         ],
     },
+
+    // Admin
     {
         path: '/admin',
         component: () => import('@/layout/Default.vue'),
@@ -31,16 +34,6 @@ const routes: RouteRecordRaw[] = [
                         name: 'user management',
                         component: () => import('@/views/admin/UserManagement.vue'),
                     },
-                    {
-                        path: 'addNewUser',
-                        name: 'add new user',
-                        component: () => import('@/components/UserForm.vue'),
-                    },
-                    {
-                        path: 'editUser/:userId',
-                        name: 'edit user',
-                        component: () => import('@/components/UserEditForm.vue'),
-                    },
                 ],
             },
             {
@@ -52,59 +45,51 @@ const routes: RouteRecordRaw[] = [
                         name: 'group management',
                         component: () => import('@/views/admin/GroupManagement.vue'),
                     },
-                    {
-                        path: 'addGroup',
-                        name: 'add group',
-                        component: () => import('@/components/GroupForm.vue'),
-                    },
-                    {
-                        path: 'editgroup/:groupId',
-                        component: () => import('@/layout/DefaultLink.vue'),
-                        children: [
-                            {
-                                path: '',
-                                name: 'edit group',
-                                component: () => import('@/components/GroupEdit.vue'),
-                            },
-                            {
-                                path: 'addUser',
-                                name: 'add user',
-                                component: () => import('@/components/GroupAddUser.vue'),
-                            },
-                            {
-                                path: 'addPermission',
-                                name: 'add permission',
-                                component: () => import('@/components/GroupAddPermission.vue'),
-                            },
-                            
-                        ]
-                    }
                 ],
             },
-            
+            {
+                path: 'products',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'AdminProductsManagement',
+                        component: () => import('@/views/products/ProductsManagement.vue'),
+                    },
+                    {
+                        path: 'new',
+                        name: 'AdminAddProduct',
+                        component: () => import('@/views/products/ProductForm.vue'),
+                    },
+                    {
+                        path: ':id/edit',
+                        name: 'AdminEditProduct',
+                        component: () => import('@/views/products/ProductForm.vue'),
+                    },
+                    {
+                        path: ':productId/batches',
+                        name: 'AdminProductBatches',
+                        component: () => import('@/views/products/BatchList.vue'),
+                    },
+                ],
+            },
         ],
     },
+
+    // Products (public)
     {
         path: '/products',
         component: () => import('@/layout/Default.vue'),
         children: [
             {
                 path: '',
-                name: 'ProductsManagement',
-                component: () => import('@/views/products/ProductsManagement.vue'),
-            },
-            {
-                path: 'new',
-                name: 'AdminAddProduct',
-                component: () => import('@/views/products/ProductForm.vue'),
-            },
-            {
-                path: ':id/edit',
-                name: 'AdminEditProduct',
-                component: () => import('@/views/products/ProductForm.vue'),
+                name: 'UserProductList',
+                component: () => import('@/views/products/ProductList.vue'),
             },
         ],
     },
+
+    // Events
     {
         path: '/events',
         component: () => import('@/layout/Default.vue'),
@@ -114,18 +99,10 @@ const routes: RouteRecordRaw[] = [
                 name: 'Events',
                 component: () => import('@/views/events/Events.vue'),
             },
-            {
-                path: '/events/new',
-                name: 'AddEvent',
-                component: () => import('@/components/EventsForm.vue'),
-            },
-            {
-                path: '/events/:id/edit',
-                name: 'EditEvent',
-                component: () => import('@/components/EventsForm.vue'),
-            },
         ]
     },
+
+    // Permission
     {
         path: '/permissions',
         component: () => import('@/layout/Default.vue'),
@@ -135,13 +112,10 @@ const routes: RouteRecordRaw[] = [
                 name: 'Permissions',
                 component: () => import('@/views/permissions/Permissions.vue'),
             },
-            {
-                path: ':id',
-                name: 'ViewPermissions',
-                component: () => import('@/views/permissions/View.vue'),
-            },
         ],
     },
+
+    // User profile
     {
         path: '/profile',
         component: () => import('@/layout/Default.vue'),
@@ -155,20 +129,19 @@ const routes: RouteRecordRaw[] = [
                         name: 'Profile',
                         component: () => import('@/views/users/Edit/Profile.vue'),
                     },
-                    {
-                        path: 'password',
-                        name: 'ChangePassword',
-                        component: () => import('@/views/users/Edit/ChangePassword.vue'),
-                    },
                 ],
             },
         ],
     },
+
+    // Login
     {
         path: '/login',
         name: 'Login',
         component: () => import('@/views/auth/Login.vue'),
     },
+
+    // Projects
     {
         path: '/projects',
         component: () => import('@/layout/Default.vue'),
@@ -176,34 +149,20 @@ const routes: RouteRecordRaw[] = [
             {
                 path: 'myProjects',
                 name: 'My Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/Projects.vue')
+                component: () => import('@/views/projects/Projects.vue')
             },
-            {
-                path: 'allProjects',
-                name: 'All Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/Projects.vue')
-            },
-            {
-                path:'edit/:id',
-                name: 'Edit Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectEdit.vue')
-            },
-            {
-                path:':id',
-                name: 'View Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectView.vue')
-            }
         ]
     },
-]
+];
 
 const router = createRouter({
     history: createWebHistory(),
     routes,
 });
 
+// Admin pages protection
 router.beforeEach((to, from, next) => {
-    const publicPages = ['/login', '/', '/home'];
+    const publicPages = ['/login', '/', '/products'];
     const authRequired = !publicPages.includes(to.path);
     const authStore = useAuthStore();
 
@@ -213,7 +172,5 @@ router.beforeEach((to, from, next) => {
 
     next();
 });
-
-router.afterEach((to, from) => {});
 
 export default router;

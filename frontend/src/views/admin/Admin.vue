@@ -47,7 +47,7 @@
           title="Manage Products"
           text="Create and edit products"
           hover
-          to="/products"
+          to="/admin/products"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">
