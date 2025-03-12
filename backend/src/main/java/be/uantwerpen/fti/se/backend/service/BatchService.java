@@ -1,6 +1,6 @@
 package be.uantwerpen.fti.se.backend.service;
 
-import be.uantwerpen.fti.se.backend.model.Batch;
+import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.repository.BatchRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,6 +16,11 @@ public class BatchService {
         return batchRepository.findByProductIdOrderByPurchaseDateAsc(productId);
     }
 
+    public Batch getBatchById(Long id) {
+        return batchRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Batch not found with ID: " + id));
+    }
+
     public Batch createBatch(Batch batch) {
         if (batch.getQuantity() <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
@@ -26,10 +31,6 @@ public class BatchService {
     public void deleteBatch(Long id) {
         Batch batch = batchRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Batch not found with ID: " + id));
-
-        if (batch.getQuantity() > 0) {
-            throw new IllegalStateException("Cannot delete a batch with remaining stock");
-        }
 
         batchRepository.delete(batch);
     }

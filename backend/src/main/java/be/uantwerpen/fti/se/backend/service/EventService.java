@@ -1,18 +1,14 @@
 package be.uantwerpen.fti.se.backend.service;
 
 // Import necessary classes and dependencies
-import be.uantwerpen.fti.se.backend.model.Product;
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service // Marks this class as a service component in Spring
 public class EventService {

@@ -1,7 +1,7 @@
 package be.uantwerpen.fti.se.backend.service;
 
-import be.uantwerpen.fti.se.backend.model.Batch;
-import be.uantwerpen.fti.se.backend.model.Product;
+import be.uantwerpen.fti.se.backend.model.products.Batch;
+import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.repository.BatchRepository;
 import be.uantwerpen.fti.se.backend.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
