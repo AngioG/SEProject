@@ -56,7 +56,7 @@
           title="Manage Projects"
           text="Go to the project management panel"
           hover
-          href="/projects/allProjects"
+          to="/projects/allProjects"
       ></v-card>
     </v-col>
   </v-row>

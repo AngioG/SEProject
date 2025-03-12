@@ -151,8 +151,13 @@ const routes: RouteRecordRaw[] = [
                 name: 'My Projects',
                 component: () => import('@/views/projects/Projects.vue')
             },
+            {
+                path: 'allProjects',
+                name: 'All Projects',
+                component: () => import('@/views/projects/Projects.vue')
+            }
         ]
-    },
+    }
 ];
 
 const router = createRouter({
