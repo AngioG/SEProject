@@ -33,4 +33,15 @@ public class BatchController {
         batchService.deleteBatch(id);
         return ResponseEntity.ok().build();
     }
+
+    @PutMapping("/withdraw/{productId}")
+    @PreAuthorize("hasAuthority('manage_batches')")
+    public ResponseEntity<Batch> withdrawStock(@PathVariable Long productId, @RequestParam int quantity) {
+        try {
+            Batch batch = batchService.withdrawFromStock(productId, quantity);
+            return ResponseEntity.ok(batch);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
+    }
 }

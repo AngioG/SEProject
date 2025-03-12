@@ -49,4 +49,10 @@ public class ProductController {
         boolean deleted = productService.deleteProduct(id);
         return deleted ? ResponseEntity.ok().build() : ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
+
+    @GetMapping("/{id}/price")
+    public ResponseEntity<Double> getProductPrice(@PathVariable Long id) {
+        double price = productService.getCurrentPrice(id);
+        return ResponseEntity.ok(price);
+    }
 }
