@@ -6,4 +6,6 @@ stages:
 run_tests:
   image: maven
   script:
+    - cd backend
     - mvn test
+    - cd ..
