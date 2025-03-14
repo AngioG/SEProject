@@ -3,9 +3,27 @@ stages:
   - test
   - deploy
 
+variables:
+  IMAGE_NAME: s0249172/imagineframe_backend
+  IMAGE_TAG : backend
+
 run_tests:
   image: maven
   script:
     - cd backend
     - mvn test
+    - cd ..
+
+build_image:
+  image: docker:28.0.1-cli
+  services:
+    - docker:28.0.1-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - docker login -u $DOCKER_USER -p $DOCKER_PASS
+  script:
+    - cd backend
+    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
+    - docker push $IMAGE_NAME:$IMAGE_TAG
     - cd ..
