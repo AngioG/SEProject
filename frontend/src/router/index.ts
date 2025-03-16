@@ -185,6 +185,11 @@ const routes: RouteRecordRaw[] = [
                         name: 'ChangePassword',
                         component: () => import('@/views/users/Edit/ChangePassword.vue'),
                     },
+                    {
+                        path: 'addCoins',
+                        name: 'add imaginecoins',
+                        component: () => import('@/views/users/Edit/AddCoins.vue')
+                    }
                 ],
             },
         ],
