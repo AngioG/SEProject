@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from "@/stores/AuthStore";
 
 const routes: RouteRecordRaw[] = [
@@ -34,6 +34,16 @@ const routes: RouteRecordRaw[] = [
                         name: 'user management',
                         component: () => import('@/views/admin/UserManagement.vue'),
                     },
+                    {
+                        path: 'addNewUser',
+                        name: 'add new user',
+                        component: () => import('@/components/UserForm.vue'),
+                    },
+                    {
+                        path: 'editUser/:userId',
+                        name: 'edit user',
+                        component: () => import('@/components/UserEditForm.vue'),
+                    },
                 ],
             },
             {
@@ -44,6 +54,27 @@ const routes: RouteRecordRaw[] = [
                         path: '',
                         name: 'group management',
                         component: () => import('@/views/admin/GroupManagement.vue'),
+                    },
+                    {
+                        path: 'editgroup/:groupId',
+                        component: () => import('@/layout/DefaultLink.vue'),
+                        children: [
+                            {
+                                path: '',
+                                name: 'edit group',
+                                component: () => import('@/components/GroupEdit.vue'),
+                            },
+                            {
+                                path: 'addUser',
+                                name: 'add user',
+                                component: () => import('@/components/GroupAddUser.vue'),
+                            },
+                            {
+                                path: 'addPermission',
+                                name: 'add permission',
+                                component: () => import('@/components/GroupAddPermission.vue'),
+                            },
+                        ],
                     },
                 ],
             },
@@ -99,10 +130,20 @@ const routes: RouteRecordRaw[] = [
                 name: 'Events',
                 component: () => import('@/views/events/Events.vue'),
             },
-        ]
+            {
+                path: 'new',
+                name: 'AddEvent',
+                component: () => import('@/components/EventsForm.vue'),
+            },
+            {
+                path: ':id/edit',
+                name: 'EditEvent',
+                component: () => import('@/components/EventsForm.vue'),
+            },
+        ],
     },
 
-    // Permission
+    // Permissions
     {
         path: '/permissions',
         component: () => import('@/layout/Default.vue'),
@@ -112,10 +153,15 @@ const routes: RouteRecordRaw[] = [
                 name: 'Permissions',
                 component: () => import('@/views/permissions/Permissions.vue'),
             },
+            {
+                path: ':id',
+                name: 'ViewPermissions',
+                component: () => import('@/views/permissions/View.vue'),
+            },
         ],
     },
 
-    // User profile
+    // Profile
     {
         path: '/profile',
         component: () => import('@/layout/Default.vue'),
@@ -155,9 +201,19 @@ const routes: RouteRecordRaw[] = [
                 path: 'allProjects',
                 name: 'All Projects',
                 component: () => import('@/views/projects/Projects.vue')
-            }
-        ]
-    }
+            },
+            {
+                path:'edit/:id',
+                name: 'Edit Projects',
+                component: () => import('@/views/projects/ProjectEdit.vue')
+            },
+            {
+                path:':id',
+                name: 'View Projects',
+                component: () => import('@/views/projects/ProjectView.vue')
+            },
+        ],
+    },
 ];
 
 const router = createRouter({
@@ -165,9 +221,8 @@ const router = createRouter({
     routes,
 });
 
-// Admin pages protection
 router.beforeEach((to, from, next) => {
-    const publicPages = ['/login', '/', '/products'];
+    const publicPages = ['/login', '/', '/home'];
     const authRequired = !publicPages.includes(to.path);
     const authStore = useAuthStore();
 
