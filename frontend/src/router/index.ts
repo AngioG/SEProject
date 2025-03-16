@@ -56,6 +56,11 @@ const routes: RouteRecordRaw[] = [
                         component: () => import('@/views/admin/GroupManagement.vue'),
                     },
                     {
+                        path: 'addGroup',
+                        name: 'add group',
+                        component: () => import('@/components/GroupForm.vue'),
+                    },
+                    {
                         path: 'editgroup/:groupId',
                         component: () => import('@/layout/DefaultLink.vue'),
                         children: [
@@ -174,6 +179,11 @@ const routes: RouteRecordRaw[] = [
                         path: '',
                         name: 'Profile',
                         component: () => import('@/views/users/Edit/Profile.vue'),
+                    },
+                    {
+                        path: 'password',
+                        name: 'ChangePassword',
+                        component: () => import('@/views/users/Edit/ChangePassword.vue'),
                     },
                 ],
             },
