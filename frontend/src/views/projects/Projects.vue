@@ -68,19 +68,15 @@ function deleteProject(id: number | undefined) {
       :title="errorMessage"
   ></v-alert>
   <div class="pa-5">
-    <div class="d-flex justify-space-between">
-      <h2 v-if="isAdmin">Project Management</h2>
-      <h2 v-if="!isAdmin">Projects</h2>
-      <v-btn
+    <v-toolbar color="primary">
+      <v-icon icon="mdi-application" style="margin-left:2%"></v-icon>
+      <v-toolbar-title v-if="isAdmin">Project Management</v-toolbar-title>
+      <v-toolbar-title v-if="!isAdmin">Projects</v-toolbar-title>
+      <v-btn icon="mdi-plus"
           v-if="isAdmin"
-          color="primary"
           :to="'/projects/edit/new'"
-      > Create Project
-      </v-btn>
-    </div>
-
-    <p v-if="!isAdmin">Here is a list of your projects:</p>
-    <p v-if="isAdmin">Here is a list of all projects:</p>
+      ></v-btn>
+    </v-toolbar>
 
     <v-container class="pa-0 mt-4" >
       <v-row>
