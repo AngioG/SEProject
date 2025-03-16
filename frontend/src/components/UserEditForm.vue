@@ -34,7 +34,7 @@
             
             <v-text-field
                 v-model="user.imagineCoinBalance"
-                label="Imaginecoin start balance"
+                label="Imaginecoin balance"
                 type="number"
                 :rules="[rules.required, rules.integer]"
             ></v-text-field>
@@ -52,7 +52,7 @@
                 v-model="user.repeatPassword"
                 label="Enter password again"
                 type="password"
-                :rules="[rules.required]"
+                :rules="[rules.required, rules.passwordMatch]"
             ></v-text-field>            
             <v-btn type="submit" color="primary" class="mt-3">Save changes</v-btn>
         </v-form>
@@ -81,7 +81,8 @@
         rules: {
           required: (value) => !!value || "This field is required",
           email: (value) => /.+@.+\..+/.test(value) || "Enter a valid email address",
-          integer: (value) => Number.isInteger(Number(value)) || "The coin balance must be an integer"
+          integer: (value) => Number.isInteger(Number(value)) || "The coin balance must be an integer",
+          passwordMatch: (value) => value === this.user.password || "Passwords must match"
         },
       };
     },
