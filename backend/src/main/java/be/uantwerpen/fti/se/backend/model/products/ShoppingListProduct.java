@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.model.products;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,6 +18,7 @@ public class ShoppingListProduct
 
     @ManyToOne
     @JoinColumn(name = "shopping_list_id", nullable = false)
+    @JsonIgnore
     private ShoppingList shoppingList;
 
     @ManyToOne
@@ -26,4 +28,12 @@ public class ShoppingListProduct
     @Column(nullable = false, updatable = false)
     private LocalDateTime addedAt = LocalDateTime.now();
 
+    public ShoppingListProduct(ShoppingList shoppingList, Product product) {
+        this.shoppingList = shoppingList;
+        this.product = product;
+    }
+
+    public ShoppingListProduct() {
+
+    }
 }

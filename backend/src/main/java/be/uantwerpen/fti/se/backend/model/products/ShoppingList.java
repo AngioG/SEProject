@@ -23,4 +23,11 @@ public class ShoppingList
     @OneToMany(mappedBy = "shoppingList", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("addedAt ASC")
     private List<ShoppingListProduct> products;
+
+    public ShoppingList() {
+    }
+
+    public ShoppingList(User user) {
+        this.user = user;
+    }
 }

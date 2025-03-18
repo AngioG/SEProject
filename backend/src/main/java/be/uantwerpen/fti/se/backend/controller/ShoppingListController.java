@@ -1,27 +1,29 @@
 package be.uantwerpen.fti.se.backend.controller;
 
+import be.uantwerpen.fti.se.backend.model.products.ShoppingList;
 import be.uantwerpen.fti.se.backend.model.products.ShoppingListProduct;
+import be.uantwerpen.fti.se.backend.model.products.dto.ShoppingListDTO;
 import be.uantwerpen.fti.se.backend.service.ShoppingListService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
 @RequestMapping("/shopping-list")
-public class ShoppingListController {
-    private final ShoppingListService shoppingListService;
+public class ShoppingListController
+{
+    @Autowired
+    private ShoppingListService shoppingListService;
 
-    public ShoppingListController(ShoppingListService shoppingListService) {
-        this.shoppingListService = shoppingListService;
-    }
 
     @GetMapping
-    public List<ShoppingListProduct> getShoppingList(@RequestParam Long userId) {
-        return shoppingListService.getOrCreateShoppingList(userId).getProducts();
+    public ShoppingListDTO getShoppingList() {
+        return shoppingListService.getOrCreateShoppingList();
     }
 
-    @PostMapping("/add")
-    public void addProduct(@RequestParam Long userId, @RequestParam Long productId) {
-        shoppingListService.addProductToShoppingList(userId, productId);
+    @PostMapping("/add/{productId}")
+    public void addProduct(@PathVariable Long productId) {
+        shoppingListService.addProductToShoppingList(productId);
     }
 
     @DeleteMapping("/remove/{shoppingListProductId}")
