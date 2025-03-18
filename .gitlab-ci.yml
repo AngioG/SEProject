@@ -23,7 +23,7 @@ BE_run_tests:
 BE_build_image:
   stage: build
   rules:
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*
       when: never
   image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
@@ -42,7 +42,7 @@ BE_build_image:
 FE_build_image:
   stage: build
   rules:
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*
       when: never
   image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
@@ -61,8 +61,6 @@ FE_build_image:
 clean_server:
   stage: clean_server
   rules:
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
-      when: never
   image: debian:12-slim
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
@@ -72,13 +70,13 @@ clean_server:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
   script:
-    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
+    - ssh -o StrictHostKeyChecking=no -i s0249172@143.169.162.184 "
       sudo docker ps -aqf 'name=^$CONTAINER_NAME' | xargs sudo docker stop | xargs sudo docker rm"
 
 BE_deploy:
   stage: deploy
   rules:
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*
       when: never
   image: debian:12-slim
   before_script:
@@ -96,7 +94,7 @@ BE_deploy:
 FE_deploy:
   stage: deploy
   rules:
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*
       when: never
   image: debian:12-slim
   before_script:
