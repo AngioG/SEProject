@@ -29,7 +29,6 @@ BE_build_image:
     DOCKER_TLS_CERTDIR: ""
   before_script:
     - docker info
-    - unset DOCKER_HOST
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
