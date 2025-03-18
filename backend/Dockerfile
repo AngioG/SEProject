@@ -4,6 +4,6 @@ RUN mvn clean install -P PROD -DskipTests
 
 FROM openjdk:23-jdk as production-stage
 
-COPY /target/ImagineframeBackend.jar ImaginefameBackend.jar
+COPY --from=build-stage /target/ImagineframeBackend.jar ImaginefameBackend.jar
 
 ENTRYPOINT ["java", "-jar", "ImaginefameBackend.jar"]
