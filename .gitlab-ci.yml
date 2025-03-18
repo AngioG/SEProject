@@ -26,20 +26,19 @@ BE_build_image:
     - docker push $IMAGE_NAME:$BACKEND
     - cd ..
 
+
 FE_build_image:
   stage: build
-  image: docker:28.0.1-cli
-  services:
-    - docker:28.0.1-dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
   before_script:
-    - docker login -u $DOCKER_USER -p $DOCKER_PASS
+    - echo "{\"auths\":{\"https://index.docker.io/v1/\":{\"username\":\"$DOCKER_USER\",\"password\":\"$DOCKER_PASS\"}}}" > /kaniko/.docker/config.json
   script:
-    - cd frontend
-    - docker build -t "$IMAGE_NAME:$FRONTEND" . --no-cache
-    - docker push $IMAGE_NAME:$FRONTEND
-    - cd ..
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile"
+      --destination "$IMAGE_NAME:$FRONTEND"
 
 clean_server:
   stage: clean_server
