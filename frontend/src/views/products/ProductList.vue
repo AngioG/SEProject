@@ -40,12 +40,12 @@
 
     <v-navigation-drawer v-model="showShoppingList" right temporary>
       <v-list>
-        <v-list-item v-for="(item, index) in shoppingList.products" :key="index">
+        <v-list-item v-for="(shoppingProduct, index) in shoppingList.products" :key="index">
           <v-list-item-title class="d-flex justify-space-between">
-            {{ item.product.name }}
-            <v-btn icon="$vuetify" variant="tonal" size="x-small" color="red" @click="removeFromShoppingList(index)" class="ml-2">x</v-btn>
+            {{ shoppingProduct.product.name }}
+            <v-btn icon="$vuetify" variant="tonal" size="x-small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2">x</v-btn>
           </v-list-item-title>
-          <v-list-item-subtitle>€{{ item.product.price }}</v-list-item-subtitle>
+          <v-list-item-subtitle>€{{ shoppingProduct.product.price }}</v-list-item-subtitle>
         </v-list-item>
       </v-list>
 
@@ -62,10 +62,11 @@ import {useAuthStore} from "@/stores/AuthStore";
 import {ShoppingList} from "@/models/ShoppingList.js";
 import {Product} from "@/models/Product.js";
 import {ref} from "vue";
+import {ShoppingListProduct} from "@/models/ShoppingListProduct";
 
 const authStore = useAuthStore();
 const products = ref<Product[]>([]);
-const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<Product>()));
+const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<ShoppingListProduct>()));
 const showShoppingList = ref<boolean>(false);
 const saveMessage = ref<string>("");
 const errorMessage = ref<string>("");
@@ -104,11 +105,20 @@ async function addToShoppingList(product)
         }, 100);
 
       })
-      .catch((error) => console.error("Error fetching shopping list:", error))
+      .catch((error) => console.error("Error updating shopping list:", error))
 }
 
-function removeFromShoppingList(index) {
-  shoppingList.splice(index, 1);
+async function removeFromShoppingList(product)
+{
+  await axios.delete(config["API_URL"] + "/shopping-list/remove/" + product.id,  {headers: authStore.authHeader()})
+      .then(() =>
+      {
+        console.log("deleting=" + product.id);
+        fetchShoppingList();
+      })
+      .catch((error) => console.error("Error deleting shopping list:", error))
+
+
 }
 
 async function fetchShoppingList()
