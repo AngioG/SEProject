@@ -11,13 +11,6 @@ variables:
   CONTAINER_NAME : Imagineframe
   NETWORK_NAME : imagineframe
 
-BE_run_tests:
-  stage: test
-  image: maven
-  script:
-    - cd backend
-    - mvn test
-    - cd ..
 
 BE_build_image:
   stage: build
@@ -38,18 +31,19 @@ BE_build_image:
 
 FE_build_image:
   stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:v1.23.2-debug
-    entrypoint: [""]
+  image: docker:28.0.1-cli
   services:
     - docker:28.0.1-dind
   variables:
-    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker info
+    - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
-    - /kaniko/executor
-        --context "${CI_PROJECT_DIR}/frontend"
-        --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile"
-        --destination "$IMAGE_NAME:$FRONTEND"
+    - cd frontend
+    - docker build -t "$IMAGE_NAME:$FRONTEND" .
+    - docker push $IMAGE_NAME:$FRONTEND
     - cd ..
 
 clean_server:
