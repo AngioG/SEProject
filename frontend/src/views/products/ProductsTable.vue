@@ -6,10 +6,15 @@
           <v-card-title>Product List</v-card-title>
           <v-data-table :items="products" :headers="headers">
             <template v-slot:item.actions="{ item }">
-              <v-btn color="blue" icon @click="router.push({ name: 'AdminEditProduct', params: { id: item.id } })">
+              <v-btn
+                  color="blue" icon
+                  @click="router.push({ name: 'AdminEditProduct', params: { id: item.id } })"
+                  v-if="permissionStore.hasPermission('manage_products')">
                 <v-icon>mdi-pencil</v-icon>
               </v-btn>
-              <v-btn color="red" icon @click="deleteProduct(item.id)">
+              <v-btn color="red" icon
+                     @click="deleteProduct(item.id)"
+                     v-if="permissionStore.hasPermission('manage_products')">
                 <v-icon>mdi-delete</v-icon>
               </v-btn>
             </template>
@@ -17,7 +22,7 @@
         </v-card>
       </v-col>
     </v-row>
-    <v-row justify="center" class="mt-5">
+    <v-row justify="center" class="mt-5" v-if="permissionStore.hasPermission('manage_products')">
       <v-col cols="12" sm="6" md="4">
         <v-btn color="green" block class="elevated-btn large-btn" @click="router.push({ name: 'AdminAddProduct' })">
           <v-icon left>mdi-plus</v-icon> Add Product
@@ -31,9 +36,11 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from '@/axios';
+import {PermissionStore} from "@/stores/PermissionStore";
 
 const router = useRouter();
 const products = ref([]);
+const permissionStore = PermissionStore()
 
 const headers = [
   { text: 'Name', value: 'name' },
