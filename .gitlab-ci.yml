@@ -22,7 +22,7 @@ BE_build_image:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
-    - docker build -t "$IMAGE_NAME:$BACKEND" . --build-arg PATH=$CI_PROJECT_DIR
+    - docker build -t "$IMAGE_NAME:$BACKEND" . --build-arg PATH=$CI_PROJECT_DIR --no-cache
     - docker push $IMAGE_NAME:$BACKEND
     - cd ..
 
@@ -37,7 +37,7 @@ FE_build_image:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd frontend
-    - docker build -t "$IMAGE_NAME:$FRONTEND" .
+    - docker build -t "$IMAGE_NAME:$FRONTEND" . --no-cache
     - docker push $IMAGE_NAME:$FRONTEND
     - cd ..
 
