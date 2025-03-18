@@ -14,9 +14,9 @@ variables:
 
 BE_build_image:
   stage: build
-  image: docker:28.0-cli
+  image: docker:28.0.1-cli
   services:
-    - docker:28.0-dind
+    - docker:28.0.1-dind
   variables:
     DOCKER_TLS_CERTDIR: ""
   before_script:
