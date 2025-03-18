@@ -17,7 +17,7 @@ variables:
 
 clean_server:
   stage: clean_server
-  image: debian:12-lite
+  image: debian:12-slim
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
@@ -31,7 +31,7 @@ clean_server:
 
 BE_deploy:
   stage: deploy
-  image: debian:12-lite
+  image: debian:12-slim
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
@@ -46,7 +46,7 @@ BE_deploy:
 
 FE_deploy:
   stage: deploy
-  image: debian:12-lite
+  image: debian:12-slim
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
