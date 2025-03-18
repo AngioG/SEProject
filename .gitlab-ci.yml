@@ -17,6 +17,7 @@ BE_run_tests:
   script:
     - cd backend
     - mvn test
+    - mvn clean install -P PROD -DskipTests
     - cd ..
 
 BE_build_image:
@@ -30,7 +31,6 @@ BE_build_image:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
-    - mvn clean install -P PROD -DskipTests
     - docker build -t $IMAGE_NAME:BACKEND .
     - docker push $IMAGE_NAME:BACKEND
     - cd ..
