@@ -17,6 +17,7 @@ variables:
 
 clean_server:
   stage: clean_server
+  image: ubuntu:25.04
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
