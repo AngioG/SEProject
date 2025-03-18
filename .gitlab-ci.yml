@@ -1,20 +1,26 @@
 stages:
-  - build
   - test
+  - build
+  - clean_server
   - deploy
 
 variables:
-  IMAGE_NAME: s0249172/imagineframe_backend
-  IMAGE_TAG : backend
+  IMAGE_NAME: s0249172/imagineframe
+  BACKEND : backend
+  FRONTEND : frontend
+  CONTAINER_NAME : Imagineframe
+  NETWORK_NAME : imagineframe
 
-run_tests:
+BE_run_tests:
+  stage: test
   image: maven
   script:
     - cd backend
     - mvn test
     - cd ..
 
-build_image:
+BE_build_image:
+  stage: build
   image: docker:28.0.1-cli
   services:
     - docker:28.0.1-dind
@@ -24,6 +30,48 @@ build_image:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
-    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
-    - docker push $IMAGE_NAME:$IMAGE_TAG
+    - mvn clean install -P PROD -DskipTests
+    - docker build -t $IMAGE_NAME:BACKEND .
+    - docker push $IMAGE_NAME:BACKEND
     - cd ..
+
+FE_build_image:
+  stage: build
+  image: docker:28.0.1-cli
+  services:
+    - docker:28.0.1-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - docker login -u $DOCKER_USER -p $DOCKER_PASS
+  script:
+    - cd frontend
+    - docker build -t $IMAGE_NAME:FRONTEND .
+    - docker push $IMAGE_NAME:FRONTEND
+    - cd ..
+
+clean_server:
+  stage: clean_server
+  before_script:
+    - chmod 400 &SSH_KEY
+  script:
+    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
+      sudo docker ps -aqf 'name=^$CONTAINER_NAME' | xargs sudo docker stop | xargs sudo docker rm"
+
+BE_deploy:
+  stage: deploy
+  before_script:
+    - chmod 400 &SSH_KEY
+  script:
+    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
+      sudo docker login -u $DOCKER_USER -p $DOCKER_PASS &&
+      sudo docker run -d -p 8081:8080 $IMAGE_NAME:$BACKEND --name $CONTAINER_NAME-$FRONTEND --net $NETWORK_NAME -e MYSQL_URL=mysql-container"
+
+FE_deploy:
+  stage: deploy
+  before_script:
+    - chmod 400 &SSH_KEY
+  script:
+    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
+      sudo docker login -u $DOCKER_USER -p $DOCKER_PASS &&
+      sudo docker run -d -p 3002:80 $IMAGE_NAME:$FRONTEND --name $CONTAINER_NAME-$FRONTEND --net $NETWORK_NAME"
