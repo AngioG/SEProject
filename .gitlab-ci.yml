@@ -55,6 +55,7 @@ FE_build_image:
 
 clean_server:
   stage: clean_server
+  image: debian:12-slim
   before_script:
     - chmod 400 $SSH_KEY
   script:
@@ -63,6 +64,7 @@ clean_server:
 
 BE_deploy:
   stage: deploy
+  image: debian:12-slim
   before_script:
     - chmod 400 &SSH_KEY
   script:
@@ -72,6 +74,7 @@ BE_deploy:
 
 FE_deploy:
   stage: deploy
+  image: debian:12-slim
   before_script:
     - chmod 400 &SSH_KEY
   script:
