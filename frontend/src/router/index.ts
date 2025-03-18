@@ -189,6 +189,11 @@ const routes: RouteRecordRaw[] = [
                         path: 'addCoins',
                         name: 'add imaginecoins',
                         component: () => import('@/views/users/Edit/AddCoins.vue')
+                    },
+                    {
+                        path: 'checkout/:amount',
+                        name: 'Add imaginecoins checkout page',
+                        component: () => import('@/components/Checkout.vue')
                     }
                 ],
             },

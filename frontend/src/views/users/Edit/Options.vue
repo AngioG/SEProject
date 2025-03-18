@@ -27,7 +27,7 @@
           <v-btn style="width: 100%"
                  color="primary"
                  href="/profile/addCoins">
-            <v-icon icon="mdi-lock" style="margin-right: 5%"></v-icon>
+            <v-icon icon="mdi-currency-eur" style="margin-right: 5%"></v-icon>
             Add Imaginecoins
           </v-btn>
         </v-col>
