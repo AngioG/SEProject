@@ -70,7 +70,7 @@ clean_server:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
   script:
-    - ssh -o StrictHostKeyChecking=no -i s0249172@143.169.162.184 "
+    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY s0249172@143.169.162.184 "
       sudo docker ps -aqf 'name=^$CONTAINER_NAME' | xargs sudo docker stop | xargs sudo docker rm"
 
 BE_deploy:
