@@ -30,7 +30,7 @@
           <td>{{product.description}}</td>
           <td>{{ product.price !== 0 ? `€${product.price.toFixed(2)}` : 'Out of stock' }}</td>
           <td class="text-right">
-            <v-btn color="success" @click="addToShoppingList(product)">+</v-btn>
+            <v-btn v-if="product.price !== 0" color="success" @click="addToShoppingList(product)">+</v-btn>
           </td>
         </tr>
         </tbody>
