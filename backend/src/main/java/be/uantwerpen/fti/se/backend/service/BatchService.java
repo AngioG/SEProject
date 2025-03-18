@@ -1,6 +1,6 @@
 package be.uantwerpen.fti.se.backend.service;
 
-import be.uantwerpen.fti.se.backend.model.Batch;
+import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.repository.BatchRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,14 +13,46 @@ public class BatchService {
     private BatchRepository batchRepository;
 
     public List<Batch> getBatchesByProductId(Long productId) {
-        return batchRepository.findByProductId(productId);
+        return batchRepository.findByProductIdOrderByPurchaseDateAsc(productId);
+    }
+
+    public Batch getBatchById(Long id) {
+        return batchRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Batch not found with ID: " + id));
     }
 
     public Batch createBatch(Batch batch) {
+        if (batch.getQuantity() <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than 0");
+        }
         return batchRepository.save(batch);
     }
 
     public void deleteBatch(Long id) {
-        batchRepository.deleteById(id);
+        Batch batch = batchRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Batch not found with ID: " + id));
+
+        batchRepository.delete(batch);
+    }
+
+    public Batch withdrawFromStock(Long productId, int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than 0");
+        }
+
+        List<Batch> batches = batchRepository.findByProductIdOrderByPurchaseDateAsc(productId);
+
+        for (Batch batch : batches) {
+            if (batch.getQuantity() >= quantity) {
+                batch.setQuantity(batch.getQuantity() - quantity);
+                return batchRepository.save(batch);
+            } else {
+                quantity -= batch.getQuantity();
+                batch.setQuantity(0);
+                batchRepository.delete(batch);
+            }
+        }
+
+        throw new IllegalArgumentException("Not enough stock available for product ID: " + productId);
     }
 }

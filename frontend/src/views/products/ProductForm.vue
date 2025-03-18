@@ -8,31 +8,12 @@
           Back
         </v-btn>
 
-        <v-text-field
-            v-model="product.name"
-            label="Product Name"
-            :rules="[rules.required]"
-            outlined
-            class="mb-3"
-        ></v-text-field>
+        <v-text-field v-model="product.name" label="Product Name" :rules="[rules.required]" outlined class="mb-3"></v-text-field>
+        <v-text-field v-model="product.description" label="Description" :rules="[rules.required]" outlined class="mb-3"></v-text-field>
 
-        <v-text-field
-            v-model="product.description"
-            label="Description"
-            :rules="[rules.required]"
-            outlined
-            class="mb-3"
-        ></v-text-field>
-
-        <v-text-field
-            v-model="product.price"
-            label="Price"
-            type="number"
-            step="0.01"
-            :rules="[rules.required, rules.decimal]"
-            outlined
-            class="mb-3"
-        ></v-text-field>
+        <v-btn v-if="isEditing" color="orange" class="mb-3" @click="manageBatches">
+          Manage Batches
+        </v-btn>
 
         <v-btn type="submit" color="primary" class="mt-3">
           {{ isEditing ? 'Update Product' : 'Add Product' }}
@@ -58,12 +39,11 @@ const route = useRoute();
 const router = useRouter();
 
 const productId = route.params.id as string | undefined;
-const isEditing = ref(false);
+const isEditing = ref(!!productId);
 
 const product = ref({
   name: '',
   description: '',
-  price: 0.0,
 });
 
 const message = ref<string | null>(null);
@@ -71,13 +51,10 @@ const alertType = ref<'success' | 'error'>('success');
 
 const rules = {
   required: (value: string | number) => !!value || 'This field is required',
-  decimal: (value: string | number) =>
-      !isNaN(Number(value)) && Number(value) >= 0 || 'Price must be a valid number',
 };
 
 onMounted(async () => {
   if (productId) {
-    isEditing.value = true;
     try {
       const response = await api.get(`products/${productId}`);
       product.value = response.data;
@@ -87,30 +64,24 @@ onMounted(async () => {
   }
 });
 
-async function submitForm() {
+const submitForm = async () => {
   try {
-    if (isEditing.value && productId) {
+    if (isEditing.value) {
       await api.put(`products/${productId}`, product.value);
-      message.value = 'Product updated successfully!';
     } else {
       await api.post('products', product.value);
-      message.value = 'Product added successfully!';
     }
-    alertType.value = 'success';
+    message.value = 'Product saved successfully!';
   } catch (error) {
-    console.error('Error saving product:', error);
-    message.value = 'Failed to save product. Please try again.';
-    alertType.value = 'error';
+    message.value = 'Failed to save product!';
   }
-}
+};
 
-function goBack() {
-  router.push('/products');
-}
+const goBack = () => {
+  router.push('/admin/products');
+};
+
+const manageBatches = () => {
+  router.push(`/admin/products/${productId}/batches`);
+};
 </script>
-
-<style scoped>
-.mb-3 {
-  margin-bottom: 1rem;
-}
-</style>

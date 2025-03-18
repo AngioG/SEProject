@@ -1,5 +1,21 @@
 <template>
   <v-container>
+    <v-card>
+      <v-card-title>Product List</v-card-title>
+      <v-data-table :items="products" :headers="headers">
+        <template v-slot:item.actions="{ item }">
+          <v-btn color="blue" icon @click="editProduct(item.id)">
+            <v-icon>mdi-pencil</v-icon>
+          </v-btn>
+          <v-btn color="red" icon @click="deleteProduct(item.id)">
+            <v-icon>mdi-delete</v-icon>
+          </v-btn>
+          <v-btn color="orange" icon @click="$emit('manage-batches', item.id)">
+            <v-icon>mdi-package-variant-closed</v-icon>
+          </v-btn>
+        </template>
+      </v-data-table>
+    </v-card>
     <v-row>
       <v-col cols="12">
         <v-card>
@@ -33,13 +49,14 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, defineEmits } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from '@/axios';
 import {PermissionStore} from "@/stores/PermissionStore";
 
 const router = useRouter();
 const products = ref([]);
+const emit = defineEmits(["manage-batches"]);
 const permissionStore = PermissionStore()
 
 const headers = [
@@ -52,11 +69,14 @@ const headers = [
 const fetchProducts = async () => {
   try {
     const response = await axios.get('products');
-    console.log("Products response:", response.data);
     products.value = response.data;
   } catch (error) {
     console.error('Error fetching products:', error);
   }
+};
+
+const editProduct = (productId: number) => {
+  router.push({ name: 'AdminEditProduct', params: { id: productId } });
 };
 
 const deleteProduct = async (productId: number) => {
@@ -71,16 +91,3 @@ const deleteProduct = async (productId: number) => {
 
 onMounted(fetchProducts);
 </script>
-
-<style scoped>
-.elevated-btn {
-  font-size: 1.2rem;
-  font-weight: bold;
-  padding: 14px 28px;
-  border-radius: 10px;
-}
-.large-btn {
-  height: 60px;
-  font-size: 1.3rem;
-}
-</style>
