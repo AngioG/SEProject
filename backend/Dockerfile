@@ -1,5 +1,7 @@
 FROM maven as build-stage
 
+COPY . .
+
 RUN mvn clean install -P PROD -DskipTests
 
 FROM openjdk:23-jdk as production-stage

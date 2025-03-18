@@ -1,6 +1,5 @@
 stages:
   - test
-  - build-FE
   - build
   - clean_server
   - deploy
@@ -11,6 +10,16 @@ variables:
   FRONTEND : frontend
   CONTAINER_NAME : Imagineframe
   NETWORK_NAME : imagineframe
+
+
+BE_run_tests:
+  stage: test
+  image: maven
+  script:
+    - cd backend
+    - mvn test
+    - cd ..
+
 
 BE_build_image:
   stage: build
@@ -29,7 +38,7 @@ BE_build_image:
 
 
 FE_build_image:
-  stage: build-FE
+  stage: build
   image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
     - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
