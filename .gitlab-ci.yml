@@ -40,9 +40,7 @@ FE_build_image:
   image: docker:28.0.1-cli
   services:
     - docker:28.0.1-dind
-      alias: thedockerhost
   variables:
-    DOCKER_HOST: tcp://thedockerhost:2375/
     DOCKER_TLS_CERTDIR: "/certs"
   before_script:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
