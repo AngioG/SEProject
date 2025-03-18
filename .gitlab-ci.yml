@@ -11,12 +11,58 @@ variables:
   CONTAINER_NAME : Imagineframe
   NETWORK_NAME : imagineframe
 
+BE_run_tests:
+  stage: test
+  image: maven
+  script:
+    - cd backend
+    - mvn test
+    - cd ..
 
 
+BE_build_image:
+  stage: build
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
+      when: never
+  image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
+  services:
+    - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker login -u $DOCKER_USER -p $DOCKER_PASS
+  script:
+    - cd backend
+    - docker build -t "$IMAGE_NAME:$BACKEND" .
+    - docker push $IMAGE_NAME:$BACKEND
+    - cd ..
+
+
+FE_build_image:
+  stage: build
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
+      when: never
+  image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
+  services:
+    - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker login -u $DOCKER_USER -p $DOCKER_PASS
+  script:
+    - cd frontend
+    - docker build -t "$IMAGE_NAME:$FRONTEND" .
+    - docker push $IMAGE_NAME:$FRONTEND
+    - cd ..
 
 
 clean_server:
   stage: clean_server
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
+      when: never
   image: debian:12-slim
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
@@ -31,6 +77,9 @@ clean_server:
 
 BE_deploy:
   stage: deploy
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
+      when: never
   image: debian:12-slim
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
@@ -46,6 +95,9 @@ BE_deploy:
 
 FE_deploy:
   stage: deploy
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME != /^Sprint*
+      when: never
   image: debian:12-slim
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
