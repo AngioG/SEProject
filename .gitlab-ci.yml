@@ -17,7 +17,7 @@ BE_build_image:
   services:
     - docker:28.0.1-dind
   variables:
-    DOCKER_TLS_CERTDIR: ""
+    DOCKER_TLS_CERTDIR: "/be"
   before_script:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
@@ -33,7 +33,7 @@ FE_build_image:
   services:
     - docker:28.0.1-dind
   variables:
-    DOCKER_TLS_CERTDIR: ""
+    DOCKER_TLS_CERTDIR: "/fe"
   before_script:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
