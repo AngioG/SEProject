@@ -14,25 +14,25 @@ variables:
 
 BE_build_image:
   stage: build
-  image: docker:28.0.1-cli
+  image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
-    - docker:28.0.1-dind
+    - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   variables:
     DOCKER_TLS_CERTDIR: ""
   before_script:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
-    - docker build -t "s0249172/imagineframe:$BACKEND" . --no-cache
-    - docker push s0249172/imagineframe:$BACKEND
+    - docker build -t "$IMAGE_NAME:$BACKEND" . --no-cache
+    - docker push $IMAGE_NAME:$BACKEND
     - cd ..
 
 
 FE_build_image:
   stage: build-FE
-  image: docker:28.0.1-cli
+  image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
-    - docker:28.0.1-dind
+    - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   variables:
     DOCKER_TLS_CERTDIR: ""
   before_script:
