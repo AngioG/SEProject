@@ -18,8 +18,12 @@ variables:
 clean_server:
   stage: clean_server
   before_script:
-    - apt-get install openssh-client -y
+    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
     - chmod 400 $SSH_KEY
+    - ssh-add "$SSH_KEY"
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
   script:
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
       sudo docker ps -aqf 'name=^$CONTAINER_NAME' | xargs sudo docker stop | xargs sudo docker rm"
