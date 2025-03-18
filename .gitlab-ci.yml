@@ -1,5 +1,6 @@
 stages:
   - test
+  - build-FE
   - build
   - clean_server
   - deploy
@@ -17,7 +18,7 @@ BE_build_image:
   services:
     - docker:28.0.1-dind
   variables:
-    DOCKER_TLS_CERTDIR: "/be"
+    DOCKER_TLS_CERTDIR: ""
   before_script:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
@@ -28,12 +29,12 @@ BE_build_image:
 
 
 FE_build_image:
-  stage: build
+  stage: build-FE
   image: docker:28.0.1-cli
   services:
     - docker:28.0.1-dind
   variables:
-    DOCKER_TLS_CERTDIR: "/fe"
+    DOCKER_TLS_CERTDIR: ""
   before_script:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
