@@ -17,7 +17,7 @@ variables:
 
 clean_server:
   stage: clean_server
-  image: ubuntu:25.04
+  image: debian:12-lite
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
@@ -31,14 +31,14 @@ clean_server:
 
 BE_deploy:
   stage: deploy
+  image: debian:12-lite
   before_script:
-    - 'command -v ssh-agent >/dev/null || ( apk add --update openssh )'
+    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
-    - echo "$SSH_KEY" | tr -d '\r' | ssh-add -
+    - chmod 400 $SSH_KEY
+    - ssh-add "$SSH_KEY"
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - ssh-keyscan $SERVER_IP >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
   script:
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
       sudo docker login -u $DOCKER_USER -p $DOCKER_PASS &&
@@ -46,14 +46,14 @@ BE_deploy:
 
 FE_deploy:
   stage: deploy
+  image: debian:12-lite
   before_script:
-    - 'command -v ssh-agent >/dev/null || ( apk add --update openssh )'
+    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
-    - echo "$SSH_KEY" | tr -d '\r' | ssh-add -
+    - chmod 400 $SSH_KEY
+    - ssh-add "$SSH_KEY"
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - ssh-keyscan $SERVER_IP >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
   script:
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
       sudo docker login -u $DOCKER_USER -p $DOCKER_PASS &&
