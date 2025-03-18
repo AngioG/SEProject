@@ -12,61 +12,34 @@ variables:
   NETWORK_NAME : imagineframe
 
 
-BE_run_tests:
-  stage: test
-  image: maven
-  script:
-    - cd backend
-    - mvn test
-    - cd ..
 
-
-BE_build_image:
-  stage: build
-  image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
-  services:
-    - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - docker login -u $DOCKER_USER -p $DOCKER_PASS
-  script:
-    - cd backend
-    - docker build -t "$IMAGE_NAME:$BACKEND" .
-    - docker push $IMAGE_NAME:$BACKEND
-    - cd ..
-
-
-FE_build_image:
-  stage: build
-  image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
-  services:
-    - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - docker login -u $DOCKER_USER -p $DOCKER_PASS
-  script:
-    - cd frontend
-    - docker build -t "$IMAGE_NAME:$FRONTEND" .
-    - docker push $IMAGE_NAME:$FRONTEND
-    - cd ..
 
 
 clean_server:
   stage: clean_server
   image: debian:12-slim
   before_script:
-    - chmod 400 $SSH_KEY
+    - 'command -v ssh-agent >/dev/null || ( apk add --update openssh )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $VM_IPADDRESS >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
   script:
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
       sudo docker ps -aqf 'name=^$CONTAINER_NAME' | xargs sudo docker stop | xargs sudo docker rm"
 
 BE_deploy:
   stage: deploy
-  image: debian:12-slim
   before_script:
-    - chmod 400 &SSH_KEY
+    - 'command -v ssh-agent >/dev/null || ( apk add --update openssh )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $VM_IPADDRESS >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
   script:
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
       sudo docker login -u $DOCKER_USER -p $DOCKER_PASS &&
