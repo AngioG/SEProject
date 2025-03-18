@@ -18,6 +18,7 @@ variables:
 clean_server:
   stage: clean_server
   before_script:
+    - apt-get install openssh-client -y
     - chmod 400 $SSH_KEY
   script:
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
