@@ -7,11 +7,11 @@ import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.projects.Status;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.*;
-import be.uantwerpen.fti.se.backend.model.products.Batch;
-import be.uantwerpen.fti.se.backend.model.products.Product;
-import be.uantwerpen.fti.se.backend.model.products.Tag;
+import be.uantwerpen.fti.se.backend.model.Batch;
+import be.uantwerpen.fti.se.backend.model.Product;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +21,8 @@ import java.util.stream.Collectors;
 import java.time.LocalDateTime;
 
 @Service
-public class DatabaseLoader {
+@Profile("DEV")
+public class DatabaseLoaderDev {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -43,14 +44,10 @@ public class DatabaseLoader {
     @Autowired
     private ProjectService projectService;
 
-    @Autowired
-    private TagRepository tagRepository;
-
-    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository) {
+    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.batchRepository = batchRepository;
-        this.tagRepository = tagRepository;
     }
 
     @PostConstruct
@@ -117,19 +114,5 @@ public class DatabaseLoader {
         Set<User> contributors = new HashSet<>(){{add(u1);add(admin);}};
         Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
         projectService.createProject(testProject);
-
-        // Add tags
-        Tag t1 = new Tag("Electronics", "#FF5733");
-        Tag t2 = new Tag("Wearable", "#3498DB");
-        Tag t3 = new Tag("Computing", "#2ECC71");
-        tagRepository.save(t1);
-        tagRepository.save(t2);
-        tagRepository.save(t3);
-
-        p1.setTags(Set.of(t1, t3)); // Laptop -> Electronics + Computing
-        p2.setTags(Set.of(t1, t2)); // Smartphone -> Electronics + Wearable
-        p3.setTags(Set.of(t2));     // Headphones -> Wearable
-
-        productRepository.saveAll(List.of(p1, p2, p3));
     }
 }
