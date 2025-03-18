@@ -17,7 +17,6 @@ BE_run_tests:
   script:
     - cd backend
     - mvn test
-    - mvn clean install -P PROD -DskipTests
     - cd ..
 
 BE_build_image:
