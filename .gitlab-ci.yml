@@ -20,10 +20,9 @@ BE_build_image:
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
   before_script:
+    - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
-    - unset DOCKER_HOST
-    - docker login -u $DOCKER_USER -p $DOCKER_PASS
     - docker build -t "$IMAGE_NAME:$BACKEND" .
     - docker push $IMAGE_NAME:$BACKEND
     - cd ..
