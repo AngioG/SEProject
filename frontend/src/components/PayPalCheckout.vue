@@ -17,5 +17,8 @@
             this.authStore = useAuthStore()
             this.amount = this.$route.params.amount
         },
+        props: {
+            amount: 0
+        }
     }
 </script>
