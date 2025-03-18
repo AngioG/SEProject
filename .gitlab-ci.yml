@@ -23,7 +23,7 @@ BE_build_image:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
-    - docker build -t "backend:$BACKEND" . --no-cache
+    - docker build -t "backend:$BACKEND" .
     - docker push backend:$BACKEND
     - cd ..
 
