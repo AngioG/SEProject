@@ -30,7 +30,7 @@
           <td>{{product.description}}</td>
           <td>{{ product.price !== 0 ? `€${product.price.toFixed(2)}` : 'Out of stock' }}</td>
           <td class="text-right">
-            <v-btn v-if="product.price !== 0" color="success" @click="addToShoppingList(product)">+</v-btn>
+            <v-btn icon="mdi-cart-plus" size="small" rounded="sm" v-if="product.price !== 0" color="success" @click="addToShoppingList(product)"></v-btn>
           </td>
         </tr>
         </tbody>
@@ -39,18 +39,28 @@
 
 
     <v-navigation-drawer v-model="showShoppingList" right temporary>
+      <h2 class="mt-4 text-center">Shopping List</h2>
       <v-list>
-        <v-list-item v-for="(shoppingProduct, index) in shoppingList.products" :key="index">
-          <v-list-item-title class="d-flex justify-space-between">
+        <v-list-item v-for="(shoppingProduct, index) in shoppingList.products" :key="index" class="ma-2">
+          <v-list-item-title class="text-truncate">
             {{ shoppingProduct.product.name }}
-            <v-btn icon="$vuetify" variant="tonal" size="x-small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2">x</v-btn>
           </v-list-item-title>
-          <v-list-item-subtitle>€{{ shoppingProduct.product.price }}</v-list-item-subtitle>
+          <div class="d-flex justify-space-between mb-2">
+            <v-list-item-subtitle>€{{ shoppingProduct.product.price }}</v-list-item-subtitle>
+            <v-btn variant="tonal" size="x-small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2">
+              Remove
+            </v-btn>
+          </div>
+          <v-divider style="opacity: 0.5;"></v-divider>
+
         </v-list-item>
       </v-list>
 
 
-      <v-divider></v-divider>
+      <div class="pl-4 pr-4 pb-4">
+        <v-btn block color="success" variant="elevated">Checkout</v-btn>
+      </div>
+
     </v-navigation-drawer>
   </v-container>
 </template>
