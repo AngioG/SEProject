@@ -32,7 +32,7 @@ BE_build_image:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
-    - docker build -t "$IMAGE_NAME:$BACKEND" . --no-cache
+    - docker build -t "$IMAGE_NAME:$BACKEND" .
     - docker push $IMAGE_NAME:$BACKEND
     - cd ..
 
@@ -56,7 +56,7 @@ FE_build_image:
 clean_server:
   stage: clean_server
   before_script:
-    - chmod 400 &SSH_KEY
+    - chmod 400 $SSH_KEY
   script:
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
       sudo docker ps -aqf 'name=^$CONTAINER_NAME' | xargs sudo docker stop | xargs sudo docker rm"
