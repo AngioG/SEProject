@@ -23,8 +23,8 @@ BE_build_image:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
-    - docker build -t "$IMAGE_NAME:$BACKEND" . --no-cache
-    - docker push $IMAGE_NAME:$BACKEND
+    - docker build -t "s0249172/imagineframe:$BACKEND" . --no-cache
+    - docker push s0249172/imagineframe:$BACKEND
     - cd ..
 
 
