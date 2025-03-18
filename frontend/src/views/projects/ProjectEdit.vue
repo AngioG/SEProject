@@ -11,9 +11,12 @@ const route = useRoute();
 const action = ref("edit")
 const project = ref<Project>(new Project(0, '', '', Status.Draft, new Array<User>()))
 const authStore = useAuthStore();
-const showError = ref<boolean>(false);
+
 const errorMessage = ref<string>("");
-const showSuccess = ref<boolean>(false);
+const saveMessage = ref<string>("");
+const snackbarSuccess = ref<boolean>(false);
+const snackbarError = ref<boolean>(false);
+
 const fieldErrors = ref<Map<string, string>>(new Map());
 const router = useRouter();
 
@@ -29,7 +32,7 @@ async function getUsers()
         users.value = response.data;
         console.log("USERS: " + users.value);
       }).catch((error) => {
-    showError.value = true;
+    snackbarError.value = true;
     errorMessage.value = error.response.data.message;
   })
 }
@@ -40,7 +43,7 @@ async function getProject()
       .then((response) => {
         project.value = response.data;
       }).catch((error) => {
-    showError.value = true;
+    snackbarError.value = true;
     errorMessage.value = error.response.data.message;
   })
 }
@@ -72,7 +75,7 @@ async function save()
   // If there are errors, display them and stop execution
   if (errors.length > 0) {
     errorMessage.value = errors.join(" ");
-    showError.value = true;
+    snackbarError.value = true;
     return;
   }
 
@@ -80,12 +83,13 @@ async function save()
   if (action.value === "new") {
     await axios.put(config["API_URL"] + "/projects/new", project.value, {headers: authStore.authHeader()})
         .then(async () => {
-          showSuccess.value = true;
+          saveMessage.value = "Project saved successfully"
+          snackbarSuccess.value = true;
           await new Promise(resolve => setTimeout(resolve, 1500));
           router.push("/projects/myProjects")
         })
         .catch((error) => {
-          showError.value = true;
+          snackbarError.value = true;
           if (error.response.data.message) {
             errorMessage.value = error.response.data.message;
           } else if (typeof error.response.data === "object") {
@@ -98,12 +102,13 @@ async function save()
   } else {
     await axios.post(config["API_URL"] + "/projects/" + route.params.id, project.value, {headers: authStore.authHeader()})
         .then(async () => {
-          showSuccess.value = true;
+          saveMessage.value = "Project updated successfully"
+          snackbarSuccess.value = true;
           await new Promise(resolve => setTimeout(resolve, 1500));
           router.push("/projects/myProjects")
         })
         .catch((error) => {
-          showError.value = true;
+          snackbarError.value = true;
           if (error.response.data.message) {
             errorMessage.value = error.response.data.message;
           } else if (typeof error.response.data === "object") {
@@ -119,24 +124,13 @@ async function save()
 </script>
 
 <template>
-  <v-alert
-      v-model="showSuccess"
-      border="start"
-      variant="tonal"
-      closable
-      close-label="Close Alert"
-      color="success"
-      title="Saved successfully"
-  ></v-alert>
-  <v-alert
-      v-model="showError"
-      border="start"
-      variant="tonal"
-      closable
-      close-label="Close Alert"
-      color="error"
-      :title="errorMessage"
-  ></v-alert>
+  <v-snackbar v-model="snackbarSuccess" color="success" timeout="1500">
+    {{ saveMessage }}
+  </v-snackbar>
+  <v-snackbar v-model="snackbarError" color="error" timeout="1500">
+    {{ errorMessage }}
+  </v-snackbar>
+
   <div class="pa-5">
     <h2 v-if="action === 'edit'">Edit Project</h2>
     <h2 v-if="action === 'new'">Create Project</h2>
@@ -177,6 +171,7 @@ async function save()
         <v-btn
             color="success"
             @click="save"
+            :readonly="snackbarSuccess"
         >
           Save
         </v-btn>
@@ -184,6 +179,7 @@ async function save()
             class="ml-2"
             color="secondary"
             to="/projects/myProjects"
+            :readonly="snackbarSuccess"
         >
           Back
         </v-btn>
