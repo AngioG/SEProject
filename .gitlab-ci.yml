@@ -18,7 +18,7 @@ BE_build_image:
   services:
     - docker:28.0.1-dind
   variables:
-    DOCKER_TLS_CERTDIR: "/BE"
+    DOCKER_TLS_CERTDIR: ""
   before_script:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
@@ -39,7 +39,7 @@ FE_build_image:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd frontend
-    - docker build -t "$IMAGE_NAME:$FRONTEND" . --no-cache
+    - docker build -t "$IMAGE_NAME:$FRONTEND" .
     - docker push $IMAGE_NAME:$FRONTEND
     - cd ..
 
