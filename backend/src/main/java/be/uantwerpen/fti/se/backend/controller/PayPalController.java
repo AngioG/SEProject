@@ -47,25 +47,21 @@ public class PayPalController {
         return null;
     }
 
-    @GetMapping("/payment/success")
-    public String paymentSucces(@RequestParam("paymentId") String paymentId, @RequestParam("payerID") String payerId) {
+
+    @PostMapping("/payment/success/{userId}/{paymentId}/{payerId}")
+    public String paymentSucces(@PathVariable Long userId, @PathVariable String paymentId, @PathVariable String payerId) {
+        logger.info("POST: /paypal/payment/success/{}/{}/{}", userId, paymentId, payerId);
         try {
             Payment payment = payPalService.executePayment(paymentId, payerId);
             if (payment.getState().equals("approved")) {
+                String amount = payment.getTransactions().get(0).getAmount().getTotal();
+                payPalService.addCoinsById(userId, (int) Double.parseDouble(amount));
                 return "paymentSuccess";
             }
         } catch (PayPalRESTException e) {
             logger.info("Error occured: ", e);
+            return "error";
         }
         return "paymentSuccess";
-    }
-
-    @GetMapping("/payment/cancel")
-    public String paymentCancel() {
-        return "paymentCancel";
-    }
-    @GetMapping("/payment/error")
-    public String paymentError() {
-        return "paymentError";
     }
 }

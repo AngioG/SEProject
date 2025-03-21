@@ -1,19 +1,25 @@
 package be.uantwerpen.fti.se.backend.service;
 
+import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import com.paypal.api.payments.*;
 import com.paypal.base.rest.APIContext;
 import com.paypal.base.rest.PayPalRESTException;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.jdbc.Expectation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class PayPalService {
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     private final APIContext apiContext;
@@ -61,5 +67,14 @@ public class PayPalService {
         paymentExecution.setPayerId(payerId);
 
         return payment.execute(apiContext, paymentExecution);
+    }
+
+    public void addCoinsById(Long id, int amount) {
+        Optional<User> userOptional = userRepository.findById(id);
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            user.addCoins(amount);
+            userRepository.save(user);
+        }
     }
 }

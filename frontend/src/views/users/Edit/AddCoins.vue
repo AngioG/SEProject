@@ -8,7 +8,8 @@
     Enter the amount of Imagine coins you want to add:
     <v-text-field
         v-model="payPalPayment.amount"
-        :rules="[rules.required, rules.positive]"
+        :rules="[rules.required, rules.positive, rules.integer]"
+        type="number"
     ></v-text-field>
   
     <v-alert v-if="message" :type="alertType" class="mt-3">
@@ -48,6 +49,7 @@
         rules: {
           required: (value) => !!value || "This field is required",
           positive: (value) => value > 0 || "The field should be bigger than 0",
+          integer: (value) => Number.isInteger(Number(value)) || "This field must be an integer",
         },
       };
     },
@@ -67,6 +69,7 @@
         try {
           const response = await axios.post(config["API_URL"] + '/paypal/create', this.payPalPayment, {headers: this.authStore.authHeader()});
           if (response.status === 200) {
+            console.log("Response: ", response)
             const approvalUrl = response.data;
             window.location.href = approvalUrl;
           } else {

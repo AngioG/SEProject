@@ -74,4 +74,12 @@ public class User {
     public void addGroup(Group group) {
         groups.add(group);
     }
+
+    public void addCoins(int amount) {
+        this.imagineCoinBalance += amount;
+    }
+
+    public void removeCoins(int amount) {
+        this.imagineCoinBalance -= amount;
+    }
 }
