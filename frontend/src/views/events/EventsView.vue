@@ -1,0 +1,212 @@
+<script lang="ts" setup>
+import { ref, onMounted, computed } from 'vue';
+import axios from 'axios';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from "@/stores/AuthStore";
+
+const authStore = useAuthStore();
+const events = ref([]);
+const searchQuery = ref('');
+const startDate = ref('');
+const endDate = ref('');
+const router = useRouter();
+const currentPage = ref(1); // Track the current page
+const eventsPerPage = 5; // Number of events per page
+
+const formatDate = (dateString: string) => {
+  if (!dateString) return "No Date";
+  return new Intl.DateTimeFormat("en-GB", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(dateString));
+};
+
+const fetchEvents = async () => {
+  try {
+    const response = await axios.get('http://localhost:8080/api/events', {
+      headers: authStore.authHeader()
+    });
+    events.value = response.data;
+
+    for (let event of events.value) {
+      if (event.coverPictureURL) {
+        try {
+          const imageResponse = await axios.get(
+              `http://localhost:8080/api/images/${event.coverPictureURL}`,
+              {
+                headers: authStore.authHeader(),
+                responseType: "blob",
+              }
+          );
+          event.coverPictureURL = URL.createObjectURL(imageResponse.data);
+        } catch (imgError) {
+          console.error(`Error loading image for event ${event.id}:`, imgError);
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error fetching events:', error);
+  }
+};
+
+// ✅ Computed Filter: Name + Date Range
+const filteredEvents = computed(() => {
+  const nameQuery = searchQuery.value.trim().toLowerCase();
+
+  return events.value.filter(event => {
+    const nameMatch = event.name.toLowerCase().includes(nameQuery);
+
+    // Date filtering logic
+    const eventDate = event.date ? new Date(event.date) : null;
+    const start = startDate.value ? new Date(startDate.value) : null;
+    const end = endDate.value ? new Date(endDate.value) : null;
+
+    let dateMatch = true; // default: match all if no range
+    if (start && end && eventDate) {
+      dateMatch = eventDate >= start && eventDate <= end;
+    } else if (start && eventDate) {
+      dateMatch = eventDate >= start;
+    } else if (end && eventDate) {
+      dateMatch = eventDate <= end;
+    }
+
+    return nameMatch && dateMatch;
+  });
+});
+// 📝 Paginate filtered events
+const paginatedEvents = computed(() => {
+  const start = (currentPage.value - 1) * eventsPerPage;
+  const end = currentPage.value * eventsPerPage;
+  return filteredEvents.value.slice(start, end);
+});
+
+// Handlers for changing pages
+const nextPage = () => {
+  if (currentPage.value * eventsPerPage < filteredEvents.value.length) {
+    currentPage.value++;
+  }
+};
+
+const prevPage = () => {
+  if (currentPage.value > 1) {
+    currentPage.value--;
+  }
+};
+
+onMounted(fetchEvents);
+</script>
+
+<template>
+  <v-container fluid class="main-container">
+    <v-toolbar color="primary">
+      <v-icon icon="mdi-calendar" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Event Management</v-toolbar-title>
+    </v-toolbar>
+
+    <v-row justify="center">
+      <v-col cols="12" md="10">
+        <v-card class="pa-5">
+          <v-container>
+            <!-- 🔎 Search by Name -->
+            <v-text-field
+                v-model="searchQuery"
+                label="Search events by name"
+                prepend-inner-icon="mdi-magnify"
+                clearable
+                outlined
+                class="mb-5"
+            ></v-text-field>
+
+            <!-- 📅 Search by Date Range -->
+            <v-row class="mb-5">
+              <v-col cols="12" md="6">
+                <v-text-field
+                    v-model="startDate"
+                    label="Start Date"
+                    type="date"
+                    prepend-inner-icon="mdi-calendar-start"
+                    clearable
+                    outlined
+                ></v-text-field>
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-text-field
+                    v-model="endDate"
+                    label="End Date"
+                    type="date"
+                    prepend-inner-icon="mdi-calendar-end"
+                    clearable
+                    outlined
+                ></v-text-field>
+              </v-col>
+            </v-row>
+
+            <!-- 📝 Filtered and Paginated Events -->
+            <v-row v-for="(event, index) in paginatedEvents" :key="index" class="event-row">
+              <v-col cols="8">
+                <h3>{{ event.name }}</h3>
+                <p><strong>Description:</strong> {{ event.description }}</p>
+                <p><strong>Date:</strong> {{ formatDate(event.date) }}</p>
+                <p><strong>Location:</strong> {{ event.location }}</p>
+                <p><strong>Participants:</strong>
+                  <span v-if="event.participants.length">
+                    {{ event.participants.map(p => p.firstName + ' ' + p.lastName).join(', ') }}
+                  </span>
+                  <span v-else>No Participants</span>
+                </p>
+              </v-col>
+
+              <v-col cols="12" class="d-flex justify-center">
+                <img
+                    v-if="event.coverPictureURL"
+                    :src="event.coverPictureURL"
+                    class="cover-image"
+                    alt="Event Cover"
+                />
+                <p v-else class="no-image">No Image Available</p>
+              </v-col>
+
+              <v-col cols="12">
+                <v-divider></v-divider>
+              </v-col>
+            </v-row>
+            <!-- Pagination Controls -->
+            <v-row justify="center" class="mt-5">
+              <v-col cols="auto">
+                <v-btn @click="prevPage" :disabled="currentPage === 1">Previous</v-btn>
+                <v-btn @click="nextPage" :disabled="currentPage * eventsPerPage >= filteredEvents.length">Next</v-btn>
+              </v-col>
+            </v-row>
+            <!-- No Results -->
+            <v-row v-if="filteredEvents.length === 0">
+              <v-col cols="12" class="text-center">
+                <p>No events found matching your search.</p>
+              </v-col>
+            </v-row>
+
+          </v-container>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
+</template>
+
+<style scoped>
+.cover-image {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+}
+
+.no-image {
+  color: #999;
+  font-style: italic;
+}
+
+.event-row {
+  margin-bottom: 20px;
+}
+</style>

@@ -116,7 +116,7 @@ const saveEvent = async () => {
     }
 
     console.log("Event created:", eventResponse.data);
-    router.push("/events"); // Navigate to event list page
+    router.push("/events/admin"); // Navigate to event list page
   } catch (error) {
     console.error("Error creating event:", error);
   }
@@ -157,7 +157,7 @@ const saveEvent = async () => {
           <v-btn color="blue" type="submit">
             {{ isEditing ? 'Update' : 'Create' }}
           </v-btn>
-          <v-btn color="grey" class="ml-3" @click="router.push('/events')">
+          <v-btn color="grey" class="ml-3" @click="router.push('/events/admin')">
             Cancel
           </v-btn>
         </v-row>

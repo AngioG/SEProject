@@ -132,8 +132,13 @@ const routes: RouteRecordRaw[] = [
         children: [
             {
                 path: '',
-                name: 'Events',
-                component: () => import('@/views/events/Events.vue'),
+                name: 'EventsView',
+                component: () => import('@/views/events/EventsView.vue'),
+            },
+            {
+                path: 'admin',
+                name: 'EventsAdmin',
+                component: () => import('@/views/events/EventsAdmin.vue'),
             },
             {
                 path: 'new',
