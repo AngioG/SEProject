@@ -20,9 +20,16 @@
         </v-btn>
       </v-form>
 
+      <!-- Alert for Success or Error Message -->
       <v-alert v-if="message" :type="alertType" class="mt-3">
         {{ message }}
       </v-alert>
+
+      <!-- Error Snackbar -->
+      <v-snackbar v-model="snackbarVisible" color="red" top>
+        {{ errorMessage }}
+        <v-btn color="white" text @click="snackbarVisible = false">Close</v-btn>
+      </v-snackbar>
     </v-card>
   </v-container>
 </template>
@@ -45,6 +52,8 @@ const product = ref({
 
 const message = ref<string | null>(null);
 const alertType = ref<'success' | 'error'>('success');
+const snackbarVisible = ref(false);  // Controls snackbar visibility
+const errorMessage = ref('');  // Holds error messages
 
 const rules = {
   required: (value: string | number) => !!value || 'This field is required',
@@ -57,20 +66,32 @@ onMounted(async () => {
       product.value = response.data;
     } catch (error) {
       console.error('Error fetching product:', error);
+      errorMessage.value = 'Failed to fetch product details. Please try again later.';
+      snackbarVisible.value = true; // Show error snackbar
     }
   }
 });
-
+const validateForm = () => {
+  if (!product.value.name || !product.value.description) {
+    showError('Please fill in all the required fields (name and description).');
+    return false;
+  }
+  return true;
+};
 const submitForm = async () => {
   try {
+    if (!validateForm()) return; // Validate form before proceeding
     if (isEditing.value) {
       await api.put(`products/${productId}`, product.value);
     } else {
       await api.post('products', product.value);
     }
     message.value = 'Product saved successfully!';
+    alertType.value = 'success';  // Set to success
   } catch (error) {
+    console.error('Error saving product:', error);
     message.value = 'Failed to save product!';
+    alertType.value = 'error';  // Set to error
   }
 };
 

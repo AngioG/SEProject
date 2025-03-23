@@ -1,5 +1,10 @@
 package be.uantwerpen.fti.se.backend.model.users.dto;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
+@Getter
 public class UserChangePasswordDTO {
     String oldPassword;
     String newPassword;
@@ -8,15 +13,4 @@ public class UserChangePasswordDTO {
     public UserChangePasswordDTO() {}
 
     public UserChangePasswordDTO(String oldPassword, String newPassword) {}
-
-    public String getOldPassword() {
-        return oldPassword;
-    }
-    public String getNewPassword() {
-        return newPassword;
-    }
-
-    public String getConfirmPassword() {
-        return confirmPassword;
-    }
 }

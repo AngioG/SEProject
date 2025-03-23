@@ -1,7 +1,11 @@
 package be.uantwerpen.fti.se.backend.model.permissions;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "\"permissions\"")
 public class Permission {
@@ -21,25 +25,5 @@ public class Permission {
     public Permission(String name, String desc) {
         this.name = name;
         this.description = desc;
-    }
-
-    public long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 }

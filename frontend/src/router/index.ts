@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from "@/stores/AuthStore";
-
 const routes: RouteRecordRaw[] = [
     // Home
     {
@@ -223,6 +222,12 @@ const routes: RouteRecordRaw[] = [
                 component: () => import('@/views/projects/ProjectView.vue')
             },
         ],
+    },
+    // **404 Catch-All Route** (Must be the last route)
+    {
+        path: '/:pathMatch(.*)*', // Catch all paths that do not match
+        name: 'NotFound',
+        component: () => import('@/views/404.vue'),
     },
 ];
 

@@ -75,14 +75,4 @@ public class Event {
         this.coverPictureURL = coverPictureURL;  // Set the event's cover picture URL
         this.participants = participants;  // Set the set of participants for the event
     }
-
-    // Setter for the event ID
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    // Getter for the event ID
-    public Long getId() {
-        return id;
-    }
 }
