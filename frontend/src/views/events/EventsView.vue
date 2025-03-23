@@ -3,6 +3,8 @@ import { ref, onMounted, computed } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from "@/stores/AuthStore";
+import config from "../../../config";
+import api from "@/axios"
 
 const authStore = useAuthStore();
 const events = ref([]);
@@ -96,6 +98,23 @@ const prevPage = () => {
   }
 };
 
+const joinEvent = async (eventId: number) => {
+  try {
+    const getUserResponse = await axios.get( config["API_URL"] + `/users/current`, {
+      headers: authStore.authHeader()
+    });
+    const response = await api.put( `/events/join/${eventId}`, getUserResponse.data, {
+      headers: authStore.authHeader()
+    });
+    // Handle success response
+    console.log('Successfully joined the event', response.data);
+  } catch (error) {
+    // Handle error
+
+    console.error('Error joining event:', error);
+  }
+}
+
 onMounted(fetchEvents);
 </script>
 
@@ -157,6 +176,10 @@ onMounted(fetchEvents);
                   </span>
                   <span v-else>No Participants</span>
                 </p>
+              </v-col>
+              <!-- Actions Column: Edit and Delete buttons -->
+              <v-col cols="4" class="d-flex justify-end actions-col">
+                <v-btn color="green" icon="mdi-account-plus" @click="joinEvent(event.id)"></v-btn>
               </v-col>
 
               <v-col cols="12" class="d-flex justify-center">

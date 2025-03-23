@@ -85,4 +85,5 @@ public class Event {
     public Long getId() {
         return id;
     }
+    public void addParticipant(User user) {this.participants.add(user);}
 }

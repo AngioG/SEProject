@@ -1,14 +1,19 @@
 package be.uantwerpen.fti.se.backend.service;
 
 // Import necessary classes and dependencies
+import be.uantwerpen.fti.se.backend.controller.EventController;
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
+import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import org.modelmapper.ModelMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service // Marks this class as a service component in Spring
 public class EventService {
@@ -19,6 +24,8 @@ public class EventService {
 
     // ModelMapper instance used for converting between DTOs and entities
     private final ModelMapper modelMapper = new ModelMapper();
+
+    Logger logger = LoggerFactory.getLogger(EventService.class.getName());
 
     /**
      * Method to update the information of an existing event.
@@ -91,5 +98,26 @@ public class EventService {
         return eventRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Event not found with ID: " + id));
         // Throws an exception if event with the provided ID doesn't exist
+    }
+    // Method to update an event
+    public void addParticipant(Long id, User user) {
+
+        // Find the event by ID
+        Optional<Event> existingEventOpt = eventRepository.findById(id);
+        logger.info("Found event");
+
+        if (existingEventOpt.isPresent()) {
+            // Get the existing event
+            Event existingEvent = existingEventOpt.get();
+            // Update the event details
+            existingEvent.addParticipant(user);
+            logger.info("Added the participant to the existing event");
+            // Save the updated event
+            eventRepository.save(existingEvent);
+            logger.info("Saved event");
+        } else {
+            // Handle the case where the event is not found (optional)
+            throw new RuntimeException("Event not found with id: " + id);
+        }
     }
 }

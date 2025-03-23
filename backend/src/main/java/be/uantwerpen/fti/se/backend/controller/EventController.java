@@ -3,9 +3,13 @@ package be.uantwerpen.fti.se.backend.controller;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventGetDto;
 import be.uantwerpen.fti.se.backend.model.events.Event;
-import be.uantwerpen.fti.se.backend.repository.EventRepository;
+import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
+import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.EventService;
 import org.modelmapper.ModelMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.FieldError;
@@ -13,7 +17,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.ResponseEntity;
 
 import java.io.File;
 import java.io.IOException;
@@ -23,8 +27,8 @@ import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.logging.Logger;
 
 @RestController // Marks this class as a controller that handles HTTP requests for the REST API
 @RequestMapping("/api/events") // Maps all requests starting with /api/events to this controller
@@ -34,11 +38,14 @@ public class EventController {
     @Autowired
     private EventService eventService;
 
+    @Autowired
+    UserRepository userRepository;
+
     // Creating a ModelMapper instance to map between Event entities and DTOs
     private final ModelMapper modelMapper = new ModelMapper();
 
     // Logger to log important actions for debugging and monitoring purposes
-    Logger logger = Logger.getLogger(EventController.class.getName());
+    Logger logger = LoggerFactory.getLogger(EventController.class.getName());
 
     // Path where uploaded images will be stored
     private static final String UPLOAD_DIR = "src/main/java/be/uantwerpen/fti/se/backend/uploads/";
@@ -81,6 +88,33 @@ public class EventController {
 
         // Update the event's information using the EventEditDto
         eventService.updateEventInformation(existingEvent, eventEditDTO);
+    }
+    @PutMapping("/join/{id}")
+    public ResponseEntity<String> joinEvent(@PathVariable Long id, @RequestBody UserGetDto userGetDto) {
+        try {
+            // Log the update request
+            logger.info("PUT: /events/join/" + id);
+
+            // Check if the user exists
+            Optional<User> optionalUser = userRepository.findById(userGetDto.getId());
+            if (optionalUser.isEmpty()) {
+                // User not found, return a 404 status with an error message
+                logger.info("User not found!");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found!");
+            }
+            // Get the user and add them to the event's participants
+            User user = optionalUser.get();
+            logger.info("User found");
+            eventService.addParticipant(id, user);
+            logger.info("Added the participant");
+            // Return a success message and HTTP status 200 (OK)
+            return ResponseEntity.status(HttpStatus.OK).body("User successfully joined the event");
+        } catch (Exception e) {
+            // Log the error for debugging purposes
+            logger.error("Error joining event: " + e.getMessage(), e);
+            // Return a 500 status with a generic error message
+            return  ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An error occurred while processing the request");
+        }
     }
 
     // POST: Create a new event using EventEditDTO
