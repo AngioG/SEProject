@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
@@ -21,6 +22,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/groups")
 public class GroupController {
+
     @Autowired
     GroupRepository groupRepository;
 
@@ -36,71 +38,121 @@ public class GroupController {
 
     @PutMapping("/new")
     @PreAuthorize("hasAuthority('manage_groups')")
-    public void createGroup(@RequestBody NewGroupDto group) {
+    public ResponseEntity<?> createGroup(@RequestBody NewGroupDto group) {
         logger.info("POST: /groups/new");
-        Group newGroup = groupService.createNewGroup(group);
-        groupRepository.save(newGroup);
+        try {
+            Group newGroup = groupService.createNewGroup(group);
+            groupRepository.save(newGroup);
+            return ResponseEntity.status(HttpStatus.CREATED).body(newGroup);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to create group: " + e.getMessage());
+        }
     }
 
     @PostMapping("/permission/{groupId}/{permissionId}")
     @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
-    public void addPermissionById(@PathVariable Long groupId, @PathVariable Long permissionId) {
+    public ResponseEntity<?> addPermissionById(@PathVariable Long groupId, @PathVariable Long permissionId) {
         logger.info("POST: /groups/permission/{}/{}", groupId, permissionId);
-        groupService.addPermissionById(groupId, permissionId);
+        try {
+            groupService.addPermissionById(groupId, permissionId);
+            return ResponseEntity.ok("Permission added successfully.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to add permission: " + e.getMessage());
+        }
     }
 
     @DeleteMapping("/permission/{groupId}/{permissionId}")
     @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_permissions')")
-    public void removePermissionById(@PathVariable Long groupId, @PathVariable Long permissionId) {
+    public ResponseEntity<?> removePermissionById(@PathVariable Long groupId, @PathVariable Long permissionId) {
         logger.info("DELETE: /groups/permission/{}/{}", groupId, permissionId);
-        groupService.removePermissionById(groupId, permissionId);
+        try {
+            groupService.removePermissionById(groupId, permissionId);
+            return ResponseEntity.ok("Permission removed successfully.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to remove permission: " + e.getMessage());
+        }
     }
 
     @PostMapping("/user/{groupId}/{userId}")
     @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_users')")
-    public void addUserById(@PathVariable Long groupId, @PathVariable Long userId) {
+    public ResponseEntity<?> addUserById(@PathVariable Long groupId, @PathVariable Long userId) {
         logger.info("POST: /groups/user/{}/{}", groupId, userId);
-        groupService.addUserById(groupId, userId);
+        try {
+            groupService.addUserById(groupId, userId);
+            return ResponseEntity.ok("User added successfully.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to add user: " + e.getMessage());
+        }
     }
 
     @DeleteMapping("/user/{groupId}/{userId}")
     @PreAuthorize("hasAuthority('manage_groups') and hasAuthority('manage_users')")
-    public void removeUserById(@PathVariable Long groupId, @PathVariable Long userId) {
+    public ResponseEntity<?> removeUserById(@PathVariable Long groupId, @PathVariable Long userId) {
         logger.info("DELETE: /groups/user/{}/{}", groupId, userId);
-        groupService.removeUserById(groupId, userId);
+        try {
+            groupService.removeUserById(groupId, userId);
+            return ResponseEntity.ok("User removed successfully.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to remove user: " + e.getMessage());
+        }
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('see_groups')")
-    public Iterable<Group> getGroups() {
+    public ResponseEntity<Iterable<Group>> getGroups() {
         logger.info("GET: /groups");
-        return groupRepository.findAll();
+        try {
+            Iterable<Group> groups = groupRepository.findAll();
+            return ResponseEntity.ok(groups);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('see_groups')")
-    public Group getGroupById(@PathVariable Long id) {
+    public ResponseEntity<?> getGroupById(@PathVariable Long id) {
         logger.info("GET: /groups/{}", id);
-        Group group = groupRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
-        return group;
+        try {
+            Group group = groupRepository.findById(id)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
+            return ResponseEntity.ok(group);
+        } catch (ResponseStatusException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Group not found with ID: " + id);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to retrieve group: " + e.getMessage());
+        }
     }
+
     @GetMapping("/users/{id}")
     @PreAuthorize("hasAuthority('see_groups')")
-    public Iterable<UserGetDto> getUsersById(@PathVariable Long id) {
+    public ResponseEntity<?> getUsersById(@PathVariable Long id) {
         logger.info("GET: /groups/users/{}", id);
-        Group group = groupRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
-        return ((List<User>)group.getUsers())
-                .stream()
-                .map(user -> modelmapper.map(user, UserGetDto.class))
-                .toList();
+        try {
+            Group group = groupRepository.findById(id)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
+            List<UserGetDto> userDtos = ((List<User>) group.getUsers())
+                    .stream()
+                    .map(user -> modelmapper.map(user, UserGetDto.class))
+                    .toList();
+            return ResponseEntity.ok(userDtos);
+        } catch (ResponseStatusException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Group not found with ID: " + id);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to retrieve users: " + e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_groups')")
-    public void deleteGroupById(@PathVariable Long id) {
+    public ResponseEntity<?> deleteGroupById(@PathVariable Long id) {
         logger.info("DELETE: /groups/{}", id);
-        groupService.deleteGroupById(id);
+        try {
+            groupService.deleteGroupById(id);
+            return ResponseEntity.ok("Group deleted successfully.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Failed to delete group with ID: " + id);
+        }
     }
+
 }

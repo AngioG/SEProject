@@ -120,4 +120,24 @@ public class EventService {
             throw new RuntimeException("Event not found with id: " + id);
         }
     }
+    public void removeParticipant(Long id, User user) {
+
+        // Find the event by ID
+        Optional<Event> existingEventOpt = eventRepository.findById(id);
+        logger.info("Found event");
+
+        if (existingEventOpt.isPresent()) {
+            // Get the existing event
+            Event existingEvent = existingEventOpt.get();
+            // Update the event details
+            existingEvent.removeParticipant(user);
+            logger.info("removed the participant to the existing event");
+            // Save the updated event
+            eventRepository.save(existingEvent);
+            logger.info("Saved event");
+        } else {
+            // Handle the case where the event is not found (optional)
+            throw new RuntimeException("Event not found with id: " + id);
+        }
+    }
 }

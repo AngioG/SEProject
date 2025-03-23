@@ -2,18 +2,18 @@
     <v-container>
       <v-card class="pa-4" elevation="4">
         <v-card-title>Add New User</v-card-title>
-  
+
         <v-form ref="form" @submit.prevent="addUser">
             <v-btn color="primary" :to="'/admin/users'">
             back
             </v-btn>
-            
+
             <v-text-field
                 v-model="user.firstName"
                 label="First Name"
                 :rules="[rules.required]"
             ></v-text-field>
-            
+
             <v-text-field
                 v-model="user.lastName"
                 label="Last Name"
@@ -26,7 +26,7 @@
                 type="email"
                 :rules="[rules.required, rules.email]"
             ></v-text-field>
-            
+
             <v-text-field
                 v-model="user.imagineCoinBalance"
                 label="Imaginecoin start balance"
@@ -46,22 +46,22 @@
                 label="Enter password again"
                 type="password"
                 :rules="[rules.required, rules.passwordMatch]"
-            ></v-text-field>            
+            ></v-text-field>
             <v-btn type="submit" color="primary" class="mt-3">Add User</v-btn>
         </v-form>
-  
+
         <v-alert v-if="message" :type="alertType" class="mt-3">
           {{ message }}
         </v-alert>
       </v-card>
     </v-container>
 </template>
-  
+
 <script>
   import axios from "axios";
   import config from "@/../config";
   import {useAuthStore} from "@/stores/AuthStore";
-  
+
   export default {
     data() {
       return {
@@ -93,7 +93,7 @@
             await axios.put(config["API_URL"] + '/users/new', this.user, {headers: this.authStore.authHeader()});
             this.message = "User added successfully!";
             this.alertType = "success";
-            
+
             // Reset form
             this.user = {
                 firstName: "",

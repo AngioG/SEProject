@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from "@/stores/AuthStore";
 import config from "../../../config";
 import api from "@/axios"
+import {User} from "@/models/User";
 
 const authStore = useAuthStore();
 const events = ref([]);
@@ -14,7 +15,11 @@ const endDate = ref('');
 const router = useRouter();
 const currentPage = ref(1); // Track the current page
 const eventsPerPage = 5; // Number of events per page
-
+const errorMessage = ref(''); // For holding error messages
+const snackbarError = ref(false); // To show the snackbar
+const snackbarSuccess = ref(false); // To show the snackbar
+const loggedInUser = ref(User)
+const successMessage = ref(''); // For holding error messages
 const formatDate = (dateString: string) => {
   if (!dateString) return "No Date";
   return new Intl.DateTimeFormat("en-GB", {
@@ -28,7 +33,11 @@ const formatDate = (dateString: string) => {
 
 const fetchEvents = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/api/events', {
+    const getUserResponse = await axios.get( config["API_URL"] + `/users/current`, {
+      headers: authStore.authHeader()
+    });
+    loggedInUser.value = getUserResponse.data;
+    const response = await api.get('/events', {
       headers: authStore.authHeader()
     });
     events.value = response.data;
@@ -36,8 +45,8 @@ const fetchEvents = async () => {
     for (let event of events.value) {
       if (event.coverPictureURL) {
         try {
-          const imageResponse = await axios.get(
-              `http://localhost:8080/api/images/${event.coverPictureURL}`,
+          const imageResponse = await api.get(
+              `/images/${event.coverPictureURL}`,
               {
                 headers: authStore.authHeader(),
                 responseType: "blob",
@@ -100,20 +109,45 @@ const prevPage = () => {
 
 const joinEvent = async (eventId: number) => {
   try {
-    const getUserResponse = await axios.get( config["API_URL"] + `/users/current`, {
-      headers: authStore.authHeader()
-    });
-    const response = await api.put( `/events/join/${eventId}`, getUserResponse.data, {
+    const response = await api.put( `/events/join/${eventId}`, loggedInUser.value, {
       headers: authStore.authHeader()
     });
     // Handle success response
     console.log('Successfully joined the event', response.data);
+    snackbarSuccess.value = true;
+    successMessage.value = "You have successfully joined the event!"
+    // Wait for 3 seconds (Snackbar visibility) and then reload the page
+    setTimeout(() => {
+      window.location.reload(); // Reload the page after Snackbar disappears
+    }, 3000); // 3000 ms = 3 seconds
   } catch (error) {
     // Handle error
-
     console.error('Error joining event:', error);
   }
 }
+const leaveEvent = async (eventId: number) => {
+  try {
+    const response = await api.put( `/events/leave/${eventId}`, loggedInUser.value, {
+      headers: authStore.authHeader()
+    });
+    // Handle success response
+    console.log('Successfully left the event', response.data);
+    snackbarSuccess.value = true;
+    successMessage.value = "Successfully left the event!";
+    // Wait for 3 seconds (Snackbar visibility) and then reload the page
+    setTimeout(() => {
+      window.location.reload(); // Reload the page after Snackbar disappears
+    }, 3000); // 3000 ms = 3 seconds
+  } catch (error) {
+    // Handle error
+    console.error('Error leaving event:', error);
+  }
+}
+// Check if the logged-in user is already a participant of the event
+const isUserParticipant = (event) => {
+  // Check if event has participants and if the logged-in user is among them
+  return event.participants.some(p => p.id === loggedInUser.value.id);
+};
 
 onMounted(fetchEvents);
 </script>
@@ -177,9 +211,20 @@ onMounted(fetchEvents);
                   <span v-else>No Participants</span>
                 </p>
               </v-col>
-              <!-- Actions Column: Edit and Delete buttons -->
+              <!-- Join Button or Delete Button based on user participation -->
               <v-col cols="4" class="d-flex justify-end actions-col">
-                <v-btn color="green" icon="mdi-account-plus" @click="joinEvent(event.id)"></v-btn>
+                <v-btn
+                    v-if="!isUserParticipant(event)"
+                    color="primary"
+                    icon="mdi-account-plus"
+                    @click="joinEvent(event.id)">
+                </v-btn>
+                <v-btn
+                    v-else
+                    color="red"
+                    icon="mdi-account-minus"
+                    @click="leaveEvent(event.id)">
+                </v-btn>
               </v-col>
 
               <v-col cols="12" class="d-flex justify-center">
@@ -215,6 +260,15 @@ onMounted(fetchEvents);
       </v-col>
     </v-row>
   </v-container>
+  <!-- Error Snackbar -->
+  <v-snackbar v-model="snackbarError" timeout="3000" color="red" top>
+    {{ errorMessage }}
+    <v-btn color="white" text @click="snackbarError = false">Close</v-btn>
+  </v-snackbar>
+  <v-snackbar v-model="snackbarSuccess" color="success" timeout="3000">
+    {{successMessage}}
+    <v-btn color="white" text @click="snackbarSuccess = false">Close</v-btn>
+  </v-snackbar>
 </template>
 
 <style scoped>

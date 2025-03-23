@@ -5,6 +5,7 @@ import be.uantwerpen.fti.se.backend.model.events.dto.EventGetDto;
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
+import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.EventService;
 import org.modelmapper.ModelMapper;
@@ -12,12 +13,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.File;
 import java.io.IOException;
@@ -52,42 +54,56 @@ public class EventController {
 
     // GET all events with appropriate security roles
     @GetMapping
-    public List<EventGetDto> getEvents() {
-        // Log the incoming request
-        logger.info("GET: /events");
+    public ResponseEntity<List<EventGetDto>> getEvents() {
+        try {
+            logger.info("GET: /events");
 
-        // Retrieve all events from the service, map them to EventGetDto, and return as a list
-        return ((List<Event>) eventService.getAllEvents())
-                .stream()
-                .map(event -> modelMapper.map(event, EventGetDto.class)) // Convert Event to EventGetDto using ModelMapper
-                .collect(Collectors.toList()); // Collect all mapped events into a list and return
+            List<EventGetDto> events = ((List<Event>) eventService.getAllEvents())
+                    .stream()
+                    .map(event -> modelMapper.map(event, EventGetDto.class))
+                    .collect(Collectors.toList());
+
+            return ResponseEntity.ok(events); // 200 OK with events data
+        } catch (Exception e) {
+            logger.error("Error fetching events: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(null); // 500 Internal Server Error
+        }
     }
 
     // GET an event by ID
     @GetMapping("/{id}")
-    public EventGetDto getEventById(@PathVariable Long id) {
-        // Log the request for retrieving an event by ID
-        logger.info("GET: /events/" + id);
+    public ResponseEntity<EventGetDto> getEventById(@PathVariable Long id) {
+        try {
+            logger.info("GET: /events/" + id);
 
-        // Fetch the event using the eventService
-        Event event = eventService.getEventById(id);
+            Event event = eventService.getEventById(id);
+            EventGetDto eventGetDto = modelMapper.map(event, EventGetDto.class);
 
-        // Return the event details mapped to an EventGetDto
-        return modelMapper.map(event, EventGetDto.class);
+            return ResponseEntity.ok(eventGetDto); // 200 OK with event data
+        } catch (Exception e) {
+            logger.error("Error fetching event by ID: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(null); // 404 Not Found if event not found
+        }
     }
 
     // POST: Update an existing event by ID using EventEditDTO
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('manage_events')") // Ensure the user has 'manage_events' authority
-    public void updateEvent(@PathVariable Long id, @RequestBody EventEditDto eventEditDTO) {
-        // Log the update request
-        logger.info("POST: /events/" + id);
+    @PreAuthorize("hasAuthority('manage_events')")
+    public ResponseEntity<String> updateEvent(@PathVariable Long id, @RequestBody EventEditDto eventEditDTO) {
+        try {
+            logger.info("PUT: /events/" + id);
 
-        // Retrieve the existing event using the provided ID
-        Event existingEvent = eventService.getEventById(id);
+            Event existingEvent = eventService.getEventById(id);
+            eventService.updateEventInformation(existingEvent, eventEditDTO);
 
-        // Update the event's information using the EventEditDto
-        eventService.updateEventInformation(existingEvent, eventEditDTO);
+            return ResponseEntity.ok("Event updated successfully"); // 200 OK with success message
+        } catch (Exception e) {
+            logger.error("Error updating event: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Event not found"); // 404 Not Found
+        }
     }
     @PutMapping("/join/{id}")
     public ResponseEntity<String> joinEvent(@PathVariable Long id, @RequestBody UserGetDto userGetDto) {
@@ -117,61 +133,99 @@ public class EventController {
         }
     }
 
-    // POST: Create a new event using EventEditDTO
+    @PutMapping("/leave/{id}")
+    public ResponseEntity<String> leaveEvent(@PathVariable Long id, @RequestBody UserGetDto userGetDto) {
+        try {
+            // Log the update request
+            logger.info("PUT: /events/leave/" + id);
+            // Check if the user exists
+            Optional<User> optionalUser = userRepository.findById(userGetDto.getId());
+            if (optionalUser.isEmpty()) {
+                // User not found, return a 404 status with an error message
+                logger.info("User not found!");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found!");
+            }
+            // Get the user and add them to the event's participants
+            User user = optionalUser.get();
+            logger.info("User found");
+            eventService.removeParticipant(id, user);
+            logger.info("removed the participant");
+            // Return a success message and HTTP status 200 (OK)
+            return ResponseEntity.status(HttpStatus.OK).body("User successfully left the event");
+        } catch (Exception e) {
+            // Log the error for debugging purposes
+            logger.error("Error joining event: " + e.getMessage(), e);
+            // Return a 500 status with a generic error message
+            return  ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An error occurred while processing the request");
+        }
+    }
+
+
+    // POST: Create a new event
     @PostMapping()
-    @PreAuthorize("hasAuthority('manage_events')") // Ensure the user has 'manage_events' authority
-    public void createEvent(@RequestBody EventEditDto eventEditDTO) {
-        // Log the creation request
-        logger.info("PUT: /events/new");
+    @PreAuthorize("hasAuthority('manage_events')")
+    public ResponseEntity<String> createEvent(@RequestBody EventEditDto eventEditDTO) {
+        try {
+            logger.info("POST: /events/new");
 
-        // Create a new Event entity
-        Event newEvent = new Event();
+            Event newEvent = new Event();
+            eventService.updateEventInformation(newEvent, eventEditDTO);
 
-        // Populate the new event with data from the EventEditDto
-        eventService.updateEventInformation(newEvent, eventEditDTO);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body("Event created successfully"); // 201 Created with success message
+        } catch (Exception e) {
+            logger.error("Error creating event: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Failed to create event"); // 400 Bad Request
+        }
     }
 
-    // DELETE: Delete an event by its ID
+    // DELETE: Delete an event
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('manage_events')") // Ensure the user has 'manage_events' authority
-    public void deleteEvent(@PathVariable Long id) {
-        // Log the delete request
-        logger.info("DELETE: /events/" + id);
+    @PreAuthorize("hasAuthority('manage_events')")
+    public ResponseEntity<String> deleteEvent(@PathVariable Long id) {
+        try {
+            logger.info("DELETE: /events/" + id);
 
-        // Call the service to delete the event by its ID
-        eventService.deleteEvent(id);
+            eventService.deleteEvent(id);
+            return ResponseEntity.ok("Event deleted successfully"); // 200 OK with success message
+        } catch (Exception e) {
+            logger.error("Error deleting event: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Event not found"); // 404 Not Found if event not found
+        }
     }
 
-    // POST: Upload an event picture (MultipartFile)
+    // POST: Upload an event picture
     @PostMapping("/uploadPicture")
-    public String uploadImage(@RequestParam("file") MultipartFile file) throws IOException {
-        // Check if the file is empty and return an error message if so
-        if (file.isEmpty()) {
-            return "File is empty";
+    public ResponseEntity<String> uploadImage(@RequestParam("file") MultipartFile file) {
+        try {
+            if (file.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("File is empty"); // 400 Bad Request if file is empty
+            }
+
+            File uploadDir = new File(UPLOAD_DIR);
+            if (!uploadDir.exists()) {
+                uploadDir.mkdirs(); // Create directory structure if it doesn't exist
+            }
+
+            String filePath = UPLOAD_DIR + file.getOriginalFilename();
+            Path path = Paths.get(filePath);
+            Files.write(path, file.getBytes());
+
+            return ResponseEntity.ok(file.getOriginalFilename()); // 200 OK with filename
+        } catch (IOException e) {
+            logger.error("Error uploading file: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Failed to upload file"); // 500 Internal Server Error
         }
-
-        // Create the upload directory if it doesn't exist
-        File uploadDir = new File(UPLOAD_DIR);
-        if (!uploadDir.exists()) {
-            uploadDir.mkdirs(); // Create the directory structure if it doesn't exist
-        }
-
-        // Define the full path where the file will be saved
-        String filePath = UPLOAD_DIR + file.getOriginalFilename();
-        Path path = Paths.get(filePath);
-
-        // Save the file to the specified location on the server
-        Files.write(path, file.getBytes());
-
-        // Return the original filename as the response (for further processing, e.g., saving to database)
-        return file.getOriginalFilename();
     }
 
     // Exception handling method for validation errors
-    @ResponseStatus(HttpStatus.BAD_REQUEST) // Return a 400 Bad Request status for validation errors
-    @ExceptionHandler(MethodArgumentNotValidException.class) // Handle MethodArgumentNotValidException (validation errors)
-    public Map<String, String> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        // Create a map to store the validation error messages
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
 
         // Iterate over all validation errors
@@ -184,7 +238,7 @@ public class EventController {
             errors.put(fieldName, errorMessage);
         });
 
-        // Return the map containing all validation errors
-        return errors;
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(errors); // Return validation errors as a response
     }
 }
