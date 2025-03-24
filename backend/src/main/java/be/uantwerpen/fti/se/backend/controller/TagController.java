@@ -18,7 +18,6 @@ public class TagController {
     private TagService tagService;
 
     @GetMapping
-    @PreAuthorize("hasAuthority('manage_products')")
     public List<Tag> getAllTags() {
         return tagService.findAll();
     }

@@ -119,5 +119,13 @@ public class DatabaseLoaderDev {
         Set<User> contributors = new HashSet<>(){{add(u1);add(admin);}};
         Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
         projectService.createProject(testProject);
+
+        // Add tags
+        Tag t1 = new Tag("Electronics", "#FF5733");
+        Tag t2 = new Tag("Wearable", "#3498DB");
+        Tag t3 = new Tag("Computing", "#2ECC71");
+        tagRepository.save(t1);
+        tagRepository.save(t2);
+        tagRepository.save(t3);
     }
 }
