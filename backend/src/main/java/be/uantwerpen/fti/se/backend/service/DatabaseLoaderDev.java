@@ -7,8 +7,9 @@ import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.projects.Status;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.*;
-import be.uantwerpen.fti.se.backend.model.Batch;
-import be.uantwerpen.fti.se.backend.model.Product;
+import be.uantwerpen.fti.se.backend.model.products.Batch;
+import be.uantwerpen.fti.se.backend.model.products.Product;
+import be.uantwerpen.fti.se.backend.model.products.Tag;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
@@ -44,10 +45,14 @@ public class DatabaseLoaderDev {
     @Autowired
     private ProjectService projectService;
 
-    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository) {
+    @Autowired
+    private TagRepository tagRepository;
+
+    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.batchRepository = batchRepository;
+        this.tagRepository = tagRepository;
     }
 
     @PostConstruct
