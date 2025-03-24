@@ -3,10 +3,18 @@
     <v-toolbar color="primary">
       <v-icon icon="mdi-package-variant" style="margin-left:2%"></v-icon>
       <v-toolbar-title>Product Management Panel</v-toolbar-title>
-      <v-btn color="green" class="ml-auto" @click="addProduct">
-        <v-icon left>mdi-plus</v-icon> Add Product
-      </v-btn>
     </v-toolbar>
+
+    <div class="d-flex justify-end mt-4 mb-2">
+      <v-btn color="green" class="mr-2" @click="goToTagManagement" elevation="2">
+        <v-icon left>mdi-tag-multiple</v-icon>
+        Manage Tags
+      </v-btn>
+      <v-btn color="primary" @click="addProduct" elevation="2">
+        <v-icon left>mdi-plus</v-icon>
+        Add Product
+      </v-btn>
+    </div>
 
     <ProductTable @manage-batches="manageBatches" />
   </v-container>
@@ -20,6 +28,10 @@ const router = useRouter();
 
 const addProduct = () => {
   router.push({ name: 'AdminAddProduct' });
+};
+
+const goToTagManagement = () => {
+  router.push({ name: 'AdminTagsManagement' });
 };
 
 const manageBatches = (productId: number) => {

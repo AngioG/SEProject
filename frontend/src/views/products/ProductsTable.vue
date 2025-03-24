@@ -2,16 +2,45 @@
   <v-container>
     <v-card>
       <v-card-title>Product List</v-card-title>
-      <v-data-table :items="products" :headers="headers">
+
+      <v-row class="px-4 pt-2 pb-0" align="center" justify="start">
+        <v-col cols="12" md="6" class="pb-2">
+          <v-text-field
+              v-model="searchName"
+              label="Search by name"
+              prepend-inner-icon="mdi-magnify"
+              clearable
+              @click:clear="searchName = ''"
+              density="compact"
+          />
+        </v-col>
+
+        <v-col cols="12" md="6" class="pb-2">
+          <v-select
+              v-model="selectedTags"
+              :items="allTags"
+              item-title="name"
+              item-value="id"
+              label="Filter by tags"
+              multiple
+              chips
+              clearable
+              prepend-inner-icon="mdi-tag-multiple"
+              density="compact"
+          ></v-select>
+        </v-col>
+      </v-row>
+
+      <v-data-table :items="filteredProducts" :headers="headers">
         <template v-slot:item.actions="{ item }">
-          <v-btn color="blue" icon @click="editProduct(item.id)">
-            <v-icon>mdi-pencil</v-icon>
+          <v-btn icon variant="text" class="mx-1" @click="editProduct(item.id)">
+            <v-icon color="primary">mdi-pencil</v-icon>
           </v-btn>
-          <v-btn color="red" icon @click="deleteProduct(item.id)">
-            <v-icon>mdi-delete</v-icon>
+          <v-btn icon variant="text" class="mx-1" @click="$emit('manage-batches', item.id)">
+            <v-icon color="orange">mdi-package-variant-closed</v-icon>
           </v-btn>
-          <v-btn color="orange" icon @click="$emit('manage-batches', item.id)">
-            <v-icon>mdi-package-variant-closed</v-icon>
+          <v-btn icon variant="text" class="mx-1" @click="deleteProduct(item.id)">
+            <v-icon color="red-darken-1">mdi-delete</v-icon>
           </v-btn>
         </template>
       </v-data-table>
@@ -49,15 +78,19 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted, defineEmits } from 'vue';
+import { ref, computed, onMounted, defineEmits } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from '@/axios';
 import {PermissionStore} from "@/stores/PermissionStore";
 
 const router = useRouter();
-const products = ref([]);
 const emit = defineEmits(["manage-batches"]);
 const permissionStore = PermissionStore()
+
+const products = ref([]);
+const allTags = ref([]);
+const selectedTags = ref<number[]>([]);
+const searchName = ref('');
 
 const headers = [
   { text: 'Name', value: 'name' },
@@ -66,12 +99,36 @@ const headers = [
   { text: 'Actions', value: 'actions', sortable: false },
 ];
 
+const filteredProducts = computed(() => {
+  return products.value.filter((product: any) => {
+    const matchesName = product.name.toLowerCase().includes(searchName.value.toLowerCase());
+
+    const matchesTags =
+        selectedTags.value.length === 0 ||
+        (product.tags &&
+            selectedTags.value.every((selectedId) =>
+                product.tags.some((tag: any) => tag.id === selectedId)
+            ));
+
+    return matchesName && matchesTags;
+  });
+});
+
 const fetchProducts = async () => {
   try {
     const response = await axios.get('products');
     products.value = response.data;
   } catch (error) {
     console.error('Error fetching products:', error);
+  }
+};
+
+const fetchTags = async () => {
+  try {
+    const response = await axios.get('tags');
+    allTags.value = response.data;
+  } catch (error) {
+    console.error('Error fetching tags:', error);
   }
 };
 
@@ -89,5 +146,8 @@ const deleteProduct = async (productId: number) => {
   }
 };
 
-onMounted(fetchProducts);
+onMounted(() => {
+  fetchProducts();
+  fetchTags();
+});
 </script>
