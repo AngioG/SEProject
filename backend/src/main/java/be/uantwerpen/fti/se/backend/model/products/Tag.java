@@ -16,17 +16,6 @@ public class Tag {
     @NotBlank
     private String color;
 
-    public Tag() {
-        // Default constructor
-    }
-
-    public Tag(String name, String color) {
-        this.name = name;
-        this.color = color;
-    }
-
-    // Getters and Setters
-
     public Long getId() {
         return id;
     }
