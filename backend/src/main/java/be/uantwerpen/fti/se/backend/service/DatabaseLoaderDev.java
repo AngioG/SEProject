@@ -125,5 +125,11 @@ public class DatabaseLoader {
         tagRepository.save(t1);
         tagRepository.save(t2);
         tagRepository.save(t3);
+
+        p1.setTags(Set.of(t1, t3)); // Laptop -> Electronics + Computing
+        p2.setTags(Set.of(t1, t2)); // Smartphone -> Electronics + Wearable
+        p3.setTags(Set.of(t2));     // Headphones -> Wearable
+
+        productRepository.saveAll(List.of(p1, p2, p3));
     }
 }
