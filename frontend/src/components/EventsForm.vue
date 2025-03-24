@@ -86,10 +86,6 @@ const validateForm = () => {
     showError('Please fill in all the required fields (name, description, date, duration, and location).');
     return false;
   }
-  if (event.value.participants.length === 0) {
-    showError('Please select at least one participant.');
-    return false;
-  }
   return true;
 };
 

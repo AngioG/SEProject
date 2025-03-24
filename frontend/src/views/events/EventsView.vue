@@ -14,7 +14,7 @@ const startDate = ref('');
 const endDate = ref('');
 const router = useRouter();
 const currentPage = ref(1); // Track the current page
-const eventsPerPage = 5; // Number of events per page
+const eventsPerPage = 3; // Number of events per page
 const errorMessage = ref(''); // For holding error messages
 const snackbarError = ref(false); // To show the snackbar
 const snackbarSuccess = ref(false); // To show the snackbar
@@ -55,11 +55,15 @@ const fetchEvents = async () => {
           event.coverPictureURL = URL.createObjectURL(imageResponse.data);
         } catch (imgError) {
           console.error(`Error loading image for event ${event.id}:`, imgError);
+          snackbarError.value = true;
+          errorMessage.value = "There was a problem loading the images, please try again later";
         }
       }
     }
   } catch (error) {
     console.error('Error fetching events:', error);
+    snackbarError.value = true;
+    errorMessage.value = "There was a problem fetching the events, please try again later";
   }
 };
 
@@ -123,6 +127,8 @@ const joinEvent = async (eventId: number) => {
   } catch (error) {
     // Handle error
     console.error('Error joining event:', error);
+    snackbarError.value = true;
+    errorMessage.value = "There was a problem joining the event, please try again later";
   }
 }
 const leaveEvent = async (eventId: number) => {
@@ -141,6 +147,8 @@ const leaveEvent = async (eventId: number) => {
   } catch (error) {
     // Handle error
     console.error('Error leaving event:', error);
+    snackbarError.value = true;
+    errorMessage.value = "There was a problem leaving the event, please try again later";
   }
 }
 // Check if the logged-in user is already a participant of the event
@@ -156,13 +164,23 @@ onMounted(fetchEvents);
   <v-container fluid class="main-container">
     <v-toolbar color="primary">
       <v-icon icon="mdi-calendar" style="margin-left:2%"></v-icon>
-      <v-toolbar-title>Event Management</v-toolbar-title>
+      <v-toolbar-title>Events</v-toolbar-title>
     </v-toolbar>
 
     <v-row justify="center">
       <v-col cols="12" md="10">
         <v-card class="pa-5">
           <v-container>
+            <v-row justify="end" class="mb-5">
+              <v-btn
+                  color="secondary"
+                  prepend-icon="mdi-account-check"
+                  class="text-white"
+                  @click="router.push({name : 'JoinedEvents'})"
+              >
+                View My Joined Events
+              </v-btn>
+            </v-row>
             <!-- 🔎 Search by Name -->
             <v-text-field
                 v-model="searchQuery"
@@ -206,9 +224,9 @@ onMounted(fetchEvents);
                 <p><strong>Location:</strong> {{ event.location }}</p>
                 <p><strong>Participants:</strong>
                   <span v-if="event.participants.length">
-                    {{ event.participants.map(p => p.firstName + ' ' + p.lastName).join(', ') }}
+                    {{ event.participants.map(p => ' '+ p.firstName + ' ' + p.lastName).join(', ') }}
                   </span>
-                  <span v-else>No Participants</span>
+                  <span v-else>&nbsp;No Participants</span>
                 </p>
               </v-col>
               <!-- Join Button or Delete Button based on user participation -->

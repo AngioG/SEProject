@@ -140,6 +140,11 @@ const routes: RouteRecordRaw[] = [
                 component: () => import('@/views/events/EventsAdmin.vue'),
             },
             {
+                path: 'joined',
+                name: 'JoinedEvents',
+                component: () => import('@/views/events/JoinedEvents.vue'),
+            },
+            {
                 path: 'new',
                 name: 'AddEvent',
                 component: () => import('@/components/EventsForm.vue'),

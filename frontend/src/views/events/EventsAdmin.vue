@@ -203,7 +203,7 @@ onMounted(fetchEvents);
                   <span v-if="event.participants.length">
                     {{ event.participants.map(p => ' ' + p.firstName + ' ' + p.lastName).join(', ') }}
                   </span>
-                  <span v-else>No Participants</span>
+                  <span v-else>&nbsp;No Participants</span>
                 </p>
               </v-col>
 
