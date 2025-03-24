@@ -9,9 +9,9 @@ import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.*;
 import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
+import be.uantwerpen.fti.se.backend.model.products.Tag;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -21,8 +21,7 @@ import java.util.stream.Collectors;
 import java.time.LocalDateTime;
 
 @Service
-@Profile("DEV")
-public class DatabaseLoaderDev {
+public class DatabaseLoader {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -44,10 +43,14 @@ public class DatabaseLoaderDev {
     @Autowired
     private ProjectService projectService;
 
-    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository) {
+    @Autowired
+    private TagRepository tagRepository;
+
+    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.batchRepository = batchRepository;
+        this.tagRepository = tagRepository;
     }
 
     @PostConstruct
@@ -114,5 +117,13 @@ public class DatabaseLoaderDev {
         Set<User> contributors = new HashSet<>(){{add(u1);add(admin);}};
         Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
         projectService.createProject(testProject);
+
+        // Add tags
+        Tag t1 = new Tag("Electronics", "#FF5733");
+        Tag t2 = new Tag("Wearable", "#3498DB");
+        Tag t3 = new Tag("Computing", "#2ECC71");
+        tagRepository.save(t1);
+        tagRepository.save(t2);
+        tagRepository.save(t3);
     }
 }
