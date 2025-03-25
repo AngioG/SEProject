@@ -57,7 +57,7 @@ clean_server:
   tags:
     - production
   script:
-    - sudo docker ps -aqf 'name=^$CONTAINER_NAME' | xargs sudo docker stop | xargs sudo docker rm
+    - sudo docker ps -aqf name=^$CONTAINER_NAME | xargs sudo docker stop | xargs sudo docker rm
 
 BE_deploy:
   stage: deploy
