@@ -102,7 +102,7 @@ const saveEvent = async () => {
       const formData = new FormData();
       formData.append("file", selectedFile.value);
 
-      const imageResponse = await api.post('/events/uploadPicture', formData, {
+      const imageResponse = await api.post('/images/uploadPicture', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           ...authStore.authHeader()  // Include auth header

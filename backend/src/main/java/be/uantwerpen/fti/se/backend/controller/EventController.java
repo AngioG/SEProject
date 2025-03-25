@@ -49,8 +49,8 @@ public class EventController {
     // Logger to log important actions for debugging and monitoring purposes
     Logger logger = LoggerFactory.getLogger(EventController.class.getName());
 
-    // Path where uploaded images will be stored
     private static final String UPLOAD_DIR = "src/main/java/be/uantwerpen/fti/se/backend/uploads/";
+
 
     // GET all events with appropriate security roles
     @GetMapping
@@ -180,47 +180,45 @@ public class EventController {
         }
     }
 
-    // DELETE: Delete an event
+    // DELETE: Delete an event and its associated image
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_events')")
     public ResponseEntity<String> deleteEvent(@PathVariable Long id) {
         try {
             logger.info("DELETE: /events/" + id);
 
+            // Fetch the event to get the image filename
+            Event event = eventService.getEventById(id);
+            if (event == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Event not found"); // 404 Not Found if event doesn't exist
+            }
+            // Delete the event from the database
             eventService.deleteEvent(id);
-            return ResponseEntity.ok("Event deleted successfully"); // 200 OK with success message
+            // Delete the associated image file if it exists
+            String imageFilename = event.getCoverPictureURL(); // Assuming this is just the filename, not the full path
+            if (imageFilename != null && !imageFilename.isEmpty()) {
+                Path imagePath = Paths.get(UPLOAD_DIR + imageFilename);
+                try {
+                    Files.deleteIfExists(imagePath);
+                    logger.info("Associated image deleted: " + imageFilename);
+                } catch (IOException e) {
+                    logger.warn("Failed to delete image file: " + e.getMessage());
+                    // Optional: You can still return success since the event was deleted
+                }
+            }
+
+            return ResponseEntity.ok("Event and associated image deleted successfully"); // 200 OK with success message
+
         } catch (Exception e) {
             logger.error("Error deleting event: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Event not found"); // 404 Not Found if event not found
-        }
-    }
-
-    // POST: Upload an event picture
-    @PostMapping("/uploadPicture")
-    public ResponseEntity<String> uploadImage(@RequestParam("file") MultipartFile file) {
-        try {
-            if (file.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("File is empty"); // 400 Bad Request if file is empty
-            }
-
-            File uploadDir = new File(UPLOAD_DIR);
-            if (!uploadDir.exists()) {
-                uploadDir.mkdirs(); // Create directory structure if it doesn't exist
-            }
-
-            String filePath = UPLOAD_DIR + file.getOriginalFilename();
-            Path path = Paths.get(filePath);
-            Files.write(path, file.getBytes());
-
-            return ResponseEntity.ok(file.getOriginalFilename()); // 200 OK with filename
-        } catch (IOException e) {
-            logger.error("Error uploading file: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Failed to upload file"); // 500 Internal Server Error
+                    .body("Error deleting event"); // 500 Internal Server Error
         }
     }
+
+
+
 
     // Exception handling method for validation errors
     @ResponseStatus(HttpStatus.BAD_REQUEST)
