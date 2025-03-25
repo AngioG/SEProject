@@ -93,6 +93,7 @@
                 this.refresch()
                 this.message = "Payment successfull"
                 this.alertType = "success"
+                
                 window.location.href = "/products"
             },
             async fetchShoppingListProducts() {
