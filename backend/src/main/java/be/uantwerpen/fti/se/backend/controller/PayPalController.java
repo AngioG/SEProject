@@ -1,6 +1,8 @@
 package be.uantwerpen.fti.se.backend.controller;
 
 import be.uantwerpen.fti.se.backend.model.paypal.PayPalPayment;
+import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.PayPalService;
 import com.paypal.api.payments.Links;
 import com.paypal.api.payments.Payment;
@@ -11,7 +13,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/paypal")
@@ -20,6 +26,9 @@ public class PayPalController {
 
     @Autowired
     private final PayPalService payPalService;
+
+    @Autowired
+    public UserRepository userRepository;
 
     Logger logger = LoggerFactory.getLogger(PayPalController.class);
 
@@ -48,9 +57,20 @@ public class PayPalController {
     }
 
 
-    @PostMapping("/payment/success/{userId}/{paymentId}/{payerId}")
-    public String paymentSucces(@PathVariable Long userId, @PathVariable String paymentId, @PathVariable String payerId) {
-        logger.info("POST: /paypal/payment/success/{}/{}/{}", userId, paymentId, payerId);
+    @PostMapping("/payment/success/{paymentId}/{payerId}")
+    public String paymentSuccess(@PathVariable String paymentId, @PathVariable String payerId) {
+        logger.info("POST: /paypal/payment/success/{}/{}", paymentId, payerId);
+
+        // Get the user id of the logged-in user
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof AnonymousAuthenticationToken)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        Long userId = user.getId();
         try {
             Payment payment = payPalService.executePayment(paymentId, payerId);
             if (payment.getState().equals("approved")) {

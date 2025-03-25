@@ -27,15 +27,9 @@
             const paymentId = urlParams.get("paymentId");
             const payerId = urlParams.get("PayerID");
 
-            const res = await axios.get(config["API_URL"] + "/users/current", {headers: this.authStore.authHeader()});
-            if(res && res.data && res.status === 200) {
-                this.currentUserId = res.data.id;
-            }
-            console.log("User id: ", this.currentUserId)
-
             if (paymentId && payerId) {
                 try {
-                    const response = await axios.post(config["API_URL"]+ "/paypal/payment/success/" + this.currentUserId + "/" + paymentId + "/" + payerId,
+                    const response = await axios.post(config["API_URL"]+ "/paypal/payment/success/" + paymentId + "/" + payerId,
                     {},
                     { headers: this.authStore.authHeader() });
                 
