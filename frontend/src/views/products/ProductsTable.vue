@@ -51,12 +51,14 @@
 <script lang="ts" setup>
 import { ref, computed, onMounted, defineEmits } from 'vue';
 import { useRouter } from 'vue-router';
-import axios from '@/axios';
-import {PermissionStore} from "@/stores/PermissionStore";
+import api from '@/axios';
+import { useAuthStore } from '@/stores/AuthStore';
+import { PermissionStore } from "@/stores/PermissionStore";
 
 const router = useRouter();
 const emit = defineEmits(["manage-batches"]);
-const permissionStore = PermissionStore()
+const authStore = useAuthStore();
+const permissionStore = PermissionStore();
 
 const products = ref([]);
 const allTags = ref([]);
@@ -87,7 +89,7 @@ const filteredProducts = computed(() => {
 
 const fetchProducts = async () => {
   try {
-    const response = await axios.get('products');
+    const response = await api.get('products', { headers: authStore.authHeader() });
     products.value = response.data;
   } catch (error) {
     console.error('Error fetching products:', error);
@@ -96,7 +98,7 @@ const fetchProducts = async () => {
 
 const fetchTags = async () => {
   try {
-    const response = await axios.get('tags');
+    const response = await api.get('tags', { headers: authStore.authHeader() });
     allTags.value = response.data;
   } catch (error) {
     console.error('Error fetching tags:', error);
@@ -110,7 +112,7 @@ const editProduct = (productId: number) => {
 const deleteProduct = async (productId: number) => {
   if (!confirm("Are you sure you want to delete this product?")) return;
   try {
-    await axios.delete(`products/${productId}`);
+    await api.delete(`products/${productId}`, { headers: authStore.authHeader() });
     fetchProducts();
   } catch (error) {
     console.error('Error deleting product:', error);

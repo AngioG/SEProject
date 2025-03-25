@@ -93,8 +93,7 @@
 </template>
 
 <script setup lang="ts">
-import axios from 'axios';
-import config from '../../../config.js';
+import api from '@/axios';
 import { useAuthStore } from '@/stores/AuthStore';
 import { ShoppingList } from '@/models/ShoppingList.js';
 import { Product } from '@/models/Product.js';
@@ -117,13 +116,11 @@ const selectedTags = ref<number[]>([]);
 const filteredProducts = computed(() => {
   return products.value.filter((product) => {
     const matchName = product.name.toLowerCase().includes(searchName.value.toLowerCase());
-
     const matchTags =
         selectedTags.value.length === 0 ||
         (product.tags && selectedTags.value.every(tagId =>
             product.tags.some((tag: any) => tag.id === tagId)
         ));
-
     return matchName && matchTags;
   });
 });
@@ -135,8 +132,8 @@ onMounted(() => {
 });
 
 async function fetchProducts() {
-  await axios
-      .get(config['API_URL'] + '/api/products', { headers: authStore.authHeader() })
+  await api
+      .get('products', { headers: authStore.authHeader() })
       .then((response) => {
         products.value = response.data;
       })
@@ -144,8 +141,8 @@ async function fetchProducts() {
 }
 
 async function fetchTags() {
-  await axios
-      .get(config['API_URL'] + '/api/tags', { headers: authStore.authHeader() })
+  await api
+      .get('tags', { headers: authStore.authHeader() })
       .then((response) => {
         allTags.value = response.data;
         console.log("Loaded tags:", allTags.value);
@@ -154,8 +151,8 @@ async function fetchTags() {
 }
 
 async function addToShoppingList(product: Product) {
-  await axios
-      .post(config['API_URL'] + '/shopping-list/add/' + product.id, {}, { headers: authStore.authHeader() })
+  await api
+      .post('shopping-list/add/' + product.id, {}, { headers: authStore.authHeader() })
       .then(() => {
         fetchShoppingList();
         saveMessage.value = `Successfully added "${product.name}" to the shopping list`;
@@ -168,10 +165,8 @@ async function addToShoppingList(product: Product) {
 }
 
 async function removeFromShoppingList(product: ShoppingListProduct) {
-  await axios
-      .delete(config['API_URL'] + '/shopping-list/remove/' + product.product.id, {
-        headers: authStore.authHeader()
-      })
+  await api
+      .delete('shopping-list/remove/' + product.product.id, { headers: authStore.authHeader() })
       .then(() => {
         fetchShoppingList();
       })
@@ -179,8 +174,8 @@ async function removeFromShoppingList(product: ShoppingListProduct) {
 }
 
 async function fetchShoppingList() {
-  await axios
-      .get(config['API_URL'] + '/shopping-list', { headers: authStore.authHeader() })
+  await api
+      .get('shopping-list', { headers: authStore.authHeader() })
       .then((response) => {
         shoppingList.value = response.data;
       })

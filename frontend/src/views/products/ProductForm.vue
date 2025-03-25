@@ -47,10 +47,13 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api from '@/axios';
-import {PermissionStore} from "@/stores/PermissionStore";
+import { useAuthStore } from '@/stores/AuthStore';
+import { PermissionStore } from '@/stores/PermissionStore';
 
-const permissionStore = PermissionStore()
-permissionStore.isAllowed("manage_products")
+const authStore = useAuthStore();
+const permissionStore = PermissionStore();
+permissionStore.isAllowed("manage_products");
+
 const route = useRoute();
 const router = useRouter();
 
@@ -74,46 +77,34 @@ const rules = {
 
 onMounted(async () => {
   try {
-    const tagResponse = await api.get('tags');
+    const tagResponse = await api.get('tags', { headers: authStore.authHeader() });
     tags.value = tagResponse.data;
 
     if (productId) {
-      const response = await api.get(`products/${productId}`);
+      const response = await api.get(`products/${productId}`, { headers: authStore.authHeader() });
       const productData = response.data;
-
       product.value = {
         ...productData,
         tags: productData.tags || []
       };
     }
-  } catch (err) {
-    console.error('Error loading tags:', err);
-  }
-
-  if (productId) {
-    try {
-      const response = await api.get(`products/${productId}`);
-      const productData = response.data;
-      product.value = {
-        ...productData,
-        tags: productData.tags?.map((tag: any) => tag.id) || []
-      };
-    } catch (error) {
-      console.error('Error fetching product:', error);
-    }
+  } catch (error) {
+    console.error('Error loading product or tags:', error);
   }
 });
 
 const submitForm = async () => {
   try {
     if (isEditing.value) {
-      await api.put(`products/${productId}`, product.value);
+      await api.put(`products/${productId}`, product.value, { headers: authStore.authHeader() });
     } else {
-      await api.post('products', product.value);
+      await api.post('products', product.value, { headers: authStore.authHeader() });
     }
     message.value = 'Product saved successfully!';
+    alertType.value = 'success';
   } catch (error) {
     message.value = 'Failed to save product!';
+    alertType.value = 'error';
   }
 };
 

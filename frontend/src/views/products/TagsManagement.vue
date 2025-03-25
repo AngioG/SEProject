@@ -80,6 +80,9 @@
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue';
 import api from '@/axios';
+import { useAuthStore } from '@/stores/AuthStore';
+
+const authStore = useAuthStore();
 
 const headers = [
   { title: 'Name', key: 'name' },
@@ -98,7 +101,7 @@ const rules = {
 
 const fetchTags = async () => {
   try {
-    const res = await api.get('tags');
+    const res = await api.get('tags', { headers: authStore.authHeader() });
     tags.value = res.data;
   } catch (err) {
     message.value = 'Failed to load tags';
@@ -108,7 +111,7 @@ const fetchTags = async () => {
 
 const saveTag = async () => {
   try {
-    const res = await api.post('tags', newTag.value);
+    const res = await api.post('tags', newTag.value, { headers: authStore.authHeader() });
     tags.value.push(res.data);
     newTag.value = { name: '', color: '' };
     message.value = 'Tag created successfully';
@@ -121,7 +124,7 @@ const saveTag = async () => {
 
 const updateTag = async (tag: any) => {
   try {
-    await api.put(`tags/${tag.id}`, tag);
+    await api.put(`tags/${tag.id}`, tag, { headers: authStore.authHeader() });
     message.value = 'Tag updated';
     alertType.value = 'success';
   } catch {
@@ -132,7 +135,7 @@ const updateTag = async (tag: any) => {
 
 const deleteTag = async (id: number) => {
   try {
-    await api.delete(`tags/${id}`);
+    await api.delete(`tags/${id}`, { headers: authStore.authHeader() });
     tags.value = tags.value.filter(t => t.id !== id);
     message.value = 'Tag deleted';
     alertType.value = 'success';
