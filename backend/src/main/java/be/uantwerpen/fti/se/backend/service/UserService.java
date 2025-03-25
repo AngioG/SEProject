@@ -11,6 +11,7 @@ import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
+import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 
@@ -144,6 +146,15 @@ public class UserService {
             userRepository.deleteById(id);
         } else{
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User does not exist");
+        }
+    }
+
+    public void removeCoinsById(Long id, double amount) throws InsufficientCoinsException{
+        Optional<User> userOptional = userRepository.findById(id);
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            user.removeCoins(amount);
+            userRepository.save(user);
         }
     }
 }
