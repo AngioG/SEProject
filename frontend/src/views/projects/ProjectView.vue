@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import {useRoute, useRouter} from "vue-router";
 import {ref} from "vue";
-import {Project} from "@/models/Project.js";
+import {Project, Status} from "@/models/Project.js";
 import axios from "axios";
 import config from "../../../config.js";
 import {useAuthStore} from "@/stores/AuthStore";
 import {PermissionStore} from "@/stores/PermissionStore";
 
 const route = useRoute();
-const project = ref<Project>(new Project(0, '', '', '', ''))
+const project = ref<Project>(new Project(0, '', '', Status.Draft, []))
 const authStore = useAuthStore();
 const router = useRouter();
 const permissionStore = PermissionStore()
@@ -27,6 +27,24 @@ async function init()
 }
 init();
 
+function getStatusColor(status: Status): string
+{
+  switch (status) {
+    case Status.Draft:
+      return "grey"; // Draft projects in grey
+    case Status.Active:
+      return "blue"; // Active projects in blue
+    case Status.Completed:
+      return "green"; // Completed projects in green
+    case Status.Canceled:
+      return "red"; // Canceled projects in red
+    case Status.On_hold:
+      return "orange"; // On-hold projects in orange
+    default:
+      return "black"; // Fallback color
+  }
+}
+
 </script>
 
 <template>
@@ -34,13 +52,13 @@ init();
     <v-card class="pa-5">
       <v-card-title class="d-flex justify-space-between align-center">
         <span class="text-h3">{{ project.name }}</span>
-        <v-btn color="secondary" :to="'/projects/edit/' + project.id">
+        <v-btn color="secondary" :to="'/projects/edit/' + project.id" v-if="permissionStore.hasPermission('project_' + project.name)">
           Edit Project
         </v-btn>
       </v-card-title>
 
       <v-card-subtitle>
-        <v-chip class="ma-2" color="blue lighten-2" text-color="white" label>
+        <v-chip class="mb-3 rounded-lg font-weight-bold" text-color="white" label :color="getStatusColor(project.status)">
           {{ project.status }}
         </v-chip>
       </v-card-subtitle>
@@ -53,7 +71,7 @@ init();
 
         <v-sheet class="pa-3" elevation="2">
           <h3 class="text-h6">Contributors</h3>
-          <v-chip v-for="user in project.contributors" :key="user" class="ma-1" color="green lighten-2" text-color="white">
+          <v-chip v-for="user in project.contributors" :key="user.id" class="ma-1" color="black lighten-2" text-color="white">
             {{ user.firstName }} {{ user.lastName }}
           </v-chip>
         </v-sheet>
@@ -63,7 +81,7 @@ init();
     <v-btn
     color="primary"
     class="mt-4"
-    :to="'/projects/myProjects'"
+    :to="'/projects'"
     >BACK</v-btn>
   </v-container>
 </template>

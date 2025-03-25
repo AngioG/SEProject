@@ -89,7 +89,7 @@ async function save()
           saveMessage.value = "Project saved successfully"
           snackbarSuccess.value = true;
           await new Promise(resolve => setTimeout(resolve, 1500));
-          router.push("/projects/myProjects")
+          router.push("/projects")
         })
         .catch((error) => {
           snackbarError.value = true;
@@ -108,7 +108,7 @@ async function save()
           saveMessage.value = "Project updated successfully"
           snackbarSuccess.value = true;
           await new Promise(resolve => setTimeout(resolve, 1500));
-          router.push("/projects/myProjects")
+          router.push("/projects")
         })
         .catch((error) => {
           snackbarError.value = true;
@@ -181,7 +181,7 @@ async function save()
         <v-btn
             class="ml-2"
             color="secondary"
-            to="/projects/myProjects"
+            to="/projects"
             :readonly="snackbarSuccess"
         >
           Back
