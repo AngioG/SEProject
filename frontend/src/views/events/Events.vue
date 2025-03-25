@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from "@/stores/AuthStore";
+import {PermissionStore} from "@/stores/PermissionStore";
 
 // Access authentication store for authorization headers
 const authStore = useAuthStore();
@@ -10,6 +11,7 @@ const authStore = useAuthStore();
 const events = ref([]);
 // Vue Router instance for navigation
 const router = useRouter();
+const permissionStore = PermissionStore()
 
 // Function to format date into a readable format
 const formatDate = (dateString: string) => {
@@ -103,7 +105,8 @@ onMounted(fetchEvents);
               </v-col>
 
               <!-- Actions Column: Edit and Delete buttons -->
-              <v-col cols="4" class="d-flex justify-end actions-col">
+              <v-col cols="4" class="d-flex justify-end actions-col"
+                     v-if="permissionStore.hasPermission('manage_products')">
                 <v-btn color="blue" icon="mdi-pencil" @click="editEvent(event.id)"></v-btn>
                 <v-btn color="red" icon="mdi-delete" @click="deleteEvent(event.id)"></v-btn>
               </v-col>
@@ -131,7 +134,9 @@ onMounted(fetchEvents);
     <!-- Add Event Button -->
     <v-row justify="center" class="mt-5">
       <v-col cols="12" sm="6" md="4">
-        <v-btn color="green" block class="elevated-btn large-btn" @click="router.push({ name: 'AddEvent' })">
+        <v-btn color="green" block class="elevated-btn large-btn"
+               @click="router.push({ name: 'AddEvent' })"
+               v-if="permissionStore.hasPermission('manage_products')">
           <v-icon left>mdi-plus</v-icon> Add Event
         </v-btn>
       </v-col>

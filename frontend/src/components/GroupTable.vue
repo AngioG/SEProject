@@ -5,7 +5,8 @@
           <v-icon icon="mdi-refresh"></v-icon>
       </v-btn>
   
-      <v-btn style="height: inherit" :to="'groups/addGroup'">
+      <v-btn v-if="this.permissionStore.hasPermission('manage_groups')"
+             style="height: inherit" :to="'groups/addGroup'">
           <v-icon icon="mdi-plus"></v-icon>
       </v-btn>
     </div>
@@ -20,7 +21,8 @@
         <tbody>
         <tr v-for="group in groups" :key="group.id">
           <td>{{ group.name }}</td>
-          <td class="text-right">
+          <td class="text-right"
+              v-if="this.permissionStore.hasPermission('manage_groups')">
             <v-btn size="small" @click="deleteGroup(group.id)">
               <v-icon icon="mdi-delete"></v-icon>
             </v-btn>
@@ -38,18 +40,21 @@
     import axios from 'axios';
     import config from "@/../config";
     import {useAuthStore} from "@/stores/AuthStore";
+    import {PermissionStore} from "@/stores/PermissionStore.js";
   
     export default{
       name: 'UserTable',
       data () {
         return {
           groups: null,
-          authStore: null
+          authStore: null,
+          permissionStore: null,
         }
       },
       created() {
         this.authStore = useAuthStore();
-        this.getGroups()
+        this.getGroups();
+        this.permissionStore = PermissionStore()
       },
       methods: {
         async getGroups() {

@@ -11,6 +11,7 @@ import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -20,7 +21,8 @@ import java.util.stream.Collectors;
 import java.time.LocalDateTime;
 
 @Service
-public class DatabaseLoader {
+@Profile("DEV")
+public class DatabaseLoaderDev {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -42,7 +44,7 @@ public class DatabaseLoader {
     @Autowired
     private ProjectService projectService;
 
-    public DatabaseLoader(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository) {
+    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.batchRepository = batchRepository;
