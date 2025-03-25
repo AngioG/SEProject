@@ -22,9 +22,6 @@ BE_run_tests:
 
 BE_build_image:
   stage: build
-  rules:
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*/
-      when: never
   image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
     - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
@@ -41,7 +38,6 @@ BE_build_image:
 
 FE_build_image:
   stage: build
-
   image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
     - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
@@ -58,45 +54,23 @@ FE_build_image:
 
 clean_server:
   stage: clean_server
-  rules:
-  image: debian:12-slim
-  before_script:
-    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
-    - eval $(ssh-agent -s)
-    - chmod 400 $SSH_KEY
-    - ssh-add "$SSH_KEY"
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
+  tags:
+    - production
   script:
-    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY s0249172@143.169.162.184 "
-      sudo docker ps -aqf 'name=^$CONTAINER_NAME' | xargs sudo docker stop | xargs sudo docker rm"
+    - sudo docker ps -aqf 'name=^$CONTAINER_NAME' | xargs sudo docker stop | xargs sudo docker rm
 
 BE_deploy:
   stage: deploy
-  image: debian:12-slim
-  before_script:
-    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
-    - eval $(ssh-agent -s)
-    - chmod 400 $SSH_KEY
-    - ssh-add "$SSH_KEY"
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
+  tags:
+    - production
   script:
-    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
-      sudo docker login -u $DOCKER_USER -p $DOCKER_PASS &&
-      sudo docker run -d -p 8081:8080 $IMAGE_NAME:$BACKEND --name $CONTAINER_NAME-$FRONTEND --net $NETWORK_NAME -e MYSQL_URL=mysql-container"
+    - sudo docker login -u $DOCKER_USER -p $DOCKER_PASS
+    - sudo docker run -d -p 8081:8080 $IMAGE_NAME:$BACKEND --name $CONTAINER_NAME-$FRONTEND --net $NETWORK_NAME -e MYSQL_URL=mysql-container
 
 FE_deploy:
   stage: deploy
-  image: debian:12-slim
-  before_script:
-    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
-    - eval $(ssh-agent -s)
-    - chmod 400 $SSH_KEY
-    - ssh-add "$SSH_KEY"
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
+  tags:
+    - production
   script:
-    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SERVER_USER@$SERVER_IP "
-      sudo docker login -u $DOCKER_USER -p $DOCKER_PASS &&
-      sudo docker run -d -p 3002:80 $IMAGE_NAME:$FRONTEND --name $CONTAINER_NAME-$FRONTEND --net $NETWORK_NAME"
+    - sudo docker login -u $DOCKER_USER -p $DOCKER_PASS
+    - sudo docker run -d -p 3002:80 $IMAGE_NAME:$FRONTEND --name $CONTAINER_NAME-$FRONTEND --net $NETWORK_NAME
