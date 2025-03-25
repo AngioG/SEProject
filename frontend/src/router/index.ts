@@ -185,6 +185,32 @@ const routes: RouteRecordRaw[] = [
                         name: 'ChangePassword',
                         component: () => import('@/views/users/Edit/ChangePassword.vue'),
                     },
+                    {
+                        path: 'addCoins',
+                        component: () => import('@/layout/DefaultLink.vue'),
+                        children: [
+                            {
+                                path: '',
+                                name: 'add imaginecoins',
+                                component: () => import('@/views/users/Edit/AddCoins.vue')
+                            },
+                            {
+                                path: 'success',
+                                name: 'paypal success',
+                                component: () => import('@/views/users/Edit/paypal/Success.vue')
+                            },
+                            {
+                                path: 'cancelled',
+                                name: 'paypal cancelled',
+                                component: () => import('@/views/users/Edit/paypal/Cancelled.vue')
+                            },
+                            {
+                                path: 'error',
+                                name: 'paypal error',
+                                component: () => import('@/views/users/Edit/paypal/Error.vue')
+                            },
+                        ]
+                    },
                 ],
             },
         ],
