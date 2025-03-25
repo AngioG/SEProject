@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
-import {Project} from "@/models/Project.js";
-import {ref} from "vue";
+import {Project, Status} from "@/models/Project.js";
+import {computed, ref} from "vue";
 import axios from "axios";
 import config from "../../../config";
 import {useAuthStore} from "@/stores/AuthStore";
@@ -19,26 +19,55 @@ const route = useRoute();
 const isAdmin = ref<boolean>(false);
 const permissionStore = PermissionStore()
 
-
+const showMyProjects = ref<boolean>(false);
+const myProjects = ref<Array<Project>>([])
 
 async function initData()
 {
   if(permissionStore.hasPermission('manage_projects'))
     isAdmin.value = true
 
-  const res = await axios.get(config["API_URL"] + route.fullPath, {headers: authStore.authHeader()});
+  const res = await axios.get(config["API_URL"] + '/projects', {headers: authStore.authHeader()});
   if(res && res.data)
   {
     projects.value = res.data;
-    console.log(projects.value)
   }
   else
   {
     projects.value = [];
     console.log("No data returned from API: " + res.status)
   }
+
+  const my = await axios.get(config["API_URL"] + '/projects/user/' + permissionStore.UserID, {headers: authStore.authHeader()});
+  if(my && my.data)
+  {
+    myProjects.value = my.data;
+  }
+  else
+  {
+    myProjects.value = [];
+    console.log("No data returned from API: " + my.status)
+  }
 }
 initData();
+
+function getStatusColor(status: Status): string
+{
+  switch (status) {
+    case Status.Draft:
+      return "grey"; // Draft projects in grey
+    case Status.Active:
+      return "blue"; // Active projects in blue
+    case Status.Completed:
+      return "green"; // Completed projects in green
+    case Status.Canceled:
+      return "red"; // Canceled projects in red
+    case Status.On_hold:
+      return "orange"; // On-hold projects in orange
+    default:
+      return "black"; // Fallback color
+  }
+}
 
 function deleteProject(id: number | undefined) {
   if(!id) {
@@ -80,11 +109,20 @@ function deleteProject(id: number | undefined) {
           :to="'/projects/edit/new'"
       ></v-btn>
     </v-toolbar>
-
-    <v-container class="pa-0 mt-4" >
+    <div>
+      <v-sheet elevation="1"  class="pl-3 mb-4 ml-2 mr-2 ">
+        <v-switch
+            v-model="showMyProjects"
+            hide-details
+            color="primary"
+            :label="`My Projects`"
+        ></v-switch>
+      </v-sheet>
+    </div>
+    <v-container class="pa-0 mt-0" >
       <v-row>
         <v-col
-            v-for="project in projects"
+            v-for="project in showMyProjects ? myProjects : projects"
             :key="project.id"
             cols="12" sm="6" md="4"
         >
@@ -98,7 +136,10 @@ function deleteProject(id: number | undefined) {
             </v-card-title>
 
             <v-card-subtitle class="d-flex justify-space-between align-center">
-              <v-chip class="mb-3 rounded-lg font-weight-bold">
+              <v-chip
+                  class="mb-3 rounded-lg font-weight-bold"
+                  :color="getStatusColor(project.status)"
+              >
                 {{ project.status }}
               </v-chip>
 
@@ -114,6 +155,7 @@ function deleteProject(id: number | undefined) {
                 <v-btn
                     icon="mdi-pencil"
                     color="primary"
+                    v-if="permissionStore.hasPermission('project_'+project.name) || isAdmin"
                     :to="'/projects/edit/' + project.id"
                     size="x-small"
                     class="mx-1"
