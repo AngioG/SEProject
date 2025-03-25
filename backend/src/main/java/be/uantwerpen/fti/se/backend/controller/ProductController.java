@@ -1,6 +1,6 @@
 package be.uantwerpen.fti.se.backend.controller;
 
-import be.uantwerpen.fti.se.backend.model.Product;
+import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -48,5 +48,11 @@ public class ProductController {
     public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
         boolean deleted = productService.deleteProduct(id);
         return deleted ? ResponseEntity.ok().build() : ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
+    @GetMapping("/{id}/price")
+    public ResponseEntity<Double> getProductPrice(@PathVariable Long id) {
+        double price = productService.getCurrentPrice(id);
+        return ResponseEntity.ok(price);
     }
 }

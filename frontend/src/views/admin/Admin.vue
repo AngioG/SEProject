@@ -47,7 +47,7 @@
           title="Manage Products"
           text="Create and edit products"
           hover
-          to="/products"
+          to="/admin/products"
       ></v-card>
     </v-col>
     <v-col cols="12" md="4">
@@ -56,7 +56,7 @@
           title="Manage Projects"
           text="Go to the project management panel"
           hover
-          href="/projects/allProjects"
+          to="/projects/allProjects"
       ></v-card>
     </v-col>
   </v-row>
