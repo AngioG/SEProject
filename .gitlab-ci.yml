@@ -18,7 +18,6 @@ BE_run_tests:
     - cd backend
     - mvn test
 
-
 BE_build_image:
   stage: build
   rules:
