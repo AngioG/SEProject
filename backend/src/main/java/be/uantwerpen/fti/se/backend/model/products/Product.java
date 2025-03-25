@@ -3,6 +3,8 @@ package be.uantwerpen.fti.se.backend.model.products;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.List;
+import java.util.Set;
+import be.uantwerpen.fti.se.backend.model.products.Tag;
 
 @Entity
 @Table(name = "products")
@@ -20,6 +22,14 @@ public class Product {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Batch> batches;
+
+    @ManyToMany
+    @JoinTable(
+            name = "product_tags",
+            joinColumns = @JoinColumn(name = "product_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private Set<Tag> tags;
 
     public Product() {}
 
@@ -44,4 +54,7 @@ public class Product {
 
     public List<Batch> getBatches() { return batches; }
     public void setBatches(List<Batch> batches) { this.batches = batches; }
+
+    public Set<Tag> getTags() { return tags; }
+    public void setTags(Set<Tag> tags) { this.tags = tags; }
 }

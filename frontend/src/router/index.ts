@@ -109,9 +109,19 @@ const routes: RouteRecordRaw[] = [
                     },
                 ],
             },
+            {
+                path: 'tags',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'AdminTagsManagement',
+                        component: () => import('@/views/products/TagsManagement.vue'),
+                    },
+                ],
+            },
         ],
     },
-
     // Products (public)
     {
         path: '/products',
