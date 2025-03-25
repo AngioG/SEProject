@@ -33,7 +33,6 @@ BE_build_image:
     - cd backend
     - docker build -t $IMAGE_NAME:$BACKEND .
     - docker push $IMAGE_NAME:$BACKEND
-    - cd ..
 
 
 FE_build_image:
@@ -49,8 +48,6 @@ FE_build_image:
     - cd frontend
     - docker build -t "$IMAGE_NAME:$FRONTEND" .
     - docker push $IMAGE_NAME:$FRONTEND
-    - cd ..
-
 
 clean_server:
   stage: clean_server
@@ -58,14 +55,14 @@ clean_server:
     - production
   script:
     - sudo docker ps -aqf name=^$CONTAINER_NAME | xargs sudo docker stop | xargs sudo docker rm
-
+    - sudo docker image rm $IMAGE_NAME:$BACKEND $IMAGE_NAME:$FRONTEND
 BE_deploy:
   stage: deploy
   tags:
     - production
   script:
     - sudo docker login -u $DOCKER_USER -p $DOCKER_PASS
-    - sudo docker run -d -p 8081:8080 --name $CONTAINER_NAME-BACKEND --net $NETWORK_NAME -e MYSQL_URL=mysql-container $IMAGE_NAME:$BACKEND
+    - sudo docker run -d -p 8081:8080 --name $CONTAINER_NAME-$BACKEND --net $NETWORK_NAME -e MYSQL_URL=mysql-container $IMAGE_NAME:$BACKEND
 
 FE_deploy:
   stage: deploy
