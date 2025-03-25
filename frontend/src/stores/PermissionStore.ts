@@ -64,7 +64,7 @@ export const PermissionStore = defineStore('permission', () => {
         if(userID === null || userID.value === -1)
             return false
 
-        const adminPermissions = ["see_permissions", "manage_permissions", "manage_products", "manage_batches", "see_users",  "manage_users",  "manage_wallet", "see_groups", "manage_groups", "manage_projects", "manage_events"]
+        const adminPermissions = ["manage_permissions", "manage_products", "manage_batches", "see_users",  "manage_users",  "manage_wallet", "see_groups", "manage_groups", "manage_projects", "manage_events"]
 
         let i = 0
         while (i < adminPermissions.length) {
