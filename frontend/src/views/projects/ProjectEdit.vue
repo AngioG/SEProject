@@ -6,6 +6,7 @@ import axios from "axios";
 import config from "../../../config";
 import {useAuthStore} from "@/stores/AuthStore";
 import {User} from "@/models/User";
+import {PermissionStore} from "@/stores/PermissionStore";
 
 const route = useRoute();
 const action = ref("edit")
@@ -20,7 +21,7 @@ const router = useRouter();
 const users = ref<User[]>([]);
 
 const statusOptions = Object.values(Status);
-
+const permissionStore = PermissionStore()
 
 async function getUsers()
 {
@@ -42,6 +43,7 @@ async function getProject()
       }).catch((error) => {
     showError.value = true;
     errorMessage.value = error.response.data.message;
+    router.back()
   })
 }
 
@@ -50,6 +52,7 @@ async function init()
   await getUsers();
 
   if (route.params.id === "new") {
+    permissionStore.isAllowed('manage_projects')
     action.value = "new";
     return;
   }

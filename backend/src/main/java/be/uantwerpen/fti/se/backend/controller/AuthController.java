@@ -19,8 +19,6 @@ public class AuthController {
     private UserRepository userRepository;
     @Autowired private JWTUtil jwtUtil;
     @Autowired private AuthenticationManager authManager;
-    @Autowired private PermissionService permissionService;
-
 
     @PostMapping("/login")
     public Map<String, String> loginHandler(@RequestBody UserLoginDTO body){
