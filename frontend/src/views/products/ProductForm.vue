@@ -31,7 +31,10 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api from '@/axios';
+import {PermissionStore} from "@/stores/PermissionStore";
 
+const permissionStore = PermissionStore()
+permissionStore.isAllowed("manage_products")
 const route = useRoute();
 const router = useRouter();
 

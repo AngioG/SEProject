@@ -6,6 +6,7 @@ import axios from "axios";
 import config from "../../../config";
 import {useAuthStore} from "@/stores/AuthStore";
 import {useRoute} from "vue-router";
+import {PermissionStore} from "@/stores/PermissionStore";
 
 const authStore = useAuthStore();
 const projects = ref<Array<Project>>([])
@@ -16,11 +17,13 @@ const errorMessage = ref<string>("");
 
 const route = useRoute();
 const isAdmin = ref<boolean>(false);
+const permissionStore = PermissionStore()
+
 
 
 async function initData()
 {
-  if (route.fullPath === "/projects/allProjects")
+  if(permissionStore.hasPermission('manage_projects'))
     isAdmin.value = true
 
   const res = await axios.get(config["API_URL"] + route.fullPath, {headers: authStore.authHeader()});

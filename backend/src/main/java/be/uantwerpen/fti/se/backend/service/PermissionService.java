@@ -3,11 +3,15 @@ package be.uantwerpen.fti.se.backend.service;
 
 import be.uantwerpen.fti.se.backend.model.permissions.dto.PermissionEditDTO;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
+import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.PermissionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class PermissionService {
@@ -27,5 +31,10 @@ public class PermissionService {
         oldPermission.setName(newPermission.getName());
         oldPermission.setDescription(newPermission.getDescription());
         return oldPermission;
+    }
+
+    public Set<Permission> GetUserPermissions(User user) {
+        return user.getGroups().stream()
+                .flatMap(group -> group.getPermissions().stream()).collect(Collectors.toSet());
     }
 }

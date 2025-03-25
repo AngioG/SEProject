@@ -17,7 +17,7 @@
                 <tr v-for="user in availableUsers" :key="user.id">
                     <td>{{ user.firstName }}</td>
                     <td>{{ user.lastName }}</td>
-                    <td class="text-right">
+                    <td class="text-right" v-if="this.permissionStore.hasPermission('manage_groups')">
                         <v-icon v-if="!isChecked[user.id]" icon="mdi-checkbox-blank-outline" @click="addUser(user.id)"></v-icon>
                         <v-icon v-if="isChecked[user.id]" icon="mdi-checkbox-marked" @click="removeUser(user.id)"></v-icon>
                     </td>
@@ -33,6 +33,8 @@
     import axios from "axios";
     import config from "@/../config";
     import {useAuthStore} from "@/stores/AuthStore";
+    import {Permission} from "@/models/Permission.js";
+    import {PermissionStore} from "@/stores/PermissionStore.js";
     
     export default {
         data() {
@@ -41,12 +43,14 @@
                 groupUsers: [],
                 availableUsers: [],
                 userIds: [],
-                isChecked: []
+                isChecked: [],
+                permissionStore: null
             };
         },
         created() {
                 this.authStore = useAuthStore()
                 this.groupId = this.$route.params.groupId
+                this.permissionStore = PermissionStore()
                 this.refresh()
             },
         methods: {

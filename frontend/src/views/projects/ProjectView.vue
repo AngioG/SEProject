@@ -5,18 +5,25 @@ import {Project} from "@/models/Project.js";
 import axios from "axios";
 import config from "../../../config.js";
 import {useAuthStore} from "@/stores/AuthStore";
+import {PermissionStore} from "@/stores/PermissionStore";
 
 const route = useRoute();
 const project = ref<Project>(new Project(0, '', '', '', ''))
 const authStore = useAuthStore();
 const router = useRouter();
+const permissionStore = PermissionStore()
+
+
 
 async function init()
 {
   await axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
       .then((response) => {
         project.value = response.data;
+      }).catch((error) => {
+        router.back()
       })
+
 }
 init();
 

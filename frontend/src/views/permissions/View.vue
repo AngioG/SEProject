@@ -36,7 +36,7 @@
     </v-col>
   </v-row>
 
-  <v-row style="margin-top:3%;margin-right:10%;margin-left:10%;">
+  <v-row style="margin-top:3%;margin-right:10%;margin-left:10%;" v-if="permissionStore.hasPermission('manage_permissions')">
     <v-col cols="auto">
       <v-btn size="x-large"
              color="primary"
@@ -82,6 +82,7 @@ import {Permission} from "@/models/Permission";
 import {useAuthStore} from "@/stores/AuthStore"
 import router from "@/router";
 import {useRoute} from "vue-router";
+import {PermissionStore} from "@/stores/PermissionStore";
 
 const route = useRoute();
 
@@ -90,6 +91,9 @@ const showDeleted = ref(false);
 const deleteDialog = ref<boolean>(false);
 let permission = ref<Permission>(new Permission(0, "", ""));
 const authStore = useAuthStore();
+
+const permissionStore = PermissionStore()
+permissionStore.isAllowed("see_permissions")
 
 async function initData() {
   const id = route.params.id;
