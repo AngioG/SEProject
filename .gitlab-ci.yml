@@ -22,6 +22,9 @@ BE_run_tests:
 
 BE_build_image:
   stage: build
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*/
+      when: never
   image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
     - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
@@ -37,6 +40,9 @@ BE_build_image:
 
 FE_build_image:
   stage: build
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*/
+      when: never
   image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
     - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
@@ -51,6 +57,9 @@ FE_build_image:
 
 clean_server:
   stage: clean_server
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*/
+      when: never
   tags:
     - production
   script:
@@ -58,6 +67,9 @@ clean_server:
     - sudo docker image rm $IMAGE_NAME:$BACKEND $IMAGE_NAME:$FRONTEND
 BE_deploy:
   stage: deploy
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*/
+      when: never
   tags:
     - production
   script:
@@ -66,6 +78,9 @@ BE_deploy:
 
 FE_deploy:
   stage: deploy
+  rules:
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*/
+      when: never
   tags:
     - production
   script:
