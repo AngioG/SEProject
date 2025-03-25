@@ -50,6 +50,7 @@ public class ProjectService
 
         // Build the required permission string
         String requiredPermission = "project_" + project.getName();
+        String adminPermission = "manage_projects";
 
         // Get user authorities (permissions)
         var userPermissions = auth.getAuthorities().stream()
@@ -57,7 +58,7 @@ public class ProjectService
                 .collect(Collectors.toSet());
 
         // Check if user has the required permission
-        return userPermissions.contains(requiredPermission);
+        return userPermissions.contains(requiredPermission) || userPermissions.contains(adminPermission);
     }
 
     public void createProject(Project project)
@@ -100,20 +101,16 @@ public class ProjectService
         projectRepository.save(project);
     }
 
-    public Iterable<Project> getMyProjects()
+    public Iterable<Project> getMyProjects(long id)
     {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String email = principal.toString();
-
-        // Find the user by email
-        Optional<User> user = userRepository.findByEmail(email);
-
-        if (user.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
-        return projectRepository.findByContributorId(user.get().getId());
+        return projectRepository.findByContributorId(id);
     }
 
     public void updateProject(long id, Project project)
     {
+        if (projectRepository.existsByName(project.getName())) // Prevents projects with the same name, so permissions are unique
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project name already exists");
+
         Project existingProject = projectRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
 
