@@ -3,7 +3,6 @@ package be.uantwerpen.fti.se.backend.serviceTests;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.permissions.dto.PermissionEditDTO;
 import be.uantwerpen.fti.se.backend.repository.PermissionRepository;
-import be.uantwerpen.fti.se.backend.security.SecurityConfig;
 import be.uantwerpen.fti.se.backend.service.PermissionService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -12,7 +11,7 @@ import org.mockito.Mock;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
@@ -22,6 +21,7 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@WebAppConfiguration
 public class PermissionServiceTests {
     @Autowired
     private PermissionService permissionService;
@@ -30,7 +30,7 @@ public class PermissionServiceTests {
     @Mock
     private Permission permission;
     @Mock
-    private static PermissionRepository permissionRepository;
+    private PermissionRepository permissionRepository;
 
     @BeforeAll
     public void setMockBehaviors() {
