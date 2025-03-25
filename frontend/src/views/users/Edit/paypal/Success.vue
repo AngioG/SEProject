@@ -14,7 +14,6 @@
     export default {
         data() {
             return {
-                currentUserId: null,
                 message: "Processing payment...",
                 alertType: "info",
                 authStore: null,
