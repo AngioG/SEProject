@@ -50,7 +50,7 @@ public class SecurityConfig {
                     requests.requestMatchers("/h2-console/**").permitAll();
                     requests.requestMatchers("/v3/api-docs/**").permitAll();
                     requests.requestMatchers("/error").anonymous();
-                    requests.requestMatchers("/api/tags/**").hasAuthority("manage_products"); // 👈 aggiungi questa riga
+                    requests.requestMatchers("/api/tags/**").hasAuthority("manage_products");
                     requests.anyRequest().authenticated();
                 })
                 .csrf(AbstractHttpConfigurer::disable)
