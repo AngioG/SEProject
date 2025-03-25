@@ -100,6 +100,7 @@ import { Product } from '@/models/Product.js';
 import { ShoppingListProduct } from '@/models/ShoppingListProduct';
 import { ref, computed, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
+import config from "../../../config";
 
 const authStore = useAuthStore();
 const products = ref<Product[]>([]);
@@ -133,7 +134,7 @@ onMounted(() => {
 
 async function fetchProducts() {
   await api
-      .get('products', { headers: authStore.authHeader() })
+      .get(config["API_URL"] +'/products', { headers: authStore.authHeader() })
       .then((response) => {
         products.value = response.data;
       })
@@ -142,7 +143,7 @@ async function fetchProducts() {
 
 async function fetchTags() {
   await api
-      .get('tags', { headers: authStore.authHeader() })
+      .get(config["API_URL"] +'/tags', { headers: authStore.authHeader() })
       .then((response) => {
         allTags.value = response.data;
         console.log("Loaded tags:", allTags.value);
@@ -152,7 +153,7 @@ async function fetchTags() {
 
 async function addToShoppingList(product: Product) {
   await api
-      .post('shopping-list/add/' + product.id, {}, { headers: authStore.authHeader() })
+      .post(config["API_URL"] +'/shopping-list/add/' + product.id, {}, { headers: authStore.authHeader() })
       .then(() => {
         fetchShoppingList();
         saveMessage.value = `Successfully added "${product.name}" to the shopping list`;
@@ -166,7 +167,7 @@ async function addToShoppingList(product: Product) {
 
 async function removeFromShoppingList(product: ShoppingListProduct) {
   await api
-      .delete('shopping-list/remove/' + product.product.id, { headers: authStore.authHeader() })
+      .delete(config["API_URL"] +'/shopping-list/remove/' + product.product.id, { headers: authStore.authHeader() })
       .then(() => {
         fetchShoppingList();
       })
@@ -175,7 +176,7 @@ async function removeFromShoppingList(product: ShoppingListProduct) {
 
 async function fetchShoppingList() {
   await api
-      .get('shopping-list', { headers: authStore.authHeader() })
+      .get(config["API_URL"] +'/shopping-list', { headers: authStore.authHeader() })
       .then((response) => {
         shoppingList.value = response.data;
       })
