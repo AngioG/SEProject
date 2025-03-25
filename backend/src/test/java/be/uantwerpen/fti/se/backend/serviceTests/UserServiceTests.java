@@ -3,6 +3,7 @@ package be.uantwerpen.fti.se.backend.serviceTests;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.UserService;
+import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -28,14 +29,14 @@ public class UserServiceTests {
 
     @BeforeAll
     public void setUpRepository() {
-        userRepository.deleteAll();
-
+        //Initialize the data here
     }
 
 
     @Test
+    @Transactional
     public void deleteUser() {
-        User user = new User("test@test.be", passwordEncoder.encode("password"), "Jhon", "Doe");
+        User user = new User("test1@test1.be", passwordEncoder.encode("test1"), "test1", "test1");
         user = userRepository.save(user);
         Long userId = user.getId();
         userService.removeUserById(userId);
@@ -43,8 +44,9 @@ public class UserServiceTests {
     }
 
     @Test
+    @Transactional
     public void addUser() {
-        User user = new User("test@test.be", passwordEncoder.encode("password"), "Jhon", "Doe");
+        User user = new User("test2@test2.be", passwordEncoder.encode("password"), "Jhon", "Doe");
         user = userRepository.save(user);
         Long userId = user.getId();
         assertTrue(userRepository.existsById(userId));
