@@ -121,7 +121,12 @@ const routes: RouteRecordRaw[] = [
                 path: '',
                 name: 'UserProductList',
                 component: () => import('@/views/products/ProductList.vue'),
-            },
+            },  
+            {
+                path: 'checkout',
+                name: 'Products checkout',
+                component: () => import('@/views/products/Checkout.vue'),
+            }
         ],
     },
 

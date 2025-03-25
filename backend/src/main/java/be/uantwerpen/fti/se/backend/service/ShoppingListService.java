@@ -61,5 +61,9 @@ public class ShoppingListService {
     {
         shoppingListProductRepository.deleteById(shoppingListProductId);
     }
+
+    public void removeAll() {
+        shoppingListProductRepository.deleteAll();
+    }
 }
 

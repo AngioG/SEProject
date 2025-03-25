@@ -27,7 +27,6 @@
   import axios from "axios";
   import config from "@/../config";
   import {useAuthStore} from "@/stores/AuthStore";
-  import PayPalCheckout from '@/components/PayPalCheckout.vue'
 
   export default {
     data() {
@@ -55,9 +54,6 @@
     },
     created() {
       this.authStore = useAuthStore()
-    },
-    components: { 
-      PayPalCheckout
     },
     computed: {
       isFormValid() {

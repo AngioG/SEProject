@@ -85,6 +85,7 @@ public class DatabaseLoaderDev {
         userRepository.save(u2);
         User admin = new User("admin", passwordEncoder.encode("admin"), "Admin", "Admin");
         admin.setGroups(((List<Group>) groupRepository.findAll()).stream().collect(Collectors.toSet()));
+        admin.setImagineCoinBalance(2000.00);
         userRepository.save(admin);
 
         // Add products

@@ -58,7 +58,7 @@
 
 
       <div class="pl-4 pr-4 pb-4">
-        <v-btn block color="success" variant="elevated">Checkout</v-btn>
+        <v-btn block color="success" variant="elevated" to="/products/checkout">Checkout</v-btn>
       </div>
 
     </v-navigation-drawer>
