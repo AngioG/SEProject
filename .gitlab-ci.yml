@@ -41,9 +41,7 @@ BE_build_image:
 
 FE_build_image:
   stage: build
-  rules:
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*/
-      when: never
+
   image: docker@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
   services:
     - name: docker:dind@sha256:c8bb6fa5388b56304dd770c4bc0478de81ce18540173b1a589178c0d31bfce90
@@ -75,9 +73,6 @@ clean_server:
 
 BE_deploy:
   stage: deploy
-  rules:
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*/
-      when: never
   image: debian:12-slim
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
@@ -93,9 +88,6 @@ BE_deploy:
 
 FE_deploy:
   stage: deploy
-  rules:
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^master/ || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME !~ /^Sprint*/
-      when: never
   image: debian:12-slim
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
