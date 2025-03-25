@@ -31,7 +31,7 @@ BE_build_image:
     - docker login -u $DOCKER_USER -p $DOCKER_PASS
   script:
     - cd backend
-    - docker build -t "$IMAGE_NAME:$BACKEND" .
+    - docker build -t $IMAGE_NAME:$BACKEND .
     - docker push $IMAGE_NAME:$BACKEND
     - cd ..
 
@@ -65,7 +65,7 @@ BE_deploy:
     - production
   script:
     - sudo docker login -u $DOCKER_USER -p $DOCKER_PASS
-    - sudo docker run -d -p 8081:8080 $IMAGE_NAME:$BACKEND --name $CONTAINER_NAME-$FRONTEND --net $NETWORK_NAME -e MYSQL_URL=mysql-container
+    - sudo docker run -d -p 8081:8080 --name $CONTAINER_NAME-BACKEND --net $NETWORK_NAME -e MYSQL_URL=mysql-container $IMAGE_NAME:$BACKEND
 
 FE_deploy:
   stage: deploy
@@ -73,4 +73,4 @@ FE_deploy:
     - production
   script:
     - sudo docker login -u $DOCKER_USER -p $DOCKER_PASS
-    - sudo docker run -d -p 3002:80 $IMAGE_NAME:$FRONTEND --name $CONTAINER_NAME-$FRONTEND --net $NETWORK_NAME
+    - sudo docker run -d -p 3002:80 --name $CONTAINER_NAME-$FRONTEND --net $NETWORK_NAME $IMAGE_NAME:$FRONTEND
