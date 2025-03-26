@@ -1,4 +1,3 @@
-<!--TODO :balance after payment-->
 <template>
     <div>
     <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%" >
