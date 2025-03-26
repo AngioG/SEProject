@@ -1,4 +1,4 @@
-<!--TODO : Add current balance, balance after payment-->
+<!--TODO :balance after payment-->
 <template>
     <div>
     <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%" >
@@ -18,11 +18,11 @@
                 </v-list-item-title>
                 <v-chip variant="outlined" size="x-small" class="ml-2">x{{shoppingProduct.quantity}}</v-chip>
               </div>
-              <v-chip class="pl-0" variant="plain" size="small"> Price/Unit €{{ shoppingProduct.product.price }}</v-chip>
+              <v-chip class="pl-0" variant="plain" size="small"> Price/Unit €{{ shoppingProduct.product.price.toFixed(2) }}</v-chip>
             </div>
 
             <div>
-              <v-chip variant="text"> €{{shoppingProduct.quantity * shoppingProduct.product.price}}</v-chip>
+              <v-chip variant="text"> €{{(shoppingProduct.quantity * shoppingProduct.product.price).toFixed(2)}}</v-chip>
               <v-btn icon="mdi-delete" rounded="0" variant="tonal" size="small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2"></v-btn>
             </div>
           </div>
@@ -33,7 +33,7 @@
         <v-card class="pa-4 ma-2" elevation="2">
             <div class="d-flex justify-space-between w-100">
                 <div>Total: </div>
-                <div>€{{ totalPrice }}</div>
+                <div>€{{ totalShoppingListPrice }}</div>
             </div>
         </v-card>
     
@@ -41,7 +41,7 @@
         {{ message }}
     </v-alert>
 
-    <v-btn color="secondary" style="margin-top:3%; width: 100%" @click="finishCheckout">
+    <v-btn color="secondary" style="margin-top:3%; width: 100%" @click="finishCheckout" :disabled="totalShoppingListPrice <= 0.00">
         Pay with Imagine coin
     </v-btn>
   </div>
@@ -49,13 +49,12 @@
 
 <script setup lang="ts">
 
-import axios from 'axios';
+import axios from "axios";
 import config from "@/../config";
 import {useAuthStore} from "@/stores/AuthStore";
 import {PermissionStore} from "@/stores/PermissionStore.js";
-import {onMounted, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 import {User} from "@/models/User.js";
-import router from "@/router/index.js";
 import {ShoppingList} from "@/models/ShoppingList";
 import {ShoppingListProduct} from "@/models/ShoppingListProduct";
 
@@ -64,8 +63,13 @@ const permissionStore = PermissionStore();
 const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<ShoppingListProduct>()));
 const alertType = ref<string>("");
 const message = ref<string>("");
-const totalPrice = ref<number>(0);
 const currentUser = ref<User>(new User(0, "", "", "", 0));
+
+const totalShoppingListPrice = computed(() => {
+  return shoppingList.value.products.reduce((total, item) => {
+    return total + (item.product.price * item.quantity);
+  }, 0).toFixed(2);
+});
 
 onMounted(() => {
   refresh();
@@ -73,9 +77,8 @@ onMounted(() => {
 
 async function refresh()
 {
-  await fetchShoppingListProducts();
+  await fetchShoppingList();
   await getUser();
-  // getTotalPrice()
 }
 
 async function getUser()
@@ -88,7 +91,7 @@ async function finishCheckout()
 {
   // Remove the correct amount of imagine coins from the user that is logged-in
   try {
-    await axios.post(config["API_URL"] + '/users/removeCoins/' + totalPrice,
+    await axios.post(config["API_URL"] + '/users/removeCoins/' + totalShoppingListPrice.value,
         {},
         {headers: authStore.authHeader()});
   } catch (error) {
@@ -119,7 +122,7 @@ async function finishCheckout()
   window.location.href = "/products"
 }
 
-async function fetchShoppingListProducts()
+async function fetchShoppingList()
 {
   try {
     const response = await axios.get(config["API_URL"] + "/shopping-list/" + permissionStore.UserID,  {headers: authStore.authHeader()})
@@ -127,5 +130,14 @@ async function fetchShoppingListProducts()
   } catch(error) {
     console.error("Error fetching shopping list products:", error)
   }
+}
+
+async function removeFromShoppingList(product: ShoppingListProduct) {
+  await axios
+      .delete(config["API_URL"] +'/shopping-list/remove/' + permissionStore.UserID + '/' + product.id, { headers: authStore.authHeader() })
+      .then(() => {
+        fetchShoppingList();
+      })
+      .catch((error) => console.error('Error deleting shopping list:', error));
 }
 </script>

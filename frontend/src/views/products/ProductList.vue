@@ -16,7 +16,7 @@
         </v-btn>
       </v-toolbar>
 
-      <v-row class="mb-4" align="center" justify="space-between">
+      <v-row class="mb-0" align="center" justify="space-between">
         <v-col cols="12" sm="6">
           <v-text-field
               v-model="searchName"
@@ -41,7 +41,9 @@
           />
         </v-col>
       </v-row>
-
+      <div class="text-right mx-4 mb-2">
+        <v-chip variant="tonal" rounded="0">Your Balance: €{{currentUser.imagineCoinBalance}}</v-chip>
+      </div>
       <v-table>
         <thead>
         <tr>
@@ -122,6 +124,8 @@ import { ref, computed, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import config from "../../../config";
 import {PermissionStore} from "@/stores/PermissionStore";
+import axios from "axios";
+import {User} from "@/models/User";
 
 const authStore = useAuthStore();
 const products = ref<Product[]>([]);
@@ -135,6 +139,8 @@ const snackbarError = ref<boolean>(false);
 const snackbarSuccess = ref<boolean>(false);
 const selectedTags = ref<number[]>([]);
 const permissionStore = PermissionStore()
+const currentUser = ref<User>(new User(0, "", "", "", 0));
+
 
 const filteredProducts = computed(() => {
   return products.value.filter((product) => {
@@ -166,6 +172,7 @@ onMounted(() => {
   fetchProducts();
   fetchTags();
   fetchShoppingList();
+  getUser();
 });
 
 async function fetchProducts() {
@@ -175,6 +182,12 @@ async function fetchProducts() {
         products.value = response.data;
       })
       .catch((error) => console.error('Error fetching products:', error));
+}
+
+async function getUser()
+{
+  const res = await axios.get(config["API_URL"] + "/users/current", {headers: authStore.authHeader()}).catch(err => {console.log(err); authStore.logout()});
+  if(res && res.data && res.status === 200) currentUser.value = res.data;
 }
 
 async function fetchTags() {
