@@ -25,12 +25,16 @@ public class ShoppingListProduct
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
+    @Column
+    private int quantity;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime addedAt = LocalDateTime.now();
 
     public ShoppingListProduct(ShoppingList shoppingList, Product product) {
         this.shoppingList = shoppingList;
         this.product = product;
+        this.quantity = 1;
     }
 
     public ShoppingListProduct() {

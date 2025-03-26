@@ -30,6 +30,7 @@ public class ShoppingListService {
 
     public ShoppingListDTO getOrCreateShoppingList()
     {
+        // TODO change to front end id?
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         String email = principal.toString();
         // Find the user by email
@@ -53,13 +54,46 @@ public class ShoppingListService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
 
-        ShoppingListProduct shoppingListProduct = new ShoppingListProduct(shoppingList, product);
+        Optional<ShoppingListProduct> existingProduct = shoppingList.getProducts().stream()
+                .filter(p -> p.getProduct().getId().equals(productId))
+                .findFirst();
+
+        ShoppingListProduct shoppingListProduct;
+        if (existingProduct.isPresent())
+        {
+            shoppingListProduct = existingProduct.get();
+            shoppingListProduct.setQuantity(shoppingListProduct.getQuantity() + 1);
+        }
+        else shoppingListProduct = new ShoppingListProduct(shoppingList, product);
+
         shoppingListProductRepository.save(shoppingListProduct);
     }
 
-    public void removeProductFromShoppingList(Long shoppingListProductId)
+    public void removeProductFromShoppingList(Long productId)
     {
-        shoppingListProductRepository.deleteById(shoppingListProductId);
+        ShoppingListDTO dto = getOrCreateShoppingList();
+        ShoppingList shoppingList = shoppingListRepository.findById(dto.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shopping list not found"));
+
+        Optional<ShoppingListProduct> existingProduct = shoppingList.getProducts().stream()
+                .filter(p -> p.getId().equals(productId))
+                .findFirst();
+
+        if (existingProduct.isPresent()) {
+            ShoppingListProduct shoppingListProduct = existingProduct.get();
+            if (shoppingListProduct.getQuantity() > 1)
+            {
+                shoppingListProduct.setQuantity(shoppingListProduct.getQuantity() - 1);
+                shoppingListProductRepository.save(shoppingListProduct);
+            }
+            else
+            {
+                shoppingList.getProducts().remove(shoppingListProduct);
+                shoppingListProductRepository.delete(shoppingListProduct);
+            }
+        }
+        else throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found in shopping list");
+
     }
 
     public void removeAll() {

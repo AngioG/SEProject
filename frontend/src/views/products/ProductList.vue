@@ -11,8 +11,8 @@
       <v-toolbar flat color="primary" dark class="rounded mb-4">
         <v-toolbar-title>Available Products</v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn color="white" variant="outlined" @click="showShoppingList = !showShoppingList">
-          Shopping List ({{ shoppingList.products ? shoppingList.products.length : 0 }})
+        <v-btn class="mr-4" color="white" variant="outlined" @click="showShoppingList = !showShoppingList">
+          Shopping List ({{ shoppingList.products ? totalShoppingListQuantity : 0 }})
         </v-btn>
       </v-toolbar>
 
@@ -72,9 +72,12 @@
       <h2 class="mt-4 text-center">Shopping List</h2>
       <v-list>
         <v-list-item v-for="(shoppingProduct, index) in shoppingList.products" :key="index" class="ma-2">
-          <v-list-item-title class="text-truncate">
-            {{ shoppingProduct.product.name }}
-          </v-list-item-title>
+          <div class="d-flex justify-space-between">
+            <v-list-item-title class="text-truncate">
+              {{ shoppingProduct.product.name }}
+            </v-list-item-title>
+            <v-chip variant="outlined" size="x-small" class="ml-2">x{{shoppingProduct.quantity}}</v-chip>
+          </div>
           <div class="d-flex justify-space-between mb-2">
             <v-list-item-subtitle>€{{ shoppingProduct.product.price }}</v-list-item-subtitle>
             <v-btn variant="tonal" size="x-small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2">
@@ -85,9 +88,26 @@
         </v-list-item>
       </v-list>
 
-      <div class="pl-4 pr-4 pb-4">
-        <v-btn block color="success" variant="elevated" to="/products/checkout">Checkout</v-btn>
-      </div>
+      <v-card variant="elevated" class="ml-3 mr-3 px-4">
+        <div class="d-flex justify-space-between mt-4 mb-1">
+          <p class="body-1 font-weight-bold">Total:</p>
+          <v-chip
+              label
+              color="green"
+              text-color="white"
+              class="body-1 font-weight-bold">
+            €{{ totalShoppingListPrice }}
+          </v-chip>
+        </div>
+        <div class="pb-4">
+          <v-btn
+              block color="success"
+              variant="elevated"
+              to="/products/checkout"
+              :disabled="totalShoppingListQuantity===0"
+          >Checkout</v-btn>
+        </div>
+      </v-card>
     </v-navigation-drawer>
   </v-container>
 </template>
@@ -125,6 +145,20 @@ const filteredProducts = computed(() => {
     return matchName && matchTags;
   });
 });
+
+// x.reduce((accumulator, currentValue) => accumulator + currentValue, initialValue);
+const totalShoppingListPrice = computed(() => {
+  return shoppingList.value.products.reduce((total, item) => {
+    return total + (item.product.price * item.quantity);
+  }, 0).toFixed(2);
+});
+
+const totalShoppingListQuantity = computed(() => {
+  return shoppingList.value.products.reduce((total, item) => {
+    return total + item.quantity;
+  }, 0);
+});
+
 
 onMounted(() => {
   fetchProducts();
@@ -167,7 +201,7 @@ async function addToShoppingList(product: Product) {
 
 async function removeFromShoppingList(product: ShoppingListProduct) {
   await api
-      .delete(config["API_URL"] +'/shopping-list/remove/' + product.product.id, { headers: authStore.authHeader() })
+      .delete(config["API_URL"] +'/shopping-list/remove/' + product.id, { headers: authStore.authHeader() })
       .then(() => {
         fetchShoppingList();
       })
@@ -182,6 +216,9 @@ async function fetchShoppingList() {
       })
       .catch((error) => console.error('Error fetching shopping list:', error));
 }
+
+
+
 </script>
 
 <style scoped>
