@@ -121,6 +121,7 @@ import { ShoppingListProduct } from '@/models/ShoppingListProduct';
 import { ref, computed, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import config from "../../../config";
+import {PermissionStore} from "@/stores/PermissionStore";
 
 const authStore = useAuthStore();
 const products = ref<Product[]>([]);
@@ -133,6 +134,7 @@ const errorMessage = ref<string>('');
 const snackbarError = ref<boolean>(false);
 const snackbarSuccess = ref<boolean>(false);
 const selectedTags = ref<number[]>([]);
+const permissionStore = PermissionStore()
 
 const filteredProducts = computed(() => {
   return products.value.filter((product) => {
@@ -187,7 +189,7 @@ async function fetchTags() {
 
 async function addToShoppingList(product: Product) {
   await api
-      .post(config["API_URL"] +'/shopping-list/add/' + product.id, {}, { headers: authStore.authHeader() })
+      .post(config["API_URL"] +'/shopping-list/add/' + permissionStore.UserID + '/' + product.id, {}, { headers: authStore.authHeader() })
       .then(() => {
         fetchShoppingList();
         saveMessage.value = `Successfully added "${product.name}" to the shopping list`;
@@ -201,7 +203,7 @@ async function addToShoppingList(product: Product) {
 
 async function removeFromShoppingList(product: ShoppingListProduct) {
   await api
-      .delete(config["API_URL"] +'/shopping-list/remove/' + product.id, { headers: authStore.authHeader() })
+      .delete(config["API_URL"] +'/shopping-list/remove/' + permissionStore.UserID + '/' + product.id, { headers: authStore.authHeader() })
       .then(() => {
         fetchShoppingList();
       })
@@ -210,7 +212,7 @@ async function removeFromShoppingList(product: ShoppingListProduct) {
 
 async function fetchShoppingList() {
   await api
-      .get(config["API_URL"] +'/shopping-list', { headers: authStore.authHeader() })
+      .get(config["API_URL"] +'/shopping-list' + permissionStore.UserID, { headers: authStore.authHeader() })
       .then((response) => {
         shoppingList.value = response.data;
       })

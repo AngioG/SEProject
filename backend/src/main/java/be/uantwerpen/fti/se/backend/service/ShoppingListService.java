@@ -28,16 +28,11 @@ public class ShoppingListService {
     @Autowired
     private UserRepository userRepository;
 
-    public ShoppingListDTO getOrCreateShoppingList()
+    public ShoppingListDTO getOrCreateShoppingList(Long userId)
     {
-        // TODO change to front end id?
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String email = principal.toString();
-        // Find the user by email
+        User user = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-
-        ShoppingList shoppingList = shoppingListRepository.findByUserId(user.getId())
+        ShoppingList shoppingList = shoppingListRepository.findByUserId(userId)
                 .orElseGet(() ->
                 {
                     ShoppingList newList = new ShoppingList(user);
@@ -46,9 +41,9 @@ public class ShoppingListService {
         return new ShoppingListDTO(shoppingList.getProducts(), shoppingList.getId());
     }
 
-    public void addProductToShoppingList(Long productId)
+    public void addProductToShoppingList(Long userId, Long productId)
     {
-        ShoppingListDTO dto = getOrCreateShoppingList();
+        ShoppingListDTO dto = getOrCreateShoppingList(userId);
         ShoppingList shoppingList = shoppingListRepository.findById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shopping list not found"));
         Product product = productRepository.findById(productId)
@@ -69,9 +64,9 @@ public class ShoppingListService {
         shoppingListProductRepository.save(shoppingListProduct);
     }
 
-    public void removeProductFromShoppingList(Long productId)
+    public void removeProductFromShoppingList(Long userId, Long productId)
     {
-        ShoppingListDTO dto = getOrCreateShoppingList();
+        ShoppingListDTO dto = getOrCreateShoppingList(userId);
         ShoppingList shoppingList = shoppingListRepository.findById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shopping list not found"));
 
