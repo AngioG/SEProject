@@ -1,23 +1,34 @@
+<!--TODO : Add current balance, balance after payment-->
 <template>
     <div>
     <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%" >
         <v-icon icon="mdi-currency-eur" style="margin-left:2%"></v-icon>
         <v-toolbar-title>CHECKOUT</v-toolbar-title>
+        <v-chip variant="tonal" rounded="0" class="mx-4">Your Balance: €{{currentUser.imagineCoinBalance}}</v-chip>
     </v-toolbar>
 
     <h2 class="mt-4 text-center">Shopping List</h2>
-        <v-list>
-            <v-list-item v-for="(shoppingProduct, index) in shoppingListProducts" :key="index" class="ma-2">
+      <v-list>
+        <v-list-item v-for="(shoppingProduct, index) in shoppingList.products" :key="index" class="ma-2">
+          <div class="d-flex justify-space-between">
+            <div>
+              <div class="d-flex justify-space-between">
+                <v-list-item-title class="text-truncate">
+                  {{ shoppingProduct.product.name }}
+                </v-list-item-title>
+                <v-chip variant="outlined" size="x-small" class="ml-2">x{{shoppingProduct.quantity}}</v-chip>
+              </div>
+              <v-chip class="pl-0" variant="plain" size="small"> Price/Unit €{{ shoppingProduct.product.price }}</v-chip>
+            </div>
 
-                <div class="d-flex justify-space-between w-100">
-                    <div>{{ shoppingProduct.product.name }}</div>
-                    <div>€{{ shoppingProduct.product.price }}</div>
-                </div>
-
-                <v-divider style="opacity: 0.5;"></v-divider>
-
-            </v-list-item>
-        </v-list>
+            <div>
+              <v-chip variant="text"> €{{shoppingProduct.quantity * shoppingProduct.product.price}}</v-chip>
+              <v-btn icon="mdi-delete" rounded="0" variant="tonal" size="small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2"></v-btn>
+            </div>
+          </div>
+          <v-divider v-if="index < shoppingList.products.length - 1" style="opacity: 0.5;"></v-divider>
+        </v-list-item>
+      </v-list>
 
         <v-card class="pa-4 ma-2" elevation="2">
             <div class="d-flex justify-space-between w-100">
@@ -36,81 +47,85 @@
   </div>
 </template>
 
-<script>
-    import axios from 'axios';
-    import config from "@/../config";
-    import {useAuthStore} from "@/stores/AuthStore";
-    import {PermissionStore} from "@/stores/PermissionStore.js";
+<script setup lang="ts">
 
-    export default{
-        data() {
-            return {
-                authStore: null,
-                permissionStore: null,
-                shoppingListProducts: null,
-                alertType: null,
-                message: "",
-                totalPrice: 0
-            }
-        },
-        async created() {
-            this.authStore = useAuthStore();
-            this.permissionStore = PermissionStore();
-            this.refresch()
-        },
-        methods: {
-            async refresch() {
-                await this.fetchShoppingListProducts();
-                this.getTotalPrice()
-            },
-            async finishCheckout() {
-                // Remove the correct amount of imagine coins from the user that is logged-in
-                try {
-                    await axios.post(config["API_URL"] + '/users/removeCoins/' + this.totalPrice,
-                    {},
-                    {headers: this.authStore.authHeader()});
-                } catch (error) {
-                    if (error.response) {
-                        if (error.response.status === 400) {
-                            this.message = "You do not have enough coins to complete this purchase. Add to your balance and try again.";
-                            this.alertType = "error"
-                        } else {
-                            console.error("Unexpected error: ", error.response.data);
-                        }
-                    } else {
-                        console.error("Network or server error: ", error);
-                    }
-                    // Stop the checkout if the user does not have enough balance
-                    return
-                }
+import axios from 'axios';
+import config from "@/../config";
+import {useAuthStore} from "@/stores/AuthStore";
+import {PermissionStore} from "@/stores/PermissionStore.js";
+import {onMounted, ref} from "vue";
+import {User} from "@/models/User.js";
+import router from "@/router/index.js";
+import {ShoppingList} from "@/models/ShoppingList";
+import {ShoppingListProduct} from "@/models/ShoppingListProduct";
 
-                // Remove all items from the shopping list
-                try {
-                    await axios.delete(config["API_URL"] + '/shopping-list/removeAll', {headers: this.authStore.authHeader()});
-                } catch (error) {
-                    console.error("Error deleting all products: ", error)
-                }
-                this.refresch()
-                this.message = "Payment successfull"
-                this.alertType = "success"
-                
-                window.location.href = "/products"
-            },
-            async fetchShoppingListProducts() {
-                try {
-                    const response = await axios.get(config["API_URL"] + "/shopping-list",  {headers: this.authStore.authHeader()})
-                    const shoppingList = response.data;
-                    this.shoppingListProducts = shoppingList.products
-                } catch(error) {
-                    console.error("Error fetching shopping list products:", error)
-                }
-            },
-            getTotalPrice() {
-                this.totalPrice = 0;
-                for (let i = 0; i < this.shoppingListProducts.length; i++) {
-                    this.totalPrice += this.shoppingListProducts[i].product.price;
-                }
-            }
-        }
+const authStore = useAuthStore();
+const permissionStore = PermissionStore();
+const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<ShoppingListProduct>()));
+const alertType = ref<string>("");
+const message = ref<string>("");
+const totalPrice = ref<number>(0);
+const currentUser = ref<User>(new User(0, "", "", "", 0));
+
+onMounted(() => {
+  refresh();
+});
+
+async function refresh()
+{
+  await fetchShoppingListProducts();
+  await getUser();
+  // getTotalPrice()
+}
+
+async function getUser()
+{
+  const res = await axios.get(config["API_URL"] + "/users/current", {headers: authStore.authHeader()}).catch(err => {console.log(err); authStore.logout()});
+  if(res && res.data && res.status === 200) currentUser.value = res.data;
+}
+
+async function finishCheckout()
+{
+  // Remove the correct amount of imagine coins from the user that is logged-in
+  try {
+    await axios.post(config["API_URL"] + '/users/removeCoins/' + totalPrice,
+        {},
+        {headers: authStore.authHeader()});
+  } catch (error) {
+    if (error.response) {
+      if (error.response.status === 400) {
+        message.value = "You do not have enough coins to complete this purchase. Add to your balance and try again.";
+        alertType.value = "error"
+      } else {
+        console.error("Unexpected error: ", error.response.data);
+      }
+    } else {
+      console.error("Network or server error: ", error);
     }
+    // Stop the checkout if the user does not have enough balance
+    return
+  }
+
+  // Remove all items from the shopping list
+  try {
+    await axios.delete(config["API_URL"] + '/shopping-list/removeAll', {headers: authStore.authHeader()});
+  } catch (error) {
+    console.error("Error deleting all products: ", error)
+  }
+  await refresh()
+  message.value = "Payment successful"
+  alertType.value = "success"
+
+  window.location.href = "/products"
+}
+
+async function fetchShoppingListProducts()
+{
+  try {
+    const response = await axios.get(config["API_URL"] + "/shopping-list/" + permissionStore.UserID,  {headers: authStore.authHeader()})
+    shoppingList.value = response.data;
+  } catch(error) {
+    console.error("Error fetching shopping list products:", error)
+  }
+}
 </script>
