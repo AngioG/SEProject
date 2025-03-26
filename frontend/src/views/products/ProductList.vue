@@ -156,16 +156,17 @@ const filteredProducts = computed(() => {
 
 // x.reduce((accumulator, currentValue) => accumulator + currentValue, initialValue);
 const totalShoppingListPrice = computed(() => {
-  return shoppingList.value.products.reduce((total, item) => {
+  return (shoppingList.value.products ?? []).reduce((total, item) => {
     return total + (item.product.price * item.quantity);
   }, 0).toFixed(2);
 });
 
 const totalShoppingListQuantity = computed(() => {
-  return shoppingList.value.products.reduce((total, item) => {
+  return (shoppingList.value.products ?? []).reduce((total, item) => {
     return total + item.quantity;
   }, 0);
 });
+
 
 
 onMounted(() => {
