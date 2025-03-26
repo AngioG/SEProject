@@ -212,7 +212,7 @@ async function removeFromShoppingList(product: ShoppingListProduct) {
 
 async function fetchShoppingList() {
   await api
-      .get(config["API_URL"] +'/shopping-list' + permissionStore.UserID, { headers: authStore.authHeader() })
+      .get(config["API_URL"] +'/shopping-list/' + permissionStore.UserID, { headers: authStore.authHeader() })
       .then((response) => {
         shoppingList.value = response.data;
       })
