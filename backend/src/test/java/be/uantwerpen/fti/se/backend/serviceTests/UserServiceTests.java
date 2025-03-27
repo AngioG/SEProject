@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.serviceTests;
 
+import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.UserService;
@@ -46,9 +47,24 @@ public class UserServiceTests {
     @Test
     @Transactional
     public void addUser() {
-        User user = new User("test2@test2.be", passwordEncoder.encode("password"), "Jhon", "Doe");
+        User user = new User("test2@test2.be", passwordEncoder.encode("test2"), "test2", "test2");
         user = userRepository.save(user);
         Long userId = user.getId();
         assertTrue(userRepository.existsById(userId));
+    }
+
+    @Test
+    @Transactional
+    public void removeCoinsAboveBalance() {
+        User user = new User("test3@test3.be", passwordEncoder.encode("test3"), "test3", "test3");
+        user.setImagineCoinBalance(20.00);
+        user = userRepository.save(user);
+        Long userId = user.getId();
+        try {
+            userService.removeCoinsById(userId, 30.00);
+            assertTrue(false);
+        } catch (InsufficientCoinsException e) {
+            assertTrue(true);
+        }
     }
 }
