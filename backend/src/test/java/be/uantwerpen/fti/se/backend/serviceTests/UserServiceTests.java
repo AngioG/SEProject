@@ -62,6 +62,7 @@ public class UserServiceTests {
         Long userId = user.getId();
         try {
             userService.removeCoinsById(userId, 30.00);
+            assertTrue(false);
         } catch (InsufficientCoinsException e) {
             assertTrue(true);
         }
