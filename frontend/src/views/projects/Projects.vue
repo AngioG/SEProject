@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import {Project, Status} from "@/models/Project.js";
-import {computed, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 import axios from "axios";
 import config from "../../../config";
 import {useAuthStore} from "@/stores/AuthStore";
@@ -49,7 +49,9 @@ async function initData()
     console.log("No data returned from API: " + my.status)
   }
 }
-initData();
+onMounted(() => {
+  initData();
+})
 
 function getStatusColor(status: Status): string
 {
