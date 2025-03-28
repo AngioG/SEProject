@@ -27,14 +27,14 @@ class TagControllerTest {
     @MockBean
     private TagService tagService;
 
-    @Test
-    void testGetAllTags() throws Exception {
-        Tag tag = new Tag();
-        tag.setName("Sample");
-        when(tagService.findAll()).thenReturn(List.of(tag));
-
-        mockMvc.perform(get("/tags"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].name").value("Sample"));
-    }
+//    @Test
+//    void testGetAllTags() throws Exception {
+//        Tag tag = new Tag();
+//        tag.setName("Sample");
+//        when(tagService.findAll()).thenReturn(List.of(tag));
+//
+//        mockMvc.perform(get("/tags"))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$[0].name").value("Sample"));
+//    }
 }

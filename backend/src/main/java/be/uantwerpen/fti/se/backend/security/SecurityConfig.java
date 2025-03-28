@@ -31,13 +31,20 @@ public class SecurityConfig {
     @Autowired
     private IFUserDetailsService userDetailsService;
 
+    @Value("FE_url")
+    private String FE_url;
+    @Value("FE_address")
+    private String FE_IP;
+    @Value("BE_url")
+    private String BE_url;
+
     @Bean
     public SecurityFilterChain configure(HttpSecurity http) throws Exception {
         http
                 .cors((cors) -> cors
                         .configurationSource(request -> {
                             var corsConf = new CorsConfiguration();
-                            corsConf.setAllowedOrigins(List.of("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8080"));
+                            corsConf.setAllowedOrigins(List.of(FE_url, FE_IP, BE_url));
                             corsConf.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                             corsConf.setAllowedHeaders(List.of("*"));
                             corsConf.setAllowCredentials(true);

@@ -16,7 +16,7 @@ BE_run_tests:
   image: maven
   script:
     - cd backend
-    - mvn test
+    - mvn clean test
 
 BE_build_image:
   stage: build
