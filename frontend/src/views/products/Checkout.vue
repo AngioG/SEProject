@@ -1,116 +1,161 @@
 <template>
-    <div>
-    <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%" >
+  <div>
+    <div v-if="!paymentCompleted">
+      <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%">
         <v-icon icon="mdi-currency-eur" style="margin-left:2%"></v-icon>
         <v-toolbar-title>CHECKOUT</v-toolbar-title>
-    </v-toolbar>
+        <v-chip variant="tonal" rounded="0" class="mx-4">
+          Your Balance: €{{ currentUser.imagineCoinBalance }}
+        </v-chip>
+      </v-toolbar>
 
-    <h2 class="mt-4 text-center">Shopping List</h2>
-        <v-list>
-            <v-list-item v-for="(shoppingProduct, index) in shoppingListProducts" :key="index" class="ma-2">
-
-                <div class="d-flex justify-space-between w-100">
-                    <div>{{ shoppingProduct.product.name }}</div>
-                    <div>€{{ shoppingProduct.product.price }}</div>
-                </div>
-
-                <v-divider style="opacity: 0.5;"></v-divider>
-
-            </v-list-item>
-        </v-list>
-
-        <v-card class="pa-4 ma-2" elevation="2">
-            <div class="d-flex justify-space-between w-100">
-                <div>Total: </div>
-                <div>€{{ totalPrice }}</div>
+      <h2 class="mt-4 text-center">Shopping List</h2>
+      <v-list>
+        <v-list-item v-for="(shoppingProduct, index) in shoppingList.products" :key="index" class="ma-2">
+          <div class="d-flex justify-space-between">
+            <div>
+              <div class="d-flex justify-space-between">
+                <v-list-item-title class="text-truncate">
+                  {{ shoppingProduct.product.name }}
+                </v-list-item-title>
+                <v-chip variant="outlined" size="x-small" class="ml-2">x{{ shoppingProduct.quantity }}</v-chip>
+              </div>
+              <v-chip class="pl-0" variant="plain" size="small">
+                Price/Unit €{{ shoppingProduct.product.price.toFixed(2) }}
+              </v-chip>
             </div>
-        </v-card>
-    
-    <v-alert v-if="alertType" :type="alertType" class="mt-3">
-        {{ message }}
-    </v-alert>
 
-    <v-btn color="secondary" style="margin-top:3%; width: 100%" @click="finishCheckout">
+            <div>
+              <v-chip variant="text">€{{ (shoppingProduct.quantity * shoppingProduct.product.price).toFixed(2) }}</v-chip>
+              <v-btn icon="mdi-delete" rounded="0" variant="tonal" size="small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2"></v-btn>
+            </div>
+          </div>
+          <v-divider v-if="index < shoppingList.products.length - 1" style="opacity: 0.5;"></v-divider>
+        </v-list-item>
+      </v-list>
+
+      <v-card class="pa-4 ma-2" elevation="2">
+        <div class="d-flex justify-space-between w-100">
+          <div>Total: </div>
+          <div>€{{ totalShoppingListPrice.toFixed(2) }}</div>
+        </div>
+      </v-card>
+
+      <v-alert v-if="alertType" :type="alertType" class="mt-3">
+        {{ message }}
+      </v-alert>
+
+      <v-btn color="secondary" style="margin-top:3%; width: 100%" @click="finishCheckout" :disabled="totalShoppingListPrice <= 0.00">
         Pay with Imagine coin
-    </v-btn>
+      </v-btn>
+    </div>
+
+    <div v-else class="text-center mt-8">
+      <h2>Payment completed successfully</h2>
+      <v-icon icon="mdi-check-circle" size="80" color="green" class="my-4"></v-icon>
+      <p>Thank you for your purchase. You can now return to the product page.</p>
+      <v-btn color="secondary" class="mt-4" @click="goToProducts">Go back to products</v-btn>
+    </div>
   </div>
 </template>
 
-<script>
-    import axios from 'axios';
-    import config from "@/../config";
-    import {useAuthStore} from "@/stores/AuthStore";
-    import {PermissionStore} from "@/stores/PermissionStore.js";
+<script setup lang="ts">
+import axios from "axios";
+import config from "@/../config";
+import { useAuthStore } from "@/stores/AuthStore";
+import { PermissionStore } from "@/stores/PermissionStore.js";
+import { computed, onMounted, ref } from "vue";
+import { User } from "@/models/User.js";
+import { ShoppingList } from "@/models/ShoppingList";
+import { ShoppingListProduct } from "@/models/ShoppingListProduct";
 
-    export default{
-        data() {
-            return {
-                authStore: null,
-                permissionStore: null,
-                shoppingListProducts: null,
-                alertType: null,
-                message: "",
-                totalPrice: 0
-            }
-        },
-        async created() {
-            this.authStore = useAuthStore();
-            this.permissionStore = PermissionStore();
-            this.refresch()
-        },
-        methods: {
-            async refresch() {
-                await this.fetchShoppingListProducts();
-                this.getTotalPrice()
-            },
-            async finishCheckout() {
-                // Remove the correct amount of imagine coins from the user that is logged-in
-                try {
-                    await axios.post(config["API_URL"] + '/users/removeCoins/' + this.totalPrice,
-                    {},
-                    {headers: this.authStore.authHeader()});
-                } catch (error) {
-                    if (error.response) {
-                        if (error.response.status === 400) {
-                            this.message = "You do not have enough coins to complete this purchase. Add to your balance and try again.";
-                            this.alertType = "error"
-                        } else {
-                            console.error("Unexpected error: ", error.response.data);
-                        }
-                    } else {
-                        console.error("Network or server error: ", error);
-                    }
-                    // Stop the checkout if the user does not have enough balance
-                    return
-                }
+const authStore = useAuthStore();
+const permissionStore = PermissionStore();
+const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<ShoppingListProduct>()));
+const alertType = ref<"error" | "success" | "info" | "warning" | "">("");
+const message = ref<string>("");
+const currentUser = ref<User>(new User(0, "", "", "", 0));
+const paymentCompleted = ref<boolean>(false);
 
-                // Remove all items from the shopping list
-                try {
-                    await axios.delete(config["API_URL"] + '/shopping-list/removeAll', {headers: this.authStore.authHeader()});
-                } catch (error) {
-                    console.error("Error deleting all products: ", error)
-                }
-                this.refresch()
-                this.message = "Payment successfull"
-                this.alertType = "success"
-                
-                window.location.href = "/products"
-            },
-            async fetchShoppingListProducts() {
-                try {
-                    const response = await axios.get(config["API_URL"] + "/shopping-list",  {headers: this.authStore.authHeader()})
-                    const shoppingList = response.data;
-                    this.shoppingListProducts = shoppingList.products
-                } catch(error) {
-                    console.error("Error fetching shopping list products:", error)
-                }
-            },
-            getTotalPrice() {
-                this.totalPrice = 0;
-                for (let i = 0; i < this.shoppingListProducts.length; i++) {
-                    this.totalPrice += this.shoppingListProducts[i].product.price;
-                }
-            }
-        }
+const totalShoppingListPrice = computed(() => {
+  return shoppingList.value.products.reduce((total, item) => {
+    return total + (item.product.price * item.quantity);
+  }, 0);
+});
+
+onMounted(() => {
+  refresh();
+});
+
+async function refresh() {
+  await fetchShoppingList();
+  await getUser();
+}
+
+async function getUser() {
+  const res = await axios.get(config["API_URL"] + "/users/current", { headers: authStore.authHeader() }).catch(err => {
+    console.log(err);
+    authStore.logout();
+  });
+  if (res && res.data && res.status === 200) currentUser.value = res.data;
+}
+
+async function finishCheckout() {
+  try {
+    await axios.post(
+        config["API_URL"] + "/users/removeCoins/" + totalShoppingListPrice.value,
+        {},
+        { headers: authStore.authHeader() }
+    );
+  } catch (error) {
+    if (error.response) {
+      if (error.response.status === 400) {
+        message.value = "You do not have enough coins to complete this purchase. Add to your balance and try again.";
+        alertType.value = "error";
+      } else {
+        console.error("Unexpected error: ", error.response.data);
+      }
+    } else {
+      console.error("Network or server error: ", error);
     }
+    return;
+  }
+
+  try {
+    await axios.delete(config["API_URL"] + "/shopping-list/removeAll", { headers: authStore.authHeader() });
+  } catch (error) {
+    console.error("Error deleting all products: ", error);
+  }
+
+  await refresh();
+  message.value = "Payment successful";
+  alertType.value = "success";
+  paymentCompleted.value = true;
+}
+
+async function fetchShoppingList() {
+  try {
+    const response = await axios.get(config["API_URL"] + "/shopping-list/" + permissionStore.UserID, {
+      headers: authStore.authHeader()
+    });
+    shoppingList.value = response.data;
+  } catch (error) {
+    console.error("Error fetching shopping list products:", error);
+  }
+}
+
+async function removeFromShoppingList(product: ShoppingListProduct) {
+  await axios
+      .delete(config["API_URL"] + "/shopping-list/remove/" + permissionStore.UserID + "/" + product.id, {
+        headers: authStore.authHeader()
+      })
+      .then(() => {
+        fetchShoppingList();
+      })
+      .catch(error => console.error("Error deleting shopping list:", error));
+}
+
+function goToProducts() {
+  window.location.href = "/products";
+}
 </script>
