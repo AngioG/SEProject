@@ -6,9 +6,11 @@ import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.security.JWTUtil;
 import be.uantwerpen.fti.se.backend.service.PermissionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 
@@ -32,7 +34,7 @@ public class AuthController {
 
             return Collections.singletonMap("jwt-token", token);
         } catch (NoSuchElementException e){
-            throw new RuntimeException("Invalid Login Credentials");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Wrong email or password");
         }
     }
 }

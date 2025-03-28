@@ -50,7 +50,7 @@ public class PermissionController {
 
     @PostMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_permissions')")
-    public void UpdatePermissions(@PathVariable long id, @RequestBody PermissionEditDTO permission) {
+    public void updatePermissions(@PathVariable long id, @RequestBody PermissionEditDTO permission) {
         var oldPermission = permissionRepository.findById(id)
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.BAD_REQUEST, "Permission does not exist"));
