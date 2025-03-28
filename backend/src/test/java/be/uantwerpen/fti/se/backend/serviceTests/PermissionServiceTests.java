@@ -37,6 +37,7 @@ public class PermissionServiceTests {
 
     @Mock
     private Permission permission;
+
     @Test
     public void testEmptyName() {
         assertThrows(ResponseStatusException.class, () -> {

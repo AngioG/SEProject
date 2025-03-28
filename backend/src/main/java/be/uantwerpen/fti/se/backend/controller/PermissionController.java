@@ -67,7 +67,7 @@ public class PermissionController {
             });
             permissionRepository.deleteById(id);
         } else{
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Permission does not exist");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission does not exist");
         }
     }
 }
