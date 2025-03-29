@@ -2,16 +2,12 @@ package be.uantwerpen.fti.se.backend.service;
 
 import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
-import be.uantwerpen.fti.se.backend.model.products.Tag;
 import be.uantwerpen.fti.se.backend.repository.BatchRepository;
 import be.uantwerpen.fti.se.backend.repository.ProductRepository;
-import be.uantwerpen.fti.se.backend.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class ProductService {
@@ -20,9 +16,6 @@ public class ProductService {
 
     @Autowired
     private BatchRepository batchRepository;
-
-    @Autowired
-    private TagRepository tagRepository;
 
     public List<Product> getAllProducts() {
         return productRepository.findAll();
@@ -34,7 +27,6 @@ public class ProductService {
     }
 
     public Product createProduct(Product product) {
-        resolveTags(product);
         return productRepository.save(product);
     }
 
@@ -42,12 +34,6 @@ public class ProductService {
         Product existingProduct = getProductById(id);
         existingProduct.setName(newProduct.getName());
         existingProduct.setDescription(newProduct.getDescription());
-
-        if (newProduct.getTags() != null) {
-            resolveTags(newProduct);
-            existingProduct.setTags(newProduct.getTags());
-        }
-
         return productRepository.save(existingProduct);
     }
 
@@ -59,20 +45,9 @@ public class ProductService {
         return false;
     }
 
+    //Get the price from the oldest batch avaiable
     public double getCurrentPrice(Long productId) {
         List<Batch> batches = batchRepository.findByProductIdOrderByPurchaseDateAsc(productId);
         return batches.isEmpty() ? 0.0 : batches.get(0).getPurchasePrice();
-    }
-
-    private void resolveTags(Product product) {
-        if (product.getTags() != null) {
-            Set<Tag> resolvedTags = new HashSet<>();
-            for (Tag tag : product.getTags()) {
-                Tag realTag = tagRepository.findById(tag.getId())
-                        .orElseThrow(() -> new IllegalArgumentException("Invalid tag ID: " + tag.getId()));
-                resolvedTags.add(realTag);
-            }
-            product.setTags(resolvedTags);
-        }
     }
 }

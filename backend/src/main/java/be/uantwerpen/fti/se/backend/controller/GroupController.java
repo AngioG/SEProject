@@ -148,12 +148,8 @@ public class GroupController {
     public ResponseEntity<?> deleteGroupById(@PathVariable Long id) {
         logger.info("DELETE: /groups/{}", id);
         try {
-            if(groupRepository.findById(id).get().getName().toLowerCase() != "admins"){
             groupService.deleteGroupById(id);
-            return ResponseEntity.ok("Group deleted successfully.");}
-            else{
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot delete the Admin group");
-            }
+            return ResponseEntity.ok("Group deleted successfully.");
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Failed to delete group with ID: " + id);
         }

@@ -65,11 +65,9 @@
 import { useRoute, useRouter } from 'vue-router';
 import { ref, onMounted } from 'vue';
 import api from '@/axios';
-import { useAuthStore } from '@/stores/AuthStore';
 
 export default {
   setup() {
-    const authStore = useAuthStore();
     const route = useRoute();
     const router = useRouter();
 
@@ -92,14 +90,9 @@ export default {
 
     const fetchBatches = async () => {
       try {
-        const response = await api.get(`/batches/product/${productId}`, {
-          headers: authStore.authHeader()
-        });
+        const response = await api.get(`/batches/product/${productId}`);
         batches.value = response.data;
-
-        const productResponse = await api.get(`/products/${productId}`, {
-          headers: authStore.authHeader()
-        });
+        const productResponse = await api.get(`/products/${productId}`);
         productName.value = productResponse.data.name;
       } catch (error) {
         console.error('Error fetching batches:', error);
@@ -119,8 +112,6 @@ export default {
           productId: productId,
           quantity: newBatch.value.quantity,
           purchasePrice: newBatch.value.purchasePrice
-        }, {
-          headers: authStore.authHeader()
         });
 
         newBatch.value = { quantity: 0, purchasePrice: 0.0 };
@@ -135,9 +126,7 @@ export default {
     const deleteBatch = async (batchId) => {
       if (!confirm('Are you sure you want to delete this batch?')) return;
       try {
-        await api.delete(`/batches/${batchId}`, {
-          headers: authStore.authHeader()
-        });
+        await api.delete(`/batches/${batchId}`);
         await fetchBatches();
       } catch (error) {
         console.error('Error deleting batch:', error);
@@ -171,8 +160,6 @@ export default {
         await api.put(`/batches/${editedBatch.value.id}`, {
           quantity: editedBatch.value.quantity,
           purchasePrice: editedBatch.value.purchasePrice
-        }, {
-          headers: authStore.authHeader()
         });
 
         editDialog.value = false;

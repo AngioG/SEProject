@@ -38,7 +38,7 @@ const fetchEvents = async () => {
       headers: authStore.authHeader()
     });
     loggedInUser.value = getUserResponse.data;
-    const response = await api.get(config["API_URL"] + '/events', {
+    const response = await api.get('/events', {
       headers: authStore.authHeader()
     });
     events.value = response.data;
@@ -46,7 +46,7 @@ const fetchEvents = async () => {
     for (let event of events.value) {
       if (event.coverPictureURL) {
         try {
-          const imageResponse = await api.get(config["API_URL"] +
+          const imageResponse = await api.get(
               `/images/${event.coverPictureURL}`,
               {
                 headers: authStore.authHeader(),
@@ -123,7 +123,6 @@ const paginatedEvents = computed(() => {
 
 // Handlers for changing pages
 const nextPage = () => {
-  isLoading.value = true;
   if (currentPage.value * eventsPerPage < filteredEvents.value.length) {
     currentPage.value++;
   }
@@ -134,7 +133,6 @@ const nextPage = () => {
 };
 
 const prevPage = () => {
-  isLoading.value = true;
   if (currentPage.value > 1) {
     currentPage.value--;
   }
@@ -146,7 +144,7 @@ const prevPage = () => {
 
 const joinEvent = async (eventId: number) => {
   try {
-    const response = await api.put( config["API_URL"] +`/events/join/${eventId}`, loggedInUser.value, {
+    const response = await api.put( `/events/join/${eventId}`, loggedInUser.value, {
       headers: authStore.authHeader()
     });
     // Handle success response
@@ -166,7 +164,7 @@ const joinEvent = async (eventId: number) => {
 }
 const leaveEvent = async (eventId: number) => {
   try {
-    const response = await api.put( config["API_URL"] +`/events/leave/${eventId}`, loggedInUser.value, {
+    const response = await api.put( `/events/leave/${eventId}`, loggedInUser.value, {
       headers: authStore.authHeader()
     });
     // Handle success response
@@ -303,8 +301,8 @@ onMounted(fetchEvents);
             <!-- Pagination Controls -->
             <v-row justify="center" class="mt-5">
               <v-col cols="auto">
-                <v-btn @click="prevPage" :disabled="currentPage === 1">Previous</v-btn>
-                <v-btn @click="nextPage" :disabled="currentPage * eventsPerPage >= filteredEvents.length">Next</v-btn>
+                <v-btn @click="isLoading = true;prevPage" :disabled="currentPage === 1">Previous</v-btn>
+                <v-btn @click="isLoading = true;nextPage" :disabled="currentPage * eventsPerPage >= filteredEvents.length">Next</v-btn>
               </v-col>
             </v-row>
             <!-- No Results -->

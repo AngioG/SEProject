@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import {useRoute, useRouter} from "vue-router";
-import {ref} from "vue";
-import {Project, Status} from "@/models/Project";
+import { useRoute, useRouter } from "vue-router";
+import { ref } from "vue";
+import { Project, Status } from "@/models/Project";
 import axios from "axios";
 import config from "../../../config";
-import {useAuthStore} from "@/stores/AuthStore";
-import {User} from "@/models/User";
-import {PermissionStore} from "@/stores/PermissionStore";
+import { useAuthStore } from "@/stores/AuthStore";
+import { User } from "@/models/User";
 
 const route = useRoute();
-const action = ref("edit")
-const project = ref<Project>(new Project(0, '', '', Status.Draft, new Array<User>()))
+const action = ref("edit");
+const project = ref<Project>(new Project(0, '', '', Status.Draft, new Array<User>()));
 const authStore = useAuthStore();
 const showError = ref<boolean>(false);
 const errorMessage = ref<string>("");
@@ -21,38 +20,37 @@ const router = useRouter();
 const users = ref<User[]>([]);
 
 const statusOptions = Object.values(Status);
-const permissionStore = PermissionStore()
 
-async function getUsers()
-{
-  axios.get(config["API_URL"] + "/users", {headers: authStore.authHeader()})
+const snackbarVisible = ref(false); // To show the snackbar
+
+// Function to get the list of users
+async function getUsers() {
+  axios.get(config["API_URL"] + "/users", { headers: authStore.authHeader() })
       .then((response) => {
         users.value = response.data;
         console.log("USERS: " + users.value);
       }).catch((error) => {
     showError.value = true;
-    errorMessage.value = error.response.data.message;
+    errorMessage.value = error.response?.data?.message || 'Failed to load users.';
   })
 }
 
-async function getProject()
-{
-  axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
+// Function to get the project data
+async function getProject() {
+  axios.get(config["API_URL"] + "/projects/" + route.params.id, { headers: authStore.authHeader() })
       .then((response) => {
         project.value = response.data;
       }).catch((error) => {
     showError.value = true;
-    errorMessage.value = error.response.data.message;
-    router.back()
+    errorMessage.value = error.response?.data?.message || 'Failed to load project.';
   })
 }
 
-async function init()
-{
+// Initialize function
+async function init() {
   await getUsers();
 
   if (route.params.id === "new") {
-    permissionStore.isAllowed('manage_projects')
     action.value = "new";
     return;
   }
@@ -62,41 +60,51 @@ async function init()
 
 init();
 
-async function save()
-{
+
+const validateForm = () => {
+  if (!project.value.name || !project.value.description || !project.value.status || project.value.contributors.length === 0) {
+    showError.value = true;
+    errorMessage.value = 'Please fill in all the required fields (name, description, status and contributors).';
+    return false;
+  }
+  return true;
+};
+// Save the project data (either create or update)
+async function save() {
+  if (!validateForm()) return; // Validate form before proceeding
   if (action.value === "new") {
-    await axios.put(config["API_URL"] + "/projects/new", project.value, {headers: authStore.authHeader()})
+    await axios.put(config["API_URL"] + "/projects/new", project.value, { headers: authStore.authHeader() })
         .then(async () => {
           showSuccess.value = true;
           await new Promise(resolve => setTimeout(resolve, 1500));
-          router.push("/projects/myProjects")
+          router.push("/projects/myProjects");
         })
         .catch((error) => {
           showError.value = true;
-          if (error.response.data.message) {
+          if (error.response?.data?.message) {
             errorMessage.value = error.response.data.message;
-          } else if (typeof error.response.data === "object") {
+          } else if (typeof error.response?.data === "object") {
             errorMessage.value = "Something went wrong.";
             for (let key in error.response.data) {
-              fieldErrors.value.set(key as string, error.response.data[key])
+              fieldErrors.value.set(key as string, error.response.data[key]);
             }
           }
         })
   } else {
-    await axios.post(config["API_URL"] + "/projects/" + route.params.id, project.value, {headers: authStore.authHeader()})
+    await axios.post(config["API_URL"] + "/projects/" + route.params.id, project.value, { headers: authStore.authHeader() })
         .then(async () => {
           showSuccess.value = true;
           await new Promise(resolve => setTimeout(resolve, 1500));
-          router.push("/projects/myProjects")
+          router.push("/projects/myProjects");
         })
         .catch((error) => {
           showError.value = true;
-          if (error.response.data.message) {
+          if (error.response?.data?.message) {
             errorMessage.value = error.response.data.message;
-          } else if (typeof error.response.data === "object") {
+          } else if (typeof error.response?.data === "object") {
             errorMessage.value = "Something went wrong.";
             for (let key in error.response.data) {
-              fieldErrors.value.set(key as string, error.response.data[key])
+              fieldErrors.value.set(key as string, error.response.data[key]);
             }
           }
         })
@@ -106,6 +114,7 @@ async function save()
 </script>
 
 <template>
+  <!-- Success Alert -->
   <v-alert
       v-model="showSuccess"
       border="start"
@@ -115,6 +124,8 @@ async function save()
       color="success"
       title="Saved successfully"
   ></v-alert>
+
+  <!-- Error Alert -->
   <v-alert
       v-model="showError"
       border="start"
@@ -124,10 +135,12 @@ async function save()
       color="error"
       :title="errorMessage"
   ></v-alert>
+
   <div class="pa-5">
     <h2 v-if="action === 'edit'">Edit Project</h2>
     <h2 v-if="action === 'new'">Create Project</h2>
 
+    <!-- Project Name Field -->
     <v-text-field
         v-model="project.name"
         :counter="30"
@@ -136,6 +149,7 @@ async function save()
         required
     ></v-text-field>
 
+    <!-- Project Description Field -->
     <v-text-field
         v-model="project.description"
         :error-messages="fieldErrors.get('description')"
@@ -143,6 +157,7 @@ async function save()
         required
     ></v-text-field>
 
+    <!-- Project Status Select -->
     <v-select
         v-model="project.status"
         :items="statusOptions"
@@ -151,6 +166,7 @@ async function save()
         :error-messages="fieldErrors.get('status')"
     ></v-select>
 
+    <!-- Contributors Combobox -->
     <v-combobox
         multiple
         chips
@@ -161,27 +177,24 @@ async function save()
         item-value="id"
     ></v-combobox>
 
-
+    <!-- Action Buttons -->
     <v-row>
       <v-col>
-        <v-btn
-            color="success"
-            @click="save"
-        >
+        <v-btn color="success" @click="save">
           Save
         </v-btn>
-        <v-btn
-            class="ml-2"
-            color="secondary"
-            to="/projects/myProjects"
-        >
+        <v-btn class="ml-2" color="secondary" to="/projects/myProjects">
           Back
         </v-btn>
       </v-col>
     </v-row>
   </div>
+  <!-- Error Snackbar -->
+  <v-snackbar v-model="snackbarVisible" timeout="5000" color="red" top>
+    {{ errorMessage }}
+    <v-btn color="white" text @click="snackbarVisible = false">Close</v-btn>
+  </v-snackbar>
 </template>
 
 <style scoped>
-
 </style>

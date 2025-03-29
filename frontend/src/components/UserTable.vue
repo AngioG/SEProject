@@ -1,16 +1,58 @@
 <template>
   <div>
     <h1>User List</h1>
+
+    <!-- Refresh Button -->
     <v-btn style="height: inherit" @click="getUsers">
-        <v-icon icon="mdi-refresh"></v-icon>
+      <v-icon icon="mdi-refresh"></v-icon>
     </v-btn>
 
-    <v-btn style="height: inherit" :to="'users/addNewUser'" v-if="this.permissionStore.hasPermission('manage_users')">
-        <v-icon icon="mdi-plus"></v-icon>
+    <!-- Add User Button -->
+    <v-btn style="height: inherit" :to="'users/addNewUser'">
+      <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
   </div>
+
+  <!-- Loading State -->
+  <v-alert
+      v-if="isLoading"
+      variant="outlined"
+      color="blue"
+      icon="mdi-loading"
+      :loading="isLoading"
+      :dense="true"
+      type="info"
+  >
+    Loading users...
+  </v-alert>
+
+  <!-- Error State -->
+  <v-alert
+      v-if="errorOccurred"
+      variant="outlined"
+      color="red"
+      icon="mdi-alert-circle"
+      :dense="true"
+      type="error"
+  >
+    There was an issue fetching the user data. Please try again later.
+  </v-alert>
+
+  <!-- No Users Available State -->
+  <v-alert
+      v-if="!isLoading && !errorOccurred && (!users || users.length === 0)"
+      variant="outlined"
+      color="warning"
+      icon="mdi-information"
+      :dense="true"
+      type="info"
+  >
+    No users available. Please add a new user.
+  </v-alert>
+
+  <!-- User Table -->
   <div>
-    <v-table>
+    <v-table v-if="!isLoading && !errorOccurred && users && users.length > 0">
       <thead>
       <tr>
         <th class="text-left">First name</th>
@@ -26,13 +68,15 @@
         <td>{{ user.lastName }}</td>
         <td>{{ user.email }}</td>
         <td>{{ user.imagineCoinBalance }}</td>
-        <td v-if="this.permissionStore.hasPermission('manage_users')">
+        <td>
           <v-btn size="small" :to="'users/editUser/' + user.id">
             <v-icon icon="mdi-pencil"></v-icon>
           </v-btn>
           <v-btn
-              v-if="!(user.firstName.toLowerCase() === 'admin' || user.lastName.toLowerCase() === 'admin' || user.email.toLowerCase().includes('admin'))"
-              size="small" @click="deleteUser(user.id)">
+              v-if="!(user.firstName === 'Admin')"
+              size="small"
+              @click="deleteUser(user.id)"
+          >
             <v-icon icon="mdi-delete"></v-icon>
           </v-btn>
         </td>
@@ -41,44 +85,49 @@
     </v-table>
   </div>
 </template>
-  
-<script>
-  import axios from 'axios';
-  import config from "@/../config";
-  import {useAuthStore} from "@/stores/AuthStore";
-  import {PermissionStore} from "@/stores/PermissionStore.js";
 
-  export default{
-    name: 'UserTable',
-    data () {
-      return {
-        users: null,
-        authStore: null,
-        permissionStore: null,
+<script>
+import axios from 'axios';
+import config from "@/../config";
+import { useAuthStore } from "@/stores/AuthStore";
+
+export default {
+  name: 'UserTable',
+  data() {
+    return {
+      users: null,
+      isLoading: false,
+      errorOccurred: false,
+      authStore: null,
+    };
+  },
+  created() {
+    this.authStore = useAuthStore();
+    this.getUsers();
+  },
+  methods: {
+    async getUsers() {
+      this.isLoading = true;
+      this.errorOccurred = false;
+
+      try {
+        const response = await axios.get(config["API_URL"] + '/users', { headers: this.authStore.authHeader() });
+        this.users = response.data;
+      } catch (error) {
+        this.errorOccurred = true;
+        console.error("Error fetching users:", error);
+      } finally {
+        this.isLoading = false;
       }
     },
-    created() {
-      this.authStore = useAuthStore();
-      this.permissionStore = PermissionStore();
-      this.getUsers()
-    },
-    methods: {
-      async getUsers() {
-        try {
-          const response = await axios.get(config["API_URL"] + '/users', {headers: this.authStore.authHeader()});
-          this.users = response.data;
-        } catch (error) {
-          console.error("Error fetching users:", error);
-        }
-      },
-      async deleteUser(id) {
-        try {
-          await axios.delete(config["API_URL"] + '/users/' + id, {headers: this.authStore.authHeader()});
-          this.getUsers()
-        } catch (error) {
-          console.error("Error deleting user with id ", id, ": ", error)
-        }
+    async deleteUser(id) {
+      try {
+        await axios.delete(config["API_URL"] + '/users/' + id, { headers: this.authStore.authHeader() });
+        this.getUsers(); // Reload the users after deletion
+      } catch (error) {
+        console.error("Error deleting user with id ", id, ": ", error);
       }
     }
   }
+};
 </script>

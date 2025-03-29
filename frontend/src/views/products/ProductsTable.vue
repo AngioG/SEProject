@@ -1,46 +1,22 @@
 <template>
   <v-container>
+    <!-- Error Message Alert -->
+    <v-alert v-if="errorMessage" type="error" class="mt-3">
+      {{ errorMessage }}
+    </v-alert>
+
     <v-card>
       <v-card-title>Product List</v-card-title>
-
-      <v-row class="px-4 pt-2 pb-0" align="center" justify="start">
-        <v-col cols="12" md="6" class="pb-2">
-          <v-text-field
-              v-model="searchName"
-              label="Search by name"
-              prepend-inner-icon="mdi-magnify"
-              clearable
-              @click:clear="searchName = ''"
-              density="compact"
-          />
-        </v-col>
-
-        <v-col cols="12" md="6" class="pb-2">
-          <v-select
-              v-model="selectedTags"
-              :items="allTags"
-              item-title="name"
-              item-value="id"
-              label="Filter by tags"
-              multiple
-              chips
-              clearable
-              prepend-inner-icon="mdi-tag-multiple"
-              density="compact"
-          ></v-select>
-        </v-col>
-      </v-row>
-
-      <v-data-table :items="filteredProducts" :headers="headers">
+      <v-data-table :items="products" :headers="headers">
         <template v-slot:item.actions="{ item }">
-          <v-btn icon variant="text" class="mx-1" @click="editProduct(item.id)">
-            <v-icon color="primary">mdi-pencil</v-icon>
+          <v-btn color="blue" icon @click="editProduct(item.id)">
+            <v-icon>mdi-pencil</v-icon>
           </v-btn>
-          <v-btn icon variant="text" class="mx-1" @click="$emit('manage-batches', item.id)">
-            <v-icon color="orange">mdi-package-variant-closed</v-icon>
+          <v-btn color="red" icon @click="deleteProduct(item.id)">
+            <v-icon>mdi-delete</v-icon>
           </v-btn>
-          <v-btn icon variant="text" class="mx-1" @click="deleteProduct(item.id)">
-            <v-icon color="red-darken-1">mdi-delete</v-icon>
+          <v-btn color="orange" icon @click="$emit('manage-batches', item.id)">
+            <v-icon>mdi-package-variant-closed</v-icon>
           </v-btn>
         </template>
       </v-data-table>
@@ -49,21 +25,14 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, defineEmits } from 'vue';
+import { ref, onMounted, defineEmits } from 'vue';
 import { useRouter } from 'vue-router';
-import api from '@/axios';
-import { useAuthStore } from '@/stores/AuthStore';
-import { PermissionStore } from "@/stores/PermissionStore";
+import axios from '@/axios';
 
 const router = useRouter();
-const emit = defineEmits(["manage-batches"]);
-const authStore = useAuthStore();
-const permissionStore = PermissionStore();
-
 const products = ref([]);
-const allTags = ref([]);
-const selectedTags = ref<number[]>([]);
-const searchName = ref('');
+const errorMessage = ref<string | null>(null); // State for error messages
+const emit = defineEmits(["manage-batches"]);
 
 const headers = [
   { text: 'Name', value: 'name' },
@@ -72,55 +41,36 @@ const headers = [
   { text: 'Actions', value: 'actions', sortable: false },
 ];
 
-const filteredProducts = computed(() => {
-  return products.value.filter((product: any) => {
-    const matchesName = product.name.toLowerCase().includes(searchName.value.toLowerCase());
-
-    const matchesTags =
-        selectedTags.value.length === 0 ||
-        (product.tags &&
-            selectedTags.value.every((selectedId) =>
-                product.tags.some((tag: any) => tag.id === selectedId)
-            ));
-
-    return matchesName && matchesTags;
-  });
-});
-
 const fetchProducts = async () => {
   try {
-    const response = await api.get('products', { headers: authStore.authHeader() });
+    const response = await axios.get('products');
     products.value = response.data;
+    errorMessage.value = null; // Clear error message if fetching is successful
   } catch (error) {
     console.error('Error fetching products:', error);
-  }
-};
-
-const fetchTags = async () => {
-  try {
-    const response = await api.get('tags', { headers: authStore.authHeader() });
-    allTags.value = response.data;
-  } catch (error) {
-    console.error('Error fetching tags:', error);
+    errorMessage.value = 'Failed to load products. Please try again later.'; // Display error message
   }
 };
 
 const editProduct = (productId: number) => {
-  router.push({ name: 'AdminEditProduct', params: { id: productId } });
+  try {
+    router.push({ name: 'AdminEditProduct', params: { id: productId } });
+  } catch (error) {
+    console.error('Error navigating to edit product:', error);
+    errorMessage.value = 'Failed to navigate to edit product page. Please try again later.';
+  }
 };
 
 const deleteProduct = async (productId: number) => {
   if (!confirm("Are you sure you want to delete this product?")) return;
   try {
-    await api.delete(`products/${productId}`, { headers: authStore.authHeader() });
-    fetchProducts();
+    await axios.delete(`products/${productId}`);
+    await fetchProducts(); // Reload the products list after deletion
   } catch (error) {
     console.error('Error deleting product:', error);
+    errorMessage.value = 'Failed to delete product. Please try again later.'; // Display error message
   }
 };
 
-onMounted(() => {
-  fetchProducts();
-  fetchTags();
-});
+onMounted(fetchProducts);
 </script>
