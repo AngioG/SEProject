@@ -30,7 +30,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController // Marks this class as a controller that handles HTTP requests for the REST API
-@RequestMapping("/api/events") // Maps all requests starting with /api/events to this controller
+@RequestMapping("events") // Maps all requests starting with /api/events to this controller
 public class EventController {
 
     // Injecting the EventService to manage event-related logic

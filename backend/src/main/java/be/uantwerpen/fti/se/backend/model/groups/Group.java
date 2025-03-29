@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -28,11 +29,11 @@ public class Group {
             name = "GROUP_PERMISSION",
             joinColumns = {@JoinColumn(name = "GROUP_ID", referencedColumnName = "ID")},
             inverseJoinColumns = {@JoinColumn(name = "PERMISSION_ID", referencedColumnName = "ID")})
-    private List<Permission> permissions;
+    private List<Permission> permissions = new ArrayList<Permission>();
 
     @ManyToMany(mappedBy = "groups")
     @JsonIgnore
-    private List<User> users;
+    private List<User> users = new ArrayList<User>();
 
     public Group(String name) {
         this.name = name;

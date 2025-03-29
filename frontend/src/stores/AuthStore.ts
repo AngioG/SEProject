@@ -4,6 +4,7 @@ import {computed, Ref, ref, UnwrapRef} from "vue";
 import axios from "axios";
 import config from "../../config";
 import router from "../router/index";
+import { PermissionStore } from './PermissionStore';
 
 export const useAuthStore = defineStore('auth', () => {
   const userToken: Ref<UnwrapRef<JWTToken | undefined>> = ref<JWTToken | undefined>(undefined)
@@ -20,14 +21,20 @@ export const useAuthStore = defineStore('auth', () => {
         userInfo.value = userToken.value.decode()
         // Store token in cookie
         document.cookie = 'jwt-token=' + res.data["jwt-token"] + '; path=/' + '; samesite=strict' + '; max-age=86400'
-        return Promise.resolve(true)
+
+        const permissions = PermissionStore()
+
+        return permissions.getPermissions()
       }).catch((err) => {
         return Promise.reject(err)
       })
   }
 
   function logout() {
+    const permissions = PermissionStore()
+
     userToken.value = undefined
+    permissions.permissionLogout()
     // Remove token from cookie
     document.cookie = 'jwt-token=; path=/' + '; samesite=strict' + '; max-age=0'
     router.push('/login')

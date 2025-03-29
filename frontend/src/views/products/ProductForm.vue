@@ -11,25 +11,34 @@
         <v-text-field v-model="product.name" label="Product Name" :rules="[rules.required]" outlined class="mb-3"></v-text-field>
         <v-text-field v-model="product.description" label="Description" :rules="[rules.required]" outlined class="mb-3"></v-text-field>
 
-        <v-btn v-if="isEditing" color="orange" class="mb-3" @click="manageBatches">
-          Manage Batches
-        </v-btn>
+        <v-select
+            v-model="product.tags"
+            :items="tags"
+            item-title="name"
+            item-value="id"
+            label="Tags"
+            multiple
+            return-object
+            outlined
+            class="mb-3"
+        />
 
-        <v-btn type="submit" color="primary" class="mt-3">
-          {{ isEditing ? 'Update Product' : 'Add Product' }}
-        </v-btn>
+        <v-row class="mt-4" dense>
+          <v-col cols="12" sm="4">
+            <v-btn block color="secondary" @click="goToTagManagement">Manage Tags</v-btn>
+          </v-col>
+          <v-col cols="12" sm="4" v-if="isEditing">
+            <v-btn block color="orange" @click="manageBatches">Manage Batches</v-btn>
+          </v-col>
+          <v-col cols="12" sm="4">
+            <v-btn block type="submit" color="primary">{{ isEditing ? 'Update Product' : 'Add Product' }}</v-btn>
+          </v-col>
+        </v-row>
       </v-form>
 
-      <!-- Alert for Success or Error Message -->
       <v-alert v-if="message" :type="alertType" class="mt-3">
         {{ message }}
       </v-alert>
-
-      <!-- Error Snackbar -->
-      <v-snackbar v-model="snackbarVisible" color="red" top>
-        {{ errorMessage }}
-        <v-btn color="white" text @click="snackbarVisible = false">Close</v-btn>
-      </v-snackbar>
     </v-card>
   </v-container>
 </template>
@@ -38,6 +47,12 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api from '@/axios';
+import { useAuthStore } from '@/stores/AuthStore';
+import { PermissionStore } from '@/stores/PermissionStore';
+
+const authStore = useAuthStore();
+const permissionStore = PermissionStore();
+permissionStore.isAllowed("manage_products");
 
 const route = useRoute();
 const router = useRouter();
@@ -48,50 +63,48 @@ const isEditing = ref(!!productId);
 const product = ref({
   name: '',
   description: '',
+  tags: [] as number[],
 });
+
+const tags = ref<any[]>([]);
 
 const message = ref<string | null>(null);
 const alertType = ref<'success' | 'error'>('success');
-const snackbarVisible = ref(false);  // Controls snackbar visibility
-const errorMessage = ref('');  // Holds error messages
 
 const rules = {
   required: (value: string | number) => !!value || 'This field is required',
 };
 
 onMounted(async () => {
-  if (productId) {
-    try {
-      const response = await api.get(`products/${productId}`);
-      product.value = response.data;
-    } catch (error) {
-      console.error('Error fetching product:', error);
-      errorMessage.value = 'Failed to fetch product details. Please try again later.';
-      snackbarVisible.value = true; // Show error snackbar
+  try {
+    const tagResponse = await api.get('tags', { headers: authStore.authHeader() });
+    tags.value = tagResponse.data;
+
+    if (productId) {
+      const response = await api.get(`products/${productId}`, { headers: authStore.authHeader() });
+      const productData = response.data;
+      product.value = {
+        ...productData,
+        tags: productData.tags || []
+      };
     }
+  } catch (error) {
+    console.error('Error loading product or tags:', error);
   }
 });
-const validateForm = () => {
-  if (!product.value.name || !product.value.description) {
-    showError('Please fill in all the required fields (name and description).');
-    return false;
-  }
-  return true;
-};
+
 const submitForm = async () => {
   try {
-    if (!validateForm()) return; // Validate form before proceeding
     if (isEditing.value) {
-      await api.put(`products/${productId}`, product.value);
+      await api.put(`products/${productId}`, product.value, { headers: authStore.authHeader() });
     } else {
-      await api.post('products', product.value);
+      await api.post('products', product.value, { headers: authStore.authHeader() });
     }
     message.value = 'Product saved successfully!';
-    alertType.value = 'success';  // Set to success
+    alertType.value = 'success';
   } catch (error) {
-    console.error('Error saving product:', error);
     message.value = 'Failed to save product!';
-    alertType.value = 'error';  // Set to error
+    alertType.value = 'error';
   }
 };
 
@@ -101,5 +114,9 @@ const goBack = () => {
 
 const manageBatches = () => {
   router.push(`/admin/products/${productId}/batches`);
+};
+
+const goToTagManagement = () => {
+  router.push('/admin/tags');
 };
 </script>

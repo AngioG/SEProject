@@ -24,7 +24,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 @RestController // Marks this class as a controller for REST API requests
-@RequestMapping("/api/images") // Maps all requests in this controller to the "/api/images" endpoint
+@RequestMapping("images") // Maps all requests in this controller to the "/api/images" endpoint
 public class ImageController {
 
     // Define the path for image uploads in the application
