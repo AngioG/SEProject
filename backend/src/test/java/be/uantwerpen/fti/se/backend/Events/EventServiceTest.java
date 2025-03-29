@@ -1,0 +1,158 @@
+package be.uantwerpen.fti.se.backend.Events;
+
+import be.uantwerpen.fti.se.backend.model.events.Event;
+import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
+import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.repository.EventRepository;
+import be.uantwerpen.fti.se.backend.service.EventService;
+import net.bytebuddy.asm.Advice;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.*;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class EventServiceTest {
+
+    @Mock
+    private EventRepository eventRepository;
+
+    @InjectMocks
+    private EventService eventService;
+
+    private Event sampleEvent;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+
+        sampleEvent = new Event(
+                "Test Event",
+                "Test Description",
+                LocalDateTime.now(),
+                120,
+                "Test Location",
+                "cover.jpg",
+                new HashSet<>()
+        );
+        sampleEvent.setId(1L);
+    }
+
+    @Test
+    void testGetAllEvents() {
+        when(eventRepository.findAll()).thenReturn(List.of(sampleEvent));
+
+        List<Event> events = eventService.getAllEvents();
+
+        assertEquals(1, events.size());
+        verify(eventRepository, times(1)).findAll();
+    }
+
+    @Test
+    void testGetEventById_Success() {
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(sampleEvent));
+
+        Event event = eventService.getEventById(1L);
+
+        assertEquals("Test Event", event.getName());
+    }
+
+    @Test
+    void testGetEventById_NotFound() {
+        when(eventRepository.findById(2L)).thenReturn(Optional.empty());
+
+        Exception exception = assertThrows(NoSuchElementException.class, () -> eventService.getEventById(2L));
+        assertEquals("Event not found with ID: 2", exception.getMessage());
+    }
+
+    @Test
+    void testDeleteEvent_Success() {
+        when(eventRepository.existsById(1L)).thenReturn(true);
+
+        boolean result = eventService.deleteEvent(1L);
+
+        assertTrue(result);
+        verify(eventRepository, times(1)).deleteById(1L);
+    }
+
+    @Test
+    void testDeleteEvent_Fail() {
+        when(eventRepository.existsById(2L)).thenReturn(false);
+
+        boolean result = eventService.deleteEvent(2L);
+
+        assertFalse(result);
+    }
+
+    @Test
+    void testUpdateEventInformation() {
+        EventEditDto editDto = new EventEditDto();
+        editDto.setName("Updated Event");
+        editDto.setDuration(180);
+        editDto.setDate(LocalDateTime.now());
+        editDto.setLocation("location");
+        editDto.setDescription("test");
+
+        when(eventRepository.save(any(Event.class))).thenReturn(sampleEvent);
+
+        Event updatedEvent = eventService.updateEventInformation(sampleEvent, editDto);
+
+        assertEquals("Updated Event", updatedEvent.getName());
+        assertEquals(180, updatedEvent.getDuration());
+        verify(eventRepository, times(1)).save(sampleEvent);
+    }
+
+    @Test
+    void testAddParticipant_Success() {
+        User user = new User();
+        user.setId(10L);
+
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(sampleEvent));
+        when(eventRepository.save(any(Event.class))).thenReturn(sampleEvent);
+
+        eventService.addParticipant(1L, user);
+
+        verify(eventRepository, times(1)).save(sampleEvent);
+        assertTrue(sampleEvent.getParticipants().contains(user));
+    }
+
+    @Test
+    void testAddParticipant_EventNotFound() {
+        User user = new User();
+        user.setId(10L);
+        when(eventRepository.findById(1L)).thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> eventService.addParticipant(1L, user));
+        assertEquals("Event not found with id: 1", exception.getMessage());
+    }
+
+    @Test
+    void testRemoveParticipant_Success() {
+        User user = new User();
+        user.setId(10L);
+        sampleEvent.addParticipant(user);
+
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(sampleEvent));
+        when(eventRepository.save(any(Event.class))).thenReturn(sampleEvent);
+
+        eventService.removeParticipant(1L, user);
+
+        verify(eventRepository, times(1)).save(sampleEvent);
+        assertFalse(sampleEvent.getParticipants().contains(user));
+    }
+
+    @Test
+    void testRemoveParticipant_EventNotFound() {
+        User user = new User();
+        user.setId(10L);
+        when(eventRepository.findById(1L)).thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> eventService.removeParticipant(1L, user));
+        assertEquals("Event not found with id: 1", exception.getMessage());
+    }
+}
+

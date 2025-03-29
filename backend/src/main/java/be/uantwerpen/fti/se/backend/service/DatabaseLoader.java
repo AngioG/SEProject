@@ -11,6 +11,7 @@ import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +19,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.time.LocalDateTime;
-
+//@Profile("!test") // Only enable in non-test environments
 @Service
 public class DatabaseLoader {
     @Autowired
@@ -105,7 +106,7 @@ public class DatabaseLoader {
         Set<User> participants = new HashSet<>();
         participants.add(u1);
         participants.add(u2);
-        Event test_event = new Event("test_event","this is a test event",LocalDateTime.of(2025, 3, 16, 10,30), 60, "Antwerp","Event_test_picture.jpg" , participants);
+        Event test_event = new Event("test_event","this is a test event",LocalDateTime.of(2025, 3, 16, 10,30), 60, "Antwerp","gl_events_cover.jpeg" , participants);
         eventRepository.save(test_event);
 
         // Add a test project to the database

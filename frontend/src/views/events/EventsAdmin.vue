@@ -19,6 +19,7 @@ const startDate = ref('');
 const endDate = ref('');
 const currentPage = ref(1); // Track the current page
 const eventsPerPage = 5; // Number of events per page
+const isLoading = ref(true);
 
 // Function to format date into a readable format
 const formatDate = (dateString: string) => {
@@ -101,6 +102,23 @@ const filteredEvents = computed(() => {
     const start = startDate.value ? new Date(startDate.value) : null;
     const end = endDate.value ? new Date(endDate.value) : null;
 
+    // Set time for start date to 00:00 (start of the day)
+    if (start) {
+      start.setHours(0, 0, 0, 0);
+    }
+
+    // Set time for end date to 23:59 (end of the day)
+    if (end) {
+      end.setHours(23, 59, 59, 999);
+    }
+
+    if ((start > end || end < start) && (start && end)){
+      console.error('Start date must be smaller than the end date');
+      errorMessage.value = 'Please select a start date smaller than the end date';
+      snackbarVisible.value = true;
+      return;
+    }
+
     let dateMatch = true; // default: match all if no range
     if (start && end && eventDate) {
       dateMatch = eventDate >= start && eventDate <= end;
@@ -125,12 +143,20 @@ const nextPage = () => {
   if (currentPage.value * eventsPerPage < filteredEvents.value.length) {
     currentPage.value++;
   }
+  setTimeout(() => {
+    isLoading.value = false; // Set loading to false after a short delay
+    console.log("Loading finished."); // Check loading state
+  }, 500);  // Delay in milliseconds (500ms = 0.5s)
 };
 
 const prevPage = () => {
   if (currentPage.value > 1) {
     currentPage.value--;
   }
+  setTimeout(() => {
+    isLoading.value = false; // Set loading to false after a short delay
+    console.log("Loading finished."); // Check loading state
+  }, 500);  // Delay in milliseconds (500ms = 0.5s)
 };
 
 // Fetch events when the component is mounted
@@ -231,8 +257,8 @@ onMounted(fetchEvents);
             <!-- Pagination Controls -->
             <v-row justify="center" class="mt-5">
               <v-col cols="auto">
-                <v-btn @click="prevPage" :disabled="currentPage === 1">Previous</v-btn>
-                <v-btn @click="nextPage" :disabled="currentPage * eventsPerPage >= filteredEvents.length">Next</v-btn>
+                <v-btn @click="isLoading = true; prevPage" :disabled="currentPage === 1">Previous</v-btn>
+                <v-btn @click="isLoading = true; nextPage" :disabled="currentPage * eventsPerPage >= filteredEvents.length">Next</v-btn>
               </v-col>
             </v-row>
             <!-- No Results -->

@@ -20,6 +20,7 @@ const snackbarError = ref(false); // To show the snackbar
 const snackbarSuccess = ref(false); // To show the snackbar
 const loggedInUser = ref(User)
 const successMessage = ref(''); // For holding error messages
+const isLoading = ref(true)
 const formatDate = (dateString: string) => {
   if (!dateString) return "No Date";
   return new Intl.DateTimeFormat("en-GB", {
@@ -64,6 +65,11 @@ const fetchEvents = async () => {
     console.error('Error fetching events:', error);
     snackbarError.value = true;
     errorMessage.value = "There was a problem fetching the events, please try again later";
+  } finally {
+    setTimeout(() => {
+      isLoading.value = false; // Set loading to false after a short delay
+      console.log("Loading finished."); // Check loading state
+    }, 500);  // Delay in milliseconds (500ms = 0.5s)
   }
 };
 
@@ -78,6 +84,23 @@ const filteredEvents = computed(() => {
     const eventDate = event.date ? new Date(event.date) : null;
     const start = startDate.value ? new Date(startDate.value) : null;
     const end = endDate.value ? new Date(endDate.value) : null;
+
+    // Set time for start date to 00:00 (start of the day)
+    if (start) {
+      start.setHours(0, 0, 0, 0);
+    }
+
+    // Set time for end date to 23:59 (end of the day)
+    if (end) {
+      end.setHours(23, 59, 59, 999);
+    }
+
+    if ((start > end || end < start) && (start && end)){
+      console.error('Start date must be smaller than the end date');
+      errorMessage.value = 'Please select a start date smaller than the end date';
+      snackbarError.value = true;
+      return;
+    }
 
     let dateMatch = true; // default: match all if no range
     if (start && end && eventDate) {
@@ -103,12 +126,20 @@ const nextPage = () => {
   if (currentPage.value * eventsPerPage < filteredEvents.value.length) {
     currentPage.value++;
   }
+  setTimeout(() => {
+    isLoading.value = false; // Set loading to false after a short delay
+    console.log("Loading finished."); // Check loading state
+  }, 500);  // Delay in milliseconds (500ms = 0.5s)
 };
 
 const prevPage = () => {
   if (currentPage.value > 1) {
     currentPage.value--;
   }
+  setTimeout(() => {
+    isLoading.value = false; // Set loading to false after a short delay
+    console.log("Loading finished."); // Check loading state
+  }, 500);  // Delay in milliseconds (500ms = 0.5s)
 };
 
 const joinEvent = async (eventId: number) => {
@@ -167,7 +198,15 @@ onMounted(fetchEvents);
       <v-toolbar-title>Events</v-toolbar-title>
     </v-toolbar>
 
-    <v-row justify="center">
+    <!-- Loading State -->
+    <v-row v-if="isLoading" justify="center">
+      <v-col cols="12" class="text-center">
+        <v-progress-circular indeterminate color="primary"></v-progress-circular>
+        <p>Loading Events...</p>
+      </v-col>
+    </v-row>
+
+    <v-row v-else justify="center">
       <v-col cols="12" md="10">
         <v-card class="pa-5">
           <v-container>
@@ -262,8 +301,8 @@ onMounted(fetchEvents);
             <!-- Pagination Controls -->
             <v-row justify="center" class="mt-5">
               <v-col cols="auto">
-                <v-btn @click="prevPage" :disabled="currentPage === 1">Previous</v-btn>
-                <v-btn @click="nextPage" :disabled="currentPage * eventsPerPage >= filteredEvents.length">Next</v-btn>
+                <v-btn @click="isLoading = true;prevPage" :disabled="currentPage === 1">Previous</v-btn>
+                <v-btn @click="isLoading = true;nextPage" :disabled="currentPage * eventsPerPage >= filteredEvents.length">Next</v-btn>
               </v-col>
             </v-row>
             <!-- No Results -->
