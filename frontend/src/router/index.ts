@@ -147,8 +147,18 @@ const routes: RouteRecordRaw[] = [
         children: [
             {
                 path: '',
-                name: 'Events',
-                component: () => import('@/views/events/Events.vue'),
+                name: 'EventsView',
+                component: () => import('@/views/events/EventsView.vue'),
+            },
+            {
+                path: 'admin',
+                name: 'EventsAdmin',
+                component: () => import('@/views/events/EventsAdmin.vue'),
+            },
+            {
+                path: 'joined',
+                name: 'JoinedEvents',
+                component: () => import('@/views/events/JoinedEvents.vue'),
             },
             {
                 path: 'new',
@@ -264,6 +274,12 @@ const routes: RouteRecordRaw[] = [
                 component: () => import('@/views/projects/ProjectView.vue')
             },
         ],
+    },
+    // **404 Catch-All Route** (Must be the last route)
+    {
+        path: '/:pathMatch(.*)*', // Catch all paths that do not match
+        name: 'NotFound',
+        component: () => import('@/views/404.vue'),
     },
 ];
 

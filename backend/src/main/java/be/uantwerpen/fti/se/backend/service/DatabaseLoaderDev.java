@@ -105,7 +105,7 @@ public class DatabaseLoaderDev {
         Set<User> participants = new HashSet<>();
         participants.add(u1);
         participants.add(u2);
-        Event test_event = new Event("test","this is a test event",LocalDateTime.of(2025, 3, 16, 10,30), 60, "Antwerp","Event_test_picture.jpg", participants);
+        Event test_event = new Event("test_event","this is a test event",LocalDateTime.of(2025, 3, 16, 10,30), 60, "Antwerp","Event_test_picture.jpg", participants);
         eventRepository.save(test_event);
 
         Set<User> contributors = new HashSet<>(){{add(u1);add(admin);}};

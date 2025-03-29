@@ -30,7 +30,10 @@
           <v-btn size="small" :to="'users/editUser/' + user.id">
             <v-icon icon="mdi-pencil"></v-icon>
           </v-btn>
-          <v-btn size="small" @click="deleteUser(user.id)">
+          <v-btn
+              v-if="!(user.firstName === 'Admin')"
+              size="small"
+              @click="deleteUser(user.id)">
             <v-icon icon="mdi-delete"></v-icon>
           </v-btn>
         </td>
