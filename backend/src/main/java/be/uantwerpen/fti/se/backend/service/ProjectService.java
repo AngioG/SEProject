@@ -18,7 +18,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -84,7 +83,6 @@ public class ProjectService
         group.setPermissions(permissions);
 
         // Add All contributors to group and the other way
-        // TODO : add group to admin and other way
         List<User> users = getContributors(project);
         for (User u : users)
         {
