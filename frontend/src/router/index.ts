@@ -109,9 +109,19 @@ const routes: RouteRecordRaw[] = [
                     },
                 ],
             },
+            {
+                path: 'tags',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'AdminTagsManagement',
+                        component: () => import('@/views/products/TagsManagement.vue'),
+                    },
+                ],
+            },
         ],
     },
-
     // Products (public)
     {
         path: '/products',
@@ -121,7 +131,12 @@ const routes: RouteRecordRaw[] = [
                 path: '',
                 name: 'UserProductList',
                 component: () => import('@/views/products/ProductList.vue'),
-            },
+            },  
+            {
+                path: 'checkout',
+                name: 'Products checkout',
+                component: () => import('@/views/products/Checkout.vue'),
+            }
         ],
     },
 
@@ -184,6 +199,32 @@ const routes: RouteRecordRaw[] = [
                         path: 'password',
                         name: 'ChangePassword',
                         component: () => import('@/views/users/Edit/ChangePassword.vue'),
+                    },
+                    {
+                        path: 'addCoins',
+                        component: () => import('@/layout/DefaultLink.vue'),
+                        children: [
+                            {
+                                path: '',
+                                name: 'add imaginecoins',
+                                component: () => import('@/views/users/Edit/AddCoins.vue')
+                            },
+                            {
+                                path: 'success',
+                                name: 'paypal success',
+                                component: () => import('@/views/users/Edit/paypal/Success.vue')
+                            },
+                            {
+                                path: 'cancelled',
+                                name: 'paypal cancelled',
+                                component: () => import('@/views/users/Edit/paypal/Cancelled.vue')
+                            },
+                            {
+                                path: 'error',
+                                name: 'paypal error',
+                                component: () => import('@/views/users/Edit/paypal/Error.vue')
+                            },
+                        ]
                     },
                 ],
             },
