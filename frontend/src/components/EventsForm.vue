@@ -193,7 +193,7 @@ const saveEvent = async () => {
           <v-btn color="blue" type="submit" :loading="isLoading" :disabled="isLoading">
             {{ isEditing ? 'Update' : 'Create' }}
           </v-btn>
-          <v-btn color="grey" class="ml-3" @click="router.push('/events')">
+          <v-btn color="grey" class="ml-3" @click="router.push('/events/admin')">
             Cancel
           </v-btn>
         </v-row>

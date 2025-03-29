@@ -26,10 +26,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController // Marks this class as a controller that handles HTTP requests for the REST API
@@ -145,7 +142,7 @@ public class EventController {
                 logger.info("User not found!");
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found!");
             }
-            // Get the user and add them to the event's participants
+            // Get the user and remove them from event's participants
             User user = optionalUser.get();
             logger.info("User found");
             eventService.removeParticipant(id, user);
@@ -173,7 +170,7 @@ public class EventController {
 
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body("Event created successfully"); // 201 Created with success message
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
             logger.error("Error creating event: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Failed to create event"); // 400 Bad Request
@@ -189,10 +186,6 @@ public class EventController {
 
             // Fetch the event to get the image filename
             Event event = eventService.getEventById(id);
-            if (event == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body("Event not found"); // 404 Not Found if event doesn't exist
-            }
             // Delete the event from the database
             eventService.deleteEvent(id);
             // Delete the associated image file if it exists
@@ -210,7 +203,13 @@ public class EventController {
 
             return ResponseEntity.ok("Event and associated image deleted successfully"); // 200 OK with success message
 
-        } catch (Exception e) {
+        } catch (NoSuchElementException e){
+            // Handle NoSuchElementException separately to return 404 Not Found
+            logger.error("Event not found: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Event not found"); // 404 Not Found with appropriate message
+        }
+        catch (Exception e) {
             logger.error("Error deleting event: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error deleting event"); // 500 Internal Server Error

@@ -17,6 +17,7 @@ const snackbarSuccess = ref(false);
 const successMessage = ref('');
 const errorMessage = ref(''); // For holding error messages
 const snackbarError = ref(false); // To show the snackbar
+const isLoading = ref(true);
 
 const fetchJoinedEvents = async () => {
   try {
@@ -54,6 +55,11 @@ const fetchJoinedEvents = async () => {
     console.error('Error fetching joined events:', error);
     snackbarError.value = true;
     errorMessage.value = "There was a problem fetching the events, please try again later";
+  } finally {
+    setTimeout(() => {
+      isLoading.value = false; // Set loading to false after a short delay
+      console.log("Loading finished."); // Check loading state
+    }, 500);  // Delay in milliseconds (500ms = 0.5s)
   }
 };
 
@@ -65,10 +71,18 @@ const paginatedEvents = computed(() => {
 
 const nextPage = () => {
   if (currentPage.value * eventsPerPage < events.value.length) currentPage.value++;
+  setTimeout(() => {
+    isLoading.value = false; // Set loading to false after a short delay
+    console.log("Loading finished."); // Check loading state
+  }, 500);  // Delay in milliseconds (500ms = 0.5s)
 };
 
 const prevPage = () => {
   if (currentPage.value > 1) currentPage.value--;
+  setTimeout(() => {
+    isLoading.value = false; // Set loading to false after a short delay
+    console.log("Loading finished."); // Check loading state
+  }, 500);  // Delay in milliseconds (500ms = 0.5s)
 };
 
 const leaveEvent = async (eventId: number) => {
@@ -106,7 +120,15 @@ onMounted(fetchJoinedEvents);
       <v-toolbar-title>Events</v-toolbar-title>
     </v-toolbar>
 
-    <v-row justify="center">
+    <!-- Loading State -->
+    <v-row v-if="isLoading" justify="center">
+      <v-col cols="12" class="text-center">
+        <v-progress-circular indeterminate color="primary"></v-progress-circular>
+        <p>Loading Events...</p>
+      </v-col>
+    </v-row>
+
+    <v-row v-else justify="center">
       <v-col cols="12" md="10">
         <v-card class="pa-5">
           <v-container>
