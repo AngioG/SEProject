@@ -36,9 +36,7 @@ const users = ref<Array<User>>();
 const isLoading = ref(false); // Prevent multiple submissions
 // Error message state
 const errorMessage = ref(''); // For holding error messages
-const snackbarError = ref(false); // To show the snackbar
-const snackbarSuccess = ref(false); // To show the snackbar
-const successMessage = ref(''); // For holding error messages
+const snackbarVisible = ref(false); // To show the snackbar
 
 // Fetch event details and users on component mount
 onMounted(async () => {
@@ -79,7 +77,7 @@ const handleFileUpload = (e: Event) => {
 // Show error in a Snackbar
 const showError = (message: string) => {
   errorMessage.value = message;
-  snackbarError.value = true;
+  snackbarVisible.value = true;
 };
 
 // Validate the form data before sending it
@@ -87,10 +85,6 @@ const validateForm = () => {
   if (!event.value.name || !event.value.description || !event.value.date || !event.value.duration || !event.value.location) {
     showError('Please fill in all the required fields (name, description, date, duration, and location).');
     return false;
-  }
-  if(event.value.duration<1){
-    showError('Please fill in a duration greater than 0 (positive numbers)')
-    return false
   }
   return true;
 };
@@ -208,13 +202,9 @@ const saveEvent = async () => {
   </v-container>
 
   <!-- Error Snackbar -->
-  <v-snackbar v-model="snackbarError" timeout="5000" color="red" top>
+  <v-snackbar v-model="snackbarVisible" timeout="5000" color="red" top>
     {{ errorMessage }}
-    <v-btn color="white" text @click="snackbarError = false">Close</v-btn>
-  </v-snackbar>
-  <v-snackbar v-model="snackbarSuccess" color="success" timeout="3000">
-    {{successMessage}}
-    <v-btn color="white" text @click="snackbarSuccess = false">Close</v-btn>
+    <v-btn color="white" text @click="snackbarVisible = false">Close</v-btn>
   </v-snackbar>
 </template>
 

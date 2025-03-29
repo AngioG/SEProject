@@ -4,7 +4,6 @@ import axios from 'axios';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from "@/stores/AuthStore";
 import api from "@/axios"
-import config from "../../../config";
 
 // Access authentication store for authorization headers
 const authStore = useAuthStore();
@@ -19,7 +18,7 @@ const searchQuery = ref('');
 const startDate = ref('');
 const endDate = ref('');
 const currentPage = ref(1); // Track the current page
-const eventsPerPage = 3; // Number of events per page
+const eventsPerPage = 5; // Number of events per page
 const isLoading = ref(true);
 
 // Function to format date into a readable format
@@ -39,14 +38,14 @@ const fetchEvents = async () => {
   try {
     console.log("Start fetching information");
     // Fetch events from API with authorization headers
-    const response = await api.get( config["API_URL"] + '/events', { headers: authStore.authHeader() });
+    const response = await api.get('/events', { headers: authStore.authHeader() });
     events.value = response.data;
 
     // Loop through events and fetch corresponding images if available
     for (let event of events.value) {
       if (event.coverPictureURL) {
         try {
-          const imageResponse = await api.get(config["API_URL"] +
+          const imageResponse = await api.get(
               `/images/${event.coverPictureURL}`,
               {
                 headers: authStore.authHeader(), // Include authorization header
@@ -78,7 +77,7 @@ const fetchEvents = async () => {
 const deleteEvent = async (eventId: number) => {
   if (!confirm("Are you sure you want to delete this event?")) return;
   try {
-    await api.delete( config["API_URL"]+`/events/${eventId}`, { headers: authStore.authHeader() });
+    await api.delete(`/events/${eventId}`, { headers: authStore.authHeader() });
     await fetchEvents(); // Refresh event list after deletion
   } catch (error) {
     console.error('Error deleting event:', error);
@@ -91,11 +90,10 @@ const deleteEvent = async (eventId: number) => {
 const editEvent = (eventId: number) => {
   router.push({ name: 'EditEvent', params: { id: eventId } });
 };
-// Computed Filter: Name + Date Range
+// ✅ Computed Filter: Name + Date Range
 const filteredEvents = computed(() => {
   const nameQuery = searchQuery.value.trim().toLowerCase();
 
-  // Filter the entire list of events (not just the paginated ones)
   return events.value.filter(event => {
     const nameMatch = event.name.toLowerCase().includes(nameQuery);
 
@@ -118,7 +116,7 @@ const filteredEvents = computed(() => {
       console.error('Start date must be smaller than the end date');
       errorMessage.value = 'Please select a start date smaller than the end date';
       snackbarVisible.value = true;
-      return false;
+      return;
     }
 
     let dateMatch = true; // default: match all if no range
@@ -133,7 +131,7 @@ const filteredEvents = computed(() => {
     return nameMatch && dateMatch;
   });
 });
-// Paginate filtered events
+// 📝 Paginate filtered events
 const paginatedEvents = computed(() => {
   const start = (currentPage.value - 1) * eventsPerPage;
   const end = currentPage.value * eventsPerPage;
@@ -142,7 +140,6 @@ const paginatedEvents = computed(() => {
 
 // Handlers for changing pages
 const nextPage = () => {
-  isLoading.value = true;
   if (currentPage.value * eventsPerPage < filteredEvents.value.length) {
     currentPage.value++;
   }
@@ -153,7 +150,6 @@ const nextPage = () => {
 };
 
 const prevPage = () => {
-  isLoading.value = true;
   if (currentPage.value > 1) {
     currentPage.value--;
   }
@@ -188,7 +184,7 @@ onMounted(fetchEvents);
       <v-col cols="12" md="10">
         <v-card class="pa-5">
           <v-container>
-            <!-- Search by Name -->
+            <!-- 🔎 Search by Name -->
             <v-text-field
                 v-model="searchQuery"
                 label="Search events by name"
@@ -198,7 +194,7 @@ onMounted(fetchEvents);
                 class="mb-5"
             ></v-text-field>
 
-            <!-- Search by Date Range -->
+            <!-- 📅 Search by Date Range -->
             <v-row class="mb-5">
               <v-col cols="12" md="6">
                 <v-text-field
@@ -221,7 +217,7 @@ onMounted(fetchEvents);
                 ></v-text-field>
               </v-col>
             </v-row>
-            <!--  Filtered and Paginated Events -->
+            <!-- 📝 Filtered and Paginated Events -->
             <v-row v-for="(event, index) in paginatedEvents" :key="index" class="event-row">
               <!-- First row: Event Details -->
               <v-col cols="8">
@@ -261,8 +257,8 @@ onMounted(fetchEvents);
             <!-- Pagination Controls -->
             <v-row justify="center" class="mt-5">
               <v-col cols="auto">
-                <v-btn @click="prevPage" :disabled="currentPage === 1">Previous</v-btn>
-                <v-btn @click="nextPage" :disabled="currentPage * eventsPerPage >= filteredEvents.length">Next</v-btn>
+                <v-btn @click="isLoading = true; prevPage" :disabled="currentPage === 1">Previous</v-btn>
+                <v-btn @click="isLoading = true; nextPage" :disabled="currentPage * eventsPerPage >= filteredEvents.length">Next</v-btn>
               </v-col>
             </v-row>
             <!-- No Results -->

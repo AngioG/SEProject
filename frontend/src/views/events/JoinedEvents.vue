@@ -26,7 +26,7 @@ const fetchJoinedEvents = async () => {
     });
     loggedInUser.value = userResponse.data;
 
-    const response = await api.get(config["API_URL"] +'/events', {
+    const response = await api.get('/events', {
       headers: authStore.authHeader()
     });
 
@@ -39,7 +39,7 @@ const fetchJoinedEvents = async () => {
     for (let event of events.value) {
       if (event.coverPictureURL) {
         try {
-          const imageResponse = await api.get(config["API_URL"] +`/images/${event.coverPictureURL}`, {
+          const imageResponse = await api.get(`/images/${event.coverPictureURL}`, {
             headers: authStore.authHeader(),
             responseType: "blob",
           });
@@ -87,7 +87,7 @@ const prevPage = () => {
 
 const leaveEvent = async (eventId: number) => {
   try {
-    await api.put(config["API_URL"] +`/events/leave/${eventId}`, loggedInUser.value, {
+    await api.put(`/events/leave/${eventId}`, loggedInUser.value, {
       headers: authStore.authHeader()
     });
     successMessage.value = "Successfully left the event!";

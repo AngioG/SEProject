@@ -1,13 +1,9 @@
 package be.uantwerpen.fti.se.backend.model.users;
 
-import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
-import be.uantwerpen.fti.se.backend.model.products.ShoppingList;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -36,15 +32,11 @@ public class User {
     @Column
     private String firstName;
 
-    @JsonIgnore
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private ShoppingList shoppingList;
-
     @Column
     private String lastName;
 
     @Column
-    private double imagineCoinBalance;
+    private int imagineCoinBalance;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -62,6 +54,7 @@ public class User {
         this.groups = new HashSet<Group>();
         this.imagineCoinBalance = 0; //A user always starts with an imagine coin balance of 0
     }
+
     public User() {
         this(User.DEFAULT_EMAIL, User.DEFAULT_PASSWORD, User.DEFAULT_FIRSTNAME, User.DEFAULT_LASTNAME);
     }
@@ -72,16 +65,5 @@ public class User {
 
     public void addGroup(Group group) {
         groups.add(group);
-    }
-
-    public void addCoins(int amount) {
-        this.imagineCoinBalance += amount;
-    }
-
-    public void removeCoins(double amount) throws InsufficientCoinsException {
-        if (this.imagineCoinBalance - amount < 0) {
-            throw new InsufficientCoinsException();
-        }
-        this.imagineCoinBalance -= amount;
     }
 }

@@ -1,35 +1,45 @@
 <script setup lang="ts">
-import {useRoute, useRouter} from "vue-router";
-import {ref} from "vue";
-import {Project} from "@/models/Project.js";
+import { useRoute, useRouter } from "vue-router";
+import { ref } from "vue";
+import { Project } from "@/models/Project.js";
 import axios from "axios";
 import config from "../../../config.js";
-import {useAuthStore} from "@/stores/AuthStore";
-import {PermissionStore} from "@/stores/PermissionStore";
+import { useAuthStore } from "@/stores/AuthStore";
 
 const route = useRoute();
-const project = ref<Project>(new Project(0, '', '', '', ''))
+const project = ref<Project>(new Project(0, '', '', '', ''));
 const authStore = useAuthStore();
 const router = useRouter();
-const permissionStore = PermissionStore()
 
+// Error handling state
+const showError = ref<boolean>(false);
+const errorMessage = ref<string>("");
 
-
-async function init()
-{
-  await axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
-      .then((response) => {
-        project.value = response.data;
-      }).catch((error) => {
-        router.back()
-      })
-
+async function init() {
+  try {
+    const response = await axios.get(config["API_URL"] + "/projects/" + route.params.id, { headers: authStore.authHeader() });
+    project.value = response.data;
+  } catch (error) {
+    showError.value = true;
+    errorMessage.value = error.response?.data?.message || "Failed to fetch project data.";
+  }
 }
-init();
 
+init();
 </script>
 
 <template>
+  <!-- Error alert if fetching fails -->
+  <v-alert
+      v-model="showError"
+      border="start"
+      variant="tonal"
+      closable
+      close-label="Close Alert"
+      color="error"
+      :title="errorMessage"
+  ></v-alert>
+
   <v-container>
     <v-card class="pa-5">
       <v-card-title class="d-flex justify-space-between align-center">
@@ -53,7 +63,7 @@ init();
 
         <v-sheet class="pa-3" elevation="2">
           <h3 class="text-h6">Contributors</h3>
-          <v-chip v-for="user in project.contributors" :key="user" class="ma-1" color="green lighten-2" text-color="white">
+          <v-chip v-for="user in project.contributors" :key="user.id" class="ma-1" color="green lighten-2" text-color="white">
             {{ user.firstName }} {{ user.lastName }}
           </v-chip>
         </v-sheet>
@@ -61,14 +71,12 @@ init();
     </v-card>
 
     <v-btn
-    color="primary"
-    class="mt-4"
-    :to="'/projects/myProjects'"
+        color="primary"
+        class="mt-4"
+        :to="'/projects/myProjects'"
     >BACK</v-btn>
   </v-container>
 </template>
 
-
 <style scoped>
-
 </style>
