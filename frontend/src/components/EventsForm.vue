@@ -86,6 +86,9 @@ const validateForm = () => {
     showError('Please fill in all the required fields (name, description, date, duration, and location).');
     return false;
   }
+  if (event.value.duration<1){
+    showError("Please select a duration larger than 0 (positive numbers)")
+  }
   return true;
 };
 
