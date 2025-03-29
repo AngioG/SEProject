@@ -90,7 +90,7 @@ public class EventControllerTest {
     void testGetAllEvents() throws Exception {
         when(eventService.getAllEvents()).thenReturn(List.of(event));
 
-        mockMvc.perform(get("/api/events")).andExpect(status().isOk());
+        mockMvc.perform(get("/events")).andExpect(status().isOk());
     }
 
     @Test
@@ -105,7 +105,7 @@ public class EventControllerTest {
         when(eventRepository.findById(1L)).thenReturn(Optional.ofNullable(event));
         when(eventService.updateEventInformation(any(Event.class), any(EventEditDto.class))).thenReturn(event);
 
-        mockMvc.perform(put("/api/events/1")
+        mockMvc.perform(put("/events/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(eventEditDto)))
                 .andExpect(status().isOk())
@@ -123,7 +123,7 @@ public class EventControllerTest {
         eventEditDto.setLocation("location");
         when(eventService.updateEventInformation(any(Event.class), any(EventEditDto.class))).thenReturn(event);
 
-        mockMvc.perform(post("/api/events")
+        mockMvc.perform(post("/events")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(eventEditDto)))
                 .andExpect(status().isCreated())
@@ -135,7 +135,7 @@ public class EventControllerTest {
         when(eventService.getEventById(1L)).thenReturn(event);
         when(eventService.deleteEvent(1L)).thenReturn(true);
 
-        mockMvc.perform(delete("/api/events/1"))
+        mockMvc.perform(delete("/events/1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Event and associated image deleted successfully"));
     }
@@ -146,7 +146,7 @@ public class EventControllerTest {
     void testGetEventById_NotFound() throws Exception {
         when(eventService.getEventById(99L)).thenThrow(new NoSuchElementException("Event not found"));
 
-        mockMvc.perform(get("/api/events/99"))
+        mockMvc.perform(get("/events/99"))
                 .andExpect(status().isNotFound());
     }
 
@@ -154,7 +154,7 @@ public class EventControllerTest {
     void testUpdateEvent_NotFound() throws Exception {
         when(eventService.getEventById(99L)).thenThrow(new NoSuchElementException());
 
-        mockMvc.perform(put("/api/events/99")
+        mockMvc.perform(put("/events/99")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new EventEditDto())))
                 .andExpect(status().isNotFound())
@@ -168,7 +168,7 @@ public class EventControllerTest {
 
         when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(put("/api/events/join/1")
+        mockMvc.perform(put("/events/join/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(userGetDto)))
                 .andExpect(status().isNotFound())
@@ -182,7 +182,7 @@ public class EventControllerTest {
 
         when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(put("/api/events/leave/1")
+        mockMvc.perform(put("/events/leave/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(userGetDto)))
                 .andExpect(status().isNotFound())
@@ -193,7 +193,7 @@ public class EventControllerTest {
     void testDeleteEvent_EventNotFound() throws Exception {
         when(eventService.getEventById(999L)).thenReturn(null);
 
-        mockMvc.perform(delete("/api/events/999"))
+        mockMvc.perform(delete("/events/999"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string("Event not found"));
     }
@@ -203,7 +203,7 @@ public class EventControllerTest {
         when(eventService.updateEventInformation(any(Event.class), any(EventEditDto.class)))
                 .thenThrow(new RuntimeException("Failed to create"));
 
-        mockMvc.perform(post("/api/events")
+        mockMvc.perform(post("/events")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new EventEditDto())))
                 .andExpect(status().isBadRequest())
@@ -217,7 +217,7 @@ public class EventControllerTest {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         doThrow(new RuntimeException("Fail")).when(eventService).addParticipant(1L, user);
 
-        mockMvc.perform(put("/api/events/join/1")
+        mockMvc.perform(put("/events/join/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(userGetDto)))
                 .andExpect(status().isInternalServerError())
@@ -231,7 +231,7 @@ public class EventControllerTest {
     void testValidationErrorHandling() throws Exception {
         // Force a validation exception handler
         String invalidJson = "{ \"invalidField\": \"invalid\" }";
-        mockMvc.perform(post("/api/events")
+        mockMvc.perform(post("/events")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidJson))
                 .andExpect(status().isBadRequest());
