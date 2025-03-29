@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
+import java.util.logging.Logger;
 
 @RestController
 @RequestMapping("/auth")
@@ -22,8 +23,12 @@ public class AuthController {
     @Autowired private JWTUtil jwtUtil;
     @Autowired private AuthenticationManager authManager;
 
+    Logger logger = Logger.getLogger(EventController.class.getName());
+
+
     @PostMapping("/login")
     public Map<String, String> loginHandler(@RequestBody UserLoginDTO body){
+        logger.info("POST: /login");
         try {
             UsernamePasswordAuthenticationToken authInputToken =
                     new UsernamePasswordAuthenticationToken(body.getEmail(), body.getPassword());
