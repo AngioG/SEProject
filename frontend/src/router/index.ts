@@ -244,15 +244,15 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/layout/Default.vue'),
         children: [
             {
-                path: 'myProjects',
-                name: 'My Projects',
-                component: () => import('@/views/projects/Projects.vue')
-            },
-            {
-                path: 'allProjects',
+                path: '',
                 name: 'All Projects',
                 component: () => import('@/views/projects/Projects.vue')
             },
+            // {
+            //     path: 'allProjects',
+            //     name: 'All Projects',
+            //     component: () => import('@/views/projects/Projects.vue')
+            // },
             {
                 path:'edit/:id',
                 name: 'Edit Projects',

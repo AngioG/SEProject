@@ -112,6 +112,30 @@ public class DatabaseLoaderDev {
         Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
         projectService.createProject(testProject);
 
+        contributors = new HashSet<>(){{add(u1);}};
+        Project draftProject = new Project("Smart Solar Inverter",
+                "Designing a smart inverter system for solar energy applications with real-time monitoring and fault detection.",
+                Status.Draft, contributors);
+        projectService.createProject(draftProject);
+
+        contributors = new HashSet<>(){{add(u2); add(admin);}};
+        Project completedProject = new Project("Wireless Power Transfer for Medical Devices",
+                "Researching and developing wireless power transfer systems for implantable medical devices to improve patient care.",
+                Status.On_hold, contributors);
+        projectService.createProject(completedProject);
+
+        contributors = new HashSet<>(){{add(u1); add(u2);}};
+        Project canceledProject = new Project("Smart Home Automation with IoT",
+                "Designing a smart home system using IoT sensors for energy efficiency, security, and automation.",
+                Status.Canceled, contributors);
+        projectService.createProject(canceledProject);
+
+        contributors = new HashSet<>(){{add(u1); add(u2); add(admin);}};
+        Project johnDieterAdminProject = new Project("Next-Generation Battery Technology",
+                "Developing high-performance, long-lasting battery technology for electric vehicles and renewable energy storage.",
+                Status.Completed, contributors);
+        projectService.createProject(johnDieterAdminProject);
+
         Tag t1 = new Tag("Electronics", "#FF5733");
         Tag t2 = new Tag("Wearable", "#3498DB");
         Tag t3 = new Tag("Computing", "#2ECC71");

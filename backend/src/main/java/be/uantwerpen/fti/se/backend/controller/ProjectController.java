@@ -27,21 +27,19 @@ public class ProjectController
         projectService.createProject(project);
     }
 
-    @GetMapping("/allProjects")
-    @PreAuthorize("hasAuthority('manage_projects')")
+    @GetMapping()
     public Iterable<Project> getAllProjects()
     {
         return projectRepository.findAll();
     }
 
-    @GetMapping("/myProjects")
-    public Iterable<Project> getMyProjects()
+    @GetMapping("/user/{id}")
+    public Iterable<Project> getMyProjects(@PathVariable long id)
     {
-        return projectService.getMyProjects();
+        return projectService.getMyProjects(id);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("@projectService.hasAccessToProject(#id)")
     public Project getProject(@PathVariable long id)
     {
         return projectRepository.findById(id)

@@ -9,7 +9,7 @@
         <v-icon>mdi-currency-usd</v-icon>
         PRODUCTS
       </v-btn>
-      <v-btn style="height: inherit" href="/projects/myProjects" v-if="authStore.isLoggedIn">
+      <v-btn style="height: inherit" href="/projects" v-if="authStore.isLoggedIn">
         <v-icon icon="mdi-application"></v-icon>
         PROJECTS
       </v-btn>

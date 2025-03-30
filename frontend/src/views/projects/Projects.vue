@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
-import {Project} from "@/models/Project.js";
-import {ref} from "vue";
+import {Project, Status} from "@/models/Project.js";
+import {computed, onMounted, ref} from "vue";
 import axios from "axios";
 import config from "../../../config";
 import {useAuthStore} from "@/stores/AuthStore";
@@ -19,26 +19,57 @@ const route = useRoute();
 const isAdmin = ref<boolean>(false);
 const permissionStore = PermissionStore()
 
-
+const showMyProjects = ref<boolean>(false);
+const myProjects = ref<Array<Project>>([])
 
 async function initData()
 {
   if(permissionStore.hasPermission('manage_projects'))
     isAdmin.value = true
 
-  const res = await axios.get(config["API_URL"] + route.fullPath, {headers: authStore.authHeader()});
+  const res = await axios.get(config["API_URL"] + '/projects', {headers: authStore.authHeader()});
   if(res && res.data)
   {
     projects.value = res.data;
-    console.log(projects.value)
   }
   else
   {
     projects.value = [];
     console.log("No data returned from API: " + res.status)
   }
+
+  const my = await axios.get(config["API_URL"] + '/projects/user/' + permissionStore.UserID, {headers: authStore.authHeader()});
+  if(my && my.data)
+  {
+    myProjects.value = my.data;
+  }
+  else
+  {
+    myProjects.value = [];
+    console.log("No data returned from API: " + my.status)
+  }
 }
-initData();
+onMounted(() => {
+  initData();
+})
+
+function getStatusColor(status: Status): string
+{
+  switch (status) {
+    case Status.Draft:
+      return "grey"; // Draft projects in grey
+    case Status.Active:
+      return "blue"; // Active projects in blue
+    case Status.Completed:
+      return "green"; // Completed projects in green
+    case Status.Canceled:
+      return "red"; // Canceled projects in red
+    case Status.On_hold:
+      return "orange"; // On-hold projects in orange
+    default:
+      return "black"; // Fallback color
+  }
+}
 
 function deleteProject(id: number | undefined) {
   if(!id) {
@@ -71,63 +102,85 @@ function deleteProject(id: number | undefined) {
       :title="errorMessage"
   ></v-alert>
   <div class="pa-5">
-    <div class="d-flex justify-space-between">
-      <h2>Projects</h2>
-      <v-btn
+    <v-toolbar color="primary">
+      <v-icon icon="mdi-application" style="margin-left:2%"></v-icon>
+      <v-toolbar-title v-if="isAdmin">Project Management</v-toolbar-title>
+      <v-toolbar-title v-if="!isAdmin">Projects</v-toolbar-title>
+      <v-btn icon="mdi-plus"
           v-if="isAdmin"
-          color="primary"
           :to="'/projects/edit/new'"
-      > Create Project
-      </v-btn>
+      ></v-btn>
+    </v-toolbar>
+    <div>
+      <v-sheet elevation="1"  class="pl-3 mb-4 ml-2 mr-2 ">
+        <v-switch
+            v-model="showMyProjects"
+            hide-details
+            color="primary"
+            :label="`My Projects`"
+        ></v-switch>
+      </v-sheet>
     </div>
+    <v-container class="pa-0 mt-0" >
+      <v-row>
+        <v-col
+            v-for="project in showMyProjects ? myProjects : projects"
+            :key="project.id"
+            cols="12" sm="6" md="4"
+        >
+          <v-card
+              outlined
+              class="pa-2 d-flex flex-column justify-space-between elevation-2 hover:elevation-4"
+              :style="{ backgroundColor: '#f9f9f9', borderRadius: '10px' }"
+          >
+            <v-card-title class="text-h6 font-weight-bold">
+              {{ project.name }}
+            </v-card-title>
 
-    <p v-if="!isAdmin">Here is a list of your projects:</p>
-    <p v-if="isAdmin">Here is a list of all projects:</p>
+            <v-card-subtitle class="d-flex justify-space-between align-center">
+              <v-chip
+                  class="mb-3 rounded-lg font-weight-bold"
+                  :color="getStatusColor(project.status)"
+              >
+                {{ project.status }}
+              </v-chip>
 
-    <v-table>
-      <thead>
-      <tr>
-        <th class="text-left">ID</th>
-        <th class="text-left">NAME</th>
-        <th class="text-left">STATUS</th>
-        <th class="text-right">EDIT</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr
-          v-for="project in projects"
-          :key="project.id"
-      >
-        <td>{{ project.id }}</td>
-        <td>{{ project.name }}</td>
-        <td>{{ project.status }}</td>
-        <td class="text-right">
-          <v-btn
-              class="ml-1 ml-xs-0"
-              color="primary"
-              icon="mdi-eye-outline"
-              size="x-small"
-              :to="'/projects/' + project.id"
-          ></v-btn>
-          <v-btn
-              class="ml-1 ml-xs-0"
-              color="primary"
-              icon="mdi-pencil"
-              size="x-small"
-              :to="'/projects/edit/' + project.id"
-          ></v-btn>
-          <v-btn
-              class="ml-1 ml-xs-0"
-              color="error"
-              icon="mdi-delete"
-              size="x-small"
-              v-if="isAdmin"
-              @click="deleteDialog = true; deleteProjectId = project.id"
-          ></v-btn>
-        </td>
-      </tr>
-      </tbody>
-    </v-table>
+              <div>
+                <v-btn
+                    icon="mdi-eye-outline"
+                    color="primary"
+                    :to="'/projects/' + project.id"
+                    size="x-small"
+                    class="mx-1"
+                ></v-btn>
+
+                <v-btn
+                    icon="mdi-pencil"
+                    color="primary"
+                    v-if="permissionStore.hasPermission('project_'+project.name) || isAdmin"
+                    :to="'/projects/edit/' + project.id"
+                    size="x-small"
+                    class="mx-1"
+                ></v-btn>
+
+                <v-btn
+                    icon="mdi-delete"
+                    color="error"
+                    v-if="isAdmin"
+                    @click="deleteDialog = true; deleteProjectId = project.id"
+                    size="x-small"
+                    class="mx-1"
+                ></v-btn>
+              </div>
+            </v-card-subtitle>
+          </v-card>
+        </v-col>
+      </v-row>
+    </v-container>
+
+
+
+
 
     <v-dialog
         v-model="deleteDialog"
