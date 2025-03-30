@@ -98,6 +98,11 @@ public class UserController {
     @PreAuthorize("hasAuthority('manage_users')")
     public void deleteUser(@PathVariable Long id) {
         logger.info("DELETE: /users/{}", id);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if ("Admin".equalsIgnoreCase(user.getFirstName())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot delete the admin user");
+        }
         userService.removeUserById(id);
     }
 

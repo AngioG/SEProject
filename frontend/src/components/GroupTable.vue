@@ -23,7 +23,10 @@
           <td>{{ group.name }}</td>
           <td class="text-right"
               v-if="this.permissionStore.hasPermission('manage_groups')">
-            <v-btn size="small" @click="deleteGroup(group.id)">
+            <v-btn
+                v-if="!(group.name === 'Admins')"
+                size="small"
+                @click="deleteGroup(group.id)">
               <v-icon icon="mdi-delete"></v-icon>
             </v-btn>
             <v-btn size="small" :to="'groups/editgroup/' + group.id">
