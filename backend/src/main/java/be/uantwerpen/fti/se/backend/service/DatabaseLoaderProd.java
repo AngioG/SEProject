@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 @Service
 @Profile("PROD")
@@ -67,21 +68,20 @@ public class DatabaseLoaderProd {
         }
 
         if(userRepository.count() == 0) {
-            User u1 = new User("john.doe@uantwerpen.be", passwordEncoder.encode("password"), "Jhon", "Doe");
+            User u1 = new User("john.doe@uantwerpen.be", passwordEncoder.encode("password"), "John", "Doe");
             userRepository.save(u1);
-            User u2 = new User("dieter.balemans@uantwerpen.be", passwordEncoder.encode("password"), "Dieter", "Balemans");
-            userRepository.save(u2);
-            User admin = new User("admin", passwordEncoder.encode("admin"), "Admin", "Admin");
-            admin.setGroups(((List<Group>) groupRepository.findAll()).stream().collect(Collectors.toSet()));
+
+            User admin = new User("admin@uantwerpen.be", passwordEncoder.encode("admin"), "Admin", "Admin");
+            admin.setGroups(StreamSupport.stream(groupRepository.findAll().spliterator(), false).collect(Collectors.toSet()));
             userRepository.save(admin);
 
             Set<User> participants = new HashSet<>();
             participants.add(u1);
-            participants.add(u2);
-            Event test_event = new Event("test_event","this is a test event",LocalDateTime.of(2025, 3, 16, 10,30), 60, "Antwerp","Event_test_picture.jpg", participants);
+            participants.add(admin);
+            Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30), 60, "Antwerp", "Event_test_picture.jpg", participants);
             eventRepository.save(test_event);
 
-            Set<User> contributors = new HashSet<>(){{add(u1);add(admin);}};
+            Set<User> contributors = new HashSet<>(Arrays.asList(u1, admin));
             Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
             projectService.createProject(testProject);
         }
