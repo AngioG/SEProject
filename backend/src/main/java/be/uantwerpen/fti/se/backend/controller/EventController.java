@@ -122,7 +122,7 @@ public class EventController {
             logger.info("Added the participant");
             // Return a success message and HTTP status 200 (OK)
             return ResponseEntity.status(HttpStatus.OK).body("User successfully joined the event");
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             // Log the error for debugging purposes
             logger.error("Error joining event: " + e.getMessage(), e);
             // Return a 500 status with a generic error message
@@ -149,7 +149,7 @@ public class EventController {
             logger.info("removed the participant");
             // Return a success message and HTTP status 200 (OK)
             return ResponseEntity.status(HttpStatus.OK).body("User successfully left the event");
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             // Log the error for debugging purposes
             logger.error("Error joining event: " + e.getMessage(), e);
             // Return a 500 status with a generic error message
@@ -170,7 +170,7 @@ public class EventController {
 
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body("Event created successfully"); // 201 Created with success message
-        } catch (IllegalArgumentException e) {
+        } catch (RuntimeException e) {
             logger.error("Error creating event: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Failed to create event"); // 400 Bad Request
@@ -186,6 +186,9 @@ public class EventController {
 
             // Fetch the event to get the image filename
             Event event = eventService.getEventById(id);
+            if(event == null){
+                throw new NoSuchElementException("There is no event matching the given id.");
+            }
             // Delete the event from the database
             eventService.deleteEvent(id);
             // Delete the associated image file if it exists
