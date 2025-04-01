@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.controller;
 
+import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,5 +60,19 @@ public class ProductController {
     public ResponseEntity<Double> purchaseProduct(@PathVariable Long id, @RequestParam int quantity) {
         double totalPrice = productService.processPurchase(id, quantity);
         return ResponseEntity.ok(totalPrice);
+    }
+
+    @GetMapping("/{id}/batches")
+    @PreAuthorize("hasAuthority('manage_products')")
+    public ResponseEntity<List<Batch>> getProductBatches(@PathVariable Long id) {
+        Product product = productService.getProductById(id);
+        return ResponseEntity.ok(product.getBatches());
+    }
+
+    @DeleteMapping("/{id}/batches/empty")
+    @PreAuthorize("hasAuthority('manage_products')")
+    public ResponseEntity<?> deleteEmptyBatches(@PathVariable Long id) {
+        productService.deleteEmptyBatches(id);
+        return ResponseEntity.ok().build();
     }
 }

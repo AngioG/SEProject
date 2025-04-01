@@ -18,10 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -90,19 +87,21 @@ public class DatabaseLoaderProd {
         }
 
         if(productRepository.count() == 0) {
-            Product p1 = new Product("Laptop", "Powerful gaming laptop", 1299.99);
-            Product p2 = new Product("Smartphone", "Latest model with AMOLED display", 899.99);
-            Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones", 199.99);
-            productRepository.save(p1);
-            productRepository.save(p2);
-            productRepository.save(p3);
+            Product p1 = new Product("Laptop", "Powerful gaming laptop");
+            Product p2 = new Product("Smartphone", "Latest model with AMOLED display");
+            Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones");
 
             Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10));
             Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5));
             Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2));
-            batchRepository.save(b1);
-            batchRepository.save(b2);
-            batchRepository.save(b3);
+
+            p1.setBatches(List.of(b1));
+            p2.setBatches(List.of(b2));
+            p3.setBatches(List.of(b3));
+
+            productRepository.save(p1);
+            productRepository.save(p2);
+            productRepository.save(p3);
 
             Tag t1 = new Tag("Electronics", "#FF5733");
             Tag t2 = new Tag("Wearable", "#3498DB");

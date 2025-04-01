@@ -21,12 +21,12 @@
                 <v-chip variant="outlined" size="x-small" class="ml-2">x{{ shoppingProduct.quantity }}</v-chip>
               </div>
               <v-chip class="pl-0" variant="plain" size="small">
-                Price/Unit €{{ shoppingProduct.product.price.toFixed(2) }}
+                Price/Unit €{{ productPrices[shoppingProduct.product.id].toFixed(2) }}
               </v-chip>
             </div>
 
             <div>
-              <v-chip variant="text">€{{ (shoppingProduct.quantity * shoppingProduct.product.price).toFixed(2) }}</v-chip>
+              <v-chip variant="text">€{{ (shoppingProduct.quantity * productPrices[shoppingProduct.product.id]).toFixed(2) }}</v-chip>
               <v-btn icon="mdi-delete" rounded="0" variant="tonal" size="small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2"></v-btn>
             </div>
           </div>
@@ -62,12 +62,12 @@
 <script setup lang="ts">
 import axios from "axios";
 import config from "@/../config";
-import {useAuthStore} from "@/stores/AuthStore";
-import {PermissionStore} from "@/stores/PermissionStore.js";
-import {computed, onMounted, ref} from "vue";
-import {User} from "@/models/User.js";
-import {ShoppingList} from "@/models/ShoppingList";
-import {ShoppingListProduct} from "@/models/ShoppingListProduct";
+import { useAuthStore } from "@/stores/AuthStore";
+import { PermissionStore } from "@/stores/PermissionStore.js";
+import { computed, onMounted, ref } from "vue";
+import { User } from "@/models/User.js";
+import { ShoppingList } from "@/models/ShoppingList";
+import { ShoppingListProduct } from "@/models/ShoppingListProduct";
 
 const authStore = useAuthStore();
 const permissionStore = PermissionStore();
@@ -76,10 +76,12 @@ const alertType = ref<"error" | "success" | "info" | "warning" | "">("");
 const message = ref<string>("");
 const currentUser = ref<User>(new User(0, "", "", "", 0));
 const paymentCompleted = ref<boolean>(false);
+const productPrices = ref<Record<number, number>>({});
 
 const totalShoppingListPrice = computed(() => {
   return shoppingList.value.products.reduce((total, item) => {
-    return total + (item.product.price * item.quantity);
+    const price = productPrices.value[item.product.id] || 0;
+    return total + (price * item.quantity);
   }, 0);
 });
 
@@ -102,15 +104,30 @@ async function getUser() {
 
 async function finishCheckout() {
   try {
+    for (const item of shoppingList.value.products) {
+      await axios.post(
+          config["API_URL"] + `/products/${item.product.id}/purchase?quantity=${item.quantity}`,
+          {},
+          { headers: authStore.authHeader() }
+      );
+    }
+
     await axios.post(
         config["API_URL"] + "/users/removeCoins/" + totalShoppingListPrice.value,
         {},
         { headers: authStore.authHeader() }
     );
+
+    await axios.delete(config["API_URL"] + "/shopping-list/removeAll", { headers: authStore.authHeader() });
+
+    await refresh();
+    message.value = "Payment successful";
+    alertType.value = "success";
+    paymentCompleted.value = true;
   } catch (error) {
     if (error.response) {
       if (error.response.status === 400) {
-        message.value = "You do not have enough coins to complete this purchase. Add to your balance and try again.";
+        message.value = error.response.data.message || "Error during checkout";
         alertType.value = "error";
       } else {
         console.error("Unexpected error: ", error.response.data);
@@ -118,19 +135,7 @@ async function finishCheckout() {
     } else {
       console.error("Network or server error: ", error);
     }
-    return;
   }
-
-  try {
-    await axios.delete(config["API_URL"] + "/shopping-list/removeAll", { headers: authStore.authHeader() });
-  } catch (error) {
-    console.error("Error deleting all products: ", error);
-  }
-
-  await refresh();
-  message.value = "Payment successful";
-  alertType.value = "success";
-  paymentCompleted.value = true;
 }
 
 async function fetchShoppingList() {
@@ -139,9 +144,24 @@ async function fetchShoppingList() {
       headers: authStore.authHeader()
     });
     shoppingList.value = response.data;
+    for (const item of shoppingList.value.products) {
+      await fetchProductPrice(item.product.id);
+    }
   } catch (error) {
     console.error("Error fetching shopping list products:", error);
   }
+}
+
+async function fetchProductPrice(productId: number) {
+  await axios
+      .get(config["API_URL"] + `/products/${productId}/price`, { headers: authStore.authHeader() })
+      .then((response) => {
+        productPrices.value[productId] = response.data;
+      })
+      .catch((error) => {
+        console.error(`Error fetching price for product ${productId}:`, error);
+        productPrices.value[productId] = 0;
+      });
 }
 
 async function removeFromShoppingList(product: ShoppingListProduct) {

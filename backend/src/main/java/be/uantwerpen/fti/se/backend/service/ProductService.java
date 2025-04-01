@@ -76,7 +76,9 @@ public class ProductService {
             remaining -= used;
             if (remaining == 0) break;
         }
-        if (remaining > 0) throw new RuntimeException("Not enough stock");
+        if (remaining > 0) {
+            throw new IllegalArgumentException("Not enough stock available. Requested: " + quantity + ", Available: " + (quantity - remaining));
+        }
         return totalPrice;
     }
 
@@ -90,5 +92,13 @@ public class ProductService {
             }
             product.setTags(resolvedTags);
         }
+    }
+
+    public void deleteEmptyBatches(Long productId) {
+        List<Batch> batches = batchRepository.findByProductId(productId);
+        List<Batch> emptyBatches = batches.stream()
+                .filter(batch -> batch.getQuantity() == 0)
+                .toList();
+        batchRepository.deleteAll(emptyBatches);
     }
 }
