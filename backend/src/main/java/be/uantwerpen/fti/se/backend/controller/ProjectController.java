@@ -12,6 +12,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @RestController
@@ -32,15 +34,25 @@ public class ProjectController
     }
 
     @GetMapping()
-    public Iterable<Project> getAllProjects()
+    public Iterable<ProjectDTO> getAllProjects()
     {
-        return projectRepository.findAll();
+        List<ProjectDTO> projects = new ArrayList<>();
+        for (Project project : projectRepository.findAll())
+        {
+            projects.add(new ProjectDTO(project));
+        }
+        return projects;
     }
 
     @GetMapping("/user/{id}")
-    public Iterable<Project> getMyProjects(@PathVariable long id)
+    public Iterable<ProjectDTO> getMyProjects(@PathVariable long id)
     {
-        return projectService.getMyProjects(id);
+        List<ProjectDTO> projects = new ArrayList<>();
+        for (Project project : projectService.getMyProjects(id))
+        {
+            projects.add(new ProjectDTO(project));
+        }
+        return projects;
     }
 
     @GetMapping("/{id}")

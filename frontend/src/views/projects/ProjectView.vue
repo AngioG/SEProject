@@ -13,18 +13,19 @@ const authStore = useAuthStore();
 const router = useRouter();
 const permissionStore = PermissionStore()
 const imageUrl = ref<string | null>(null);
+const isAdmin = ref<boolean>(false);
 
 
 async function init()
 {
+  if(permissionStore.hasPermission('manage_projects'))
+    isAdmin.value = true
+
   await axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
       .then((response) => {
         project.value = response.data;
-        console.log("ew");
         if (project.value.imageName)
         {
-          console.log("testing");
-          console.log(project.value.imageName);
           imageUrl.value = `${config["API_URL"]}/image/${project.value.imageName}`;
         }
       }).catch(() => {
@@ -57,9 +58,9 @@ function getStatusColor(status: Status): string
 <template>
   <v-container>
     <v-card class="pa-5">
-      <v-card-title class="d-flex justify-space-between align-center">
-        <span class="text-h3">{{ project.name }}</span>
-        <v-btn color="secondary" :to="'/projects/edit/' + project.id" v-if="permissionStore.hasPermission('project_' + project.name)">
+      <v-card-title class="d-flex justify-space-between">
+        <span class="pb-2 text-truncate text-h3">{{ project.name }}</span>
+        <v-btn color="secondary" :to="'/projects/edit/' + project.id" v-if="permissionStore.hasPermission('project_' + project.name) || isAdmin">
           Edit Project
         </v-btn>
       </v-card-title>

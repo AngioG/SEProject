@@ -17,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -55,6 +56,8 @@ public class DatabaseLoaderDev {
 
     @Autowired
     private TagRepository tagRepository;
+    @Autowired
+    private ImageService imageService;
 
     public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository) {
         this.userRepository = userRepository;
@@ -99,6 +102,10 @@ public class DatabaseLoaderDev {
         productRepository.save(p1);
         productRepository.save(p2);
         productRepository.save(p3);
+
+        File imagineLabLogo = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/imaginelab_logo.png");
+        byte[] imagineLabBytes = Files.readAllBytes(imagineLabLogo.toPath());
+        imageService.uploadImage(imagineLabLogo.getName(), "image/png", imagineLabBytes);
 
         Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10));
         Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5));

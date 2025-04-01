@@ -28,6 +28,19 @@ public class ImageService
         return imageDataRepository.save(newImage);
     }
 
+    public ImageData uploadImage(String name, String type, byte[] imageData)
+    {
+        if(imageDataRepository.findByName(name).isPresent())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Image already exists");
+
+        ImageData newImage = new ImageData();
+        newImage.setName(name);
+        newImage.setType(type);
+        newImage.setImageData(imageData);
+
+        return imageDataRepository.save(newImage);
+    }
+
     public ImageData getImageData(String name)
     {
         return imageDataRepository.findByName(name)
