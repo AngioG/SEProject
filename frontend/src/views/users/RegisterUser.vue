@@ -60,8 +60,9 @@
           ></v-alert>
         </v-card-text>
         <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn color="primary" @click="register()" :disabled="!isFormValid">Register</v-btn>
+            <v-btn color="primary" to="/login">Login</v-btn>
+            <v-spacer></v-spacer>
+            <v-btn color="primary" @click="register()" :disabled="!isFormValid">Register</v-btn>
         </v-card-actions>
       </v-card>
     </v-container>

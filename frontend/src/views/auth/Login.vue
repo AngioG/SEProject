@@ -37,6 +37,7 @@
           ></v-alert>
         </v-card-text>
         <v-card-actions>
+          <v-btn color="primary" to="/register">Register</v-btn>
           <v-spacer></v-spacer>
           <v-btn color="primary" @click="login()">Login</v-btn>
         </v-card-actions>
