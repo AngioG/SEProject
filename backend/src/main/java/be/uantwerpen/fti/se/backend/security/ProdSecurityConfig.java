@@ -35,6 +35,7 @@ public class ProdSecurityConfig extends SecurityConfig{
         http.authorizeHttpRequests(requests -> {
             requests.requestMatchers("/auth/**").permitAll();
             requests.requestMatchers("/error").anonymous(); // To allow error messages to be shown
+            requests.requestMatchers(("/users/registerNewUser")).anonymous();
             requests.anyRequest().authenticated();
         });
         return super.configure(http);

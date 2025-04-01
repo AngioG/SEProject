@@ -17,7 +17,7 @@
         <v-icon icon="mdi-application"></v-icon>
         EVENTS
       </v-btn>
-      <v-btn style="height: inherit" to="/admin" v-if="permissionStore.isAdmin()">
+      <v-btn style="height: inherit" to="/admin" v-if="permissionStore.isAdmin() && authStore.isLoggedIn">
         <v-icon>mdi-wrench</v-icon>
         ADMIN
       </v-btn>
@@ -47,6 +47,15 @@
       >
         <v-icon style="font-size: x-large">mdi-account</v-icon>
         <p style="font-size: x-large">LOGIN</p>
+      </v-btn>
+      <v-btn
+          v-if="!authStore.isLoggedIn"
+          style="height: inherit;"
+          color="primary"
+          to="/register"
+      >
+        <v-icon style="font-size: x-large">mdi-account-plus</v-icon>
+        <p style="font-size: x-large">REGISTER</p>
       </v-btn>
     </v-app-bar>
     <v-main>

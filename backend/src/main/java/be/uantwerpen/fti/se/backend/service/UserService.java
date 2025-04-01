@@ -8,11 +8,11 @@ import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserRegisterNewDTO;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
 import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
-import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -47,7 +47,32 @@ public class UserService {
     @Autowired private AuthenticationManager authManager;
 
 
-    private final ModelMapper modelmapper = new ModelMapper();
+    public void registerNewUser(UserRegisterNewDTO userRegisterNewDTO) {
+        User newUser = new User();
+
+        if (userRegisterNewDTO.getFirstName() != null) {
+            newUser.setFirstName(userRegisterNewDTO.getFirstName());
+        }
+        if (userRegisterNewDTO.getLastName() != null) {
+            newUser.setLastName(userRegisterNewDTO.getLastName());
+        }
+        if (userRegisterNewDTO.getEmail() != null && !userRegisterNewDTO.getEmail().equals("")) {
+            // Check if email is already in use
+            if (userRepository.findByEmail(userRegisterNewDTO.getEmail()).isPresent()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email already in use");
+            }
+            newUser.setEmail(userRegisterNewDTO.getEmail());
+        }
+
+        if (userRegisterNewDTO.getPassword() != null) {
+            if (!userRegisterNewDTO.getPassword().equals(userRegisterNewDTO.getRepeatPassword())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
+            }
+            newUser.setPassword(passwordEncoder.encode(userRegisterNewDTO.getPassword()));
+        }
+
+        userRepository.save(newUser);
+    }
 
     public User updateUserInformation(User oldUser, UserEditDto newUser) {
         if (newUser.getFirstName() != null) {

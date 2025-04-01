@@ -1,16 +1,10 @@
 package be.uantwerpen.fti.se.backend.controller;
 
 import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
-import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
-import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.users.User;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.*;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
-import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.PermissionService;
 import be.uantwerpen.fti.se.backend.service.UserService;
@@ -88,10 +82,17 @@ public class UserController {
 
     @PutMapping("/new")
     @PreAuthorize("hasAuthority('manage_users')")
-    public void createUser(@RequestBody UserEditDto user) throws ResponseStatusException {
+    public void createUser(@RequestBody UserEditDto user) {
         logger.info("PUT: /users/new");
         User newUser = new User();
         userRepository.save(userService.updateUserInformation(newUser, user));
+    }
+
+    @PutMapping("/registerNewUser")
+    public void registerNewUser(@RequestBody UserRegisterNewDTO userRegisterNewDTO) throws ResponseStatusException {
+        logger.info("PUT: /users/registerNewUser");
+        logger.info("New user: ", userRegisterNewDTO);
+        userService.registerNewUser(userRegisterNewDTO);
     }
 
     @DeleteMapping("/{id}")
