@@ -36,7 +36,7 @@ class EventServiceTest {
                 LocalDateTime.now(),
                 120,
                 "Test Location",
-                "cover.jpg",
+                null,
                 new HashSet<>()
         );
         sampleEvent.setId(1L);
