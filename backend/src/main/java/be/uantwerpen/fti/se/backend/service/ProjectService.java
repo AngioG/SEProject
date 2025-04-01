@@ -18,7 +18,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -34,7 +33,7 @@ public class ProjectService
     @Autowired
     private GroupRepository groupRepository;
 
-    private final String PREFIX_PERMISSION = "project_";
+    private final static String PREFIX = "project_";
 
     @Autowired
     private UserRepository userRepository;
@@ -46,10 +45,11 @@ public class ProjectService
 
         // Fetch the project from the database
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new RuntimeException("Project not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
 
         // Build the required permission string
         String requiredPermission = "project_" + project.getName();
+        String adminPermission = "manage_projects";
 
         // Get user authorities (permissions)
         var userPermissions = auth.getAuthorities().stream()
@@ -57,7 +57,7 @@ public class ProjectService
                 .collect(Collectors.toSet());
 
         // Check if user has the required permission
-        return userPermissions.contains(requiredPermission);
+        return userPermissions.contains(requiredPermission) || userPermissions.contains(adminPermission);
     }
 
     public void createProject(Project project)
@@ -66,11 +66,11 @@ public class ProjectService
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Project name already exists");
 
         // Create a new group
-        Group group = new Group(PREFIX_PERMISSION + project.getName());
+        Group group = new Group(PREFIX + project.getName());
         groupRepository.save(group);
 
         // Add 2 permissions to group: access to project (new) + access to view all users (already exists)
-        Permission groupPermission = new Permission(PREFIX_PERMISSION + project.getName(), "Group permission");
+        Permission groupPermission = new Permission(PREFIX + project.getName(), "Group permission");
         Permission seeUserPermission = permissionRepository.findByName("see_users")
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission not found"));
 
@@ -99,35 +99,31 @@ public class ProjectService
         projectRepository.save(project);
     }
 
-    public Iterable<Project> getMyProjects()
+    public Iterable<Project> getMyProjects(long id)
     {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String email = principal.toString();
-
-        // Find the user by email
-        Optional<User> user = userRepository.findByEmail(email);
-
-        if (user.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
-        return projectRepository.findByContributorId(user.get().getId());
+        return projectRepository.findByContributorId(id);
     }
 
     public void updateProject(long id, Project project)
     {
+        if (projectRepository.existsByName(project.getName())) // Prevents projects with the same name, so permissions are unique
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project name already exists");
+
         Project existingProject = projectRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
 
-        Permission existingPermission = permissionRepository.findByName(PREFIX_PERMISSION + existingProject.getName())
+        Permission existingPermission = permissionRepository.findByName(PREFIX + existingProject.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission not found"));
 
-        Group existingGroup = groupRepository.findByName(PREFIX_PERMISSION + existingProject.getName())
+        Group existingGroup = groupRepository.findByName(PREFIX + existingProject.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
 
         // Change permission name
-        existingPermission.setName(PREFIX_PERMISSION + project.getName());
+        existingPermission.setName(PREFIX + project.getName());
         permissionRepository.save(existingPermission);
 
         // Change group name
-        existingGroup.setName(PREFIX_PERMISSION + project.getName());
+        existingGroup.setName(PREFIX + project.getName());
         groupRepository.save(existingGroup);
 
         // Change project
@@ -146,9 +142,9 @@ public class ProjectService
 
         Project existingProject = projectRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
-        Permission existingPermission = permissionRepository.findByName(PREFIX_PERMISSION + existingProject.getName())
+        Permission existingPermission = permissionRepository.findByName(PREFIX + existingProject.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission not found"));
-        Group existingGroup = groupRepository.findByName(PREFIX_PERMISSION + existingProject.getName())
+        Group existingGroup = groupRepository.findByName(PREFIX + existingProject.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
 
         List<User> users = getContributors(existingProject);

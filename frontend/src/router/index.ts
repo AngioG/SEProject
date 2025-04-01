@@ -1,7 +1,8 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from "@/stores/AuthStore";
 
 const routes: RouteRecordRaw[] = [
+    // Home
     {
         path: '/',
         component: () => import('@/layout/Default.vue'),
@@ -13,6 +14,8 @@ const routes: RouteRecordRaw[] = [
             },
         ],
     },
+
+    // Admin
     {
         path: '/admin',
         component: () => import('@/layout/Default.vue'),
@@ -76,56 +79,101 @@ const routes: RouteRecordRaw[] = [
                                 name: 'add permission',
                                 component: () => import('@/components/GroupAddPermission.vue'),
                             },
-                            
-                        ]
-                    }
+                        ],
+                    },
                 ],
             },
-            
+            {
+                path: 'products',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'AdminProductsManagement',
+                        component: () => import('@/views/products/ProductsManagement.vue'),
+                    },
+                    {
+                        path: 'new',
+                        name: 'AdminAddProduct',
+                        component: () => import('@/views/products/ProductForm.vue'),
+                    },
+                    {
+                        path: ':id/edit',
+                        name: 'AdminEditProduct',
+                        component: () => import('@/views/products/ProductForm.vue'),
+                    },
+                    {
+                        path: ':productId/batches',
+                        name: 'AdminProductBatches',
+                        component: () => import('@/views/products/BatchList.vue'),
+                    },
+                ],
+            },
+            {
+                path: 'tags',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'AdminTagsManagement',
+                        component: () => import('@/views/products/TagsManagement.vue'),
+                    },
+                ],
+            },
         ],
     },
+    // Products (public)
     {
         path: '/products',
         component: () => import('@/layout/Default.vue'),
         children: [
             {
                 path: '',
-                name: 'ProductsManagement',
-                component: () => import('@/views/products/ProductsManagement.vue'),
-            },
+                name: 'UserProductList',
+                component: () => import('@/views/products/ProductList.vue'),
+            },  
             {
-                path: 'new',
-                name: 'AdminAddProduct',
-                component: () => import('@/views/products/ProductForm.vue'),
-            },
-            {
-                path: ':id/edit',
-                name: 'AdminEditProduct',
-                component: () => import('@/views/products/ProductForm.vue'),
-            },
+                path: 'checkout',
+                name: 'Products checkout',
+                component: () => import('@/views/products/Checkout.vue'),
+            }
         ],
     },
+
+    // Events
     {
         path: '/events',
         component: () => import('@/layout/Default.vue'),
         children: [
             {
                 path: '',
-                name: 'Events',
-                component: () => import('@/views/events/Events.vue'),
+                name: 'EventsView',
+                component: () => import('@/views/events/EventsView.vue'),
             },
             {
-                path: '/events/new',
+                path: 'admin',
+                name: 'EventsAdmin',
+                component: () => import('@/views/events/EventsAdmin.vue'),
+            },
+            {
+                path: 'joined',
+                name: 'JoinedEvents',
+                component: () => import('@/views/events/JoinedEvents.vue'),
+            },
+            {
+                path: 'new',
                 name: 'AddEvent',
                 component: () => import('@/components/EventsForm.vue'),
             },
             {
-                path: '/events/:id/edit',
+                path: ':id/edit',
                 name: 'EditEvent',
                 component: () => import('@/components/EventsForm.vue'),
             },
-        ]
+        ],
     },
+
+    // Permissions
     {
         path: '/permissions',
         component: () => import('@/layout/Default.vue'),
@@ -142,6 +190,8 @@ const routes: RouteRecordRaw[] = [
             },
         ],
     },
+
+    // Profile
     {
         path: '/profile',
         component: () => import('@/layout/Default.vue'),
@@ -160,42 +210,78 @@ const routes: RouteRecordRaw[] = [
                         name: 'ChangePassword',
                         component: () => import('@/views/users/Edit/ChangePassword.vue'),
                     },
+                    {
+                        path: 'addCoins',
+                        component: () => import('@/layout/DefaultLink.vue'),
+                        children: [
+                            {
+                                path: '',
+                                name: 'add imaginecoins',
+                                component: () => import('@/views/users/Edit/AddCoins.vue')
+                            },
+                            {
+                                path: 'success',
+                                name: 'paypal success',
+                                component: () => import('@/views/users/Edit/paypal/Success.vue')
+                            },
+                            {
+                                path: 'cancelled',
+                                name: 'paypal cancelled',
+                                component: () => import('@/views/users/Edit/paypal/Cancelled.vue')
+                            },
+                            {
+                                path: 'error',
+                                name: 'paypal error',
+                                component: () => import('@/views/users/Edit/paypal/Error.vue')
+                            },
+                        ]
+                    },
                 ],
             },
         ],
     },
+
+    // Login
     {
         path: '/login',
         name: 'Login',
         component: () => import('@/views/auth/Login.vue'),
     },
+
+    // Projects
     {
         path: '/projects',
         component: () => import('@/layout/Default.vue'),
         children: [
             {
-                path: 'myProjects',
-                name: 'My Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/Projects.vue')
-            },
-            {
-                path: 'allProjects',
+                path: '',
                 name: 'All Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/Projects.vue')
+                component: () => import('@/views/projects/Projects.vue')
             },
+            // {
+            //     path: 'allProjects',
+            //     name: 'All Projects',
+            //     component: () => import('@/views/projects/Projects.vue')
+            // },
             {
                 path:'edit/:id',
                 name: 'Edit Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectEdit.vue')
+                component: () => import('@/views/projects/ProjectEdit.vue')
             },
             {
                 path:':id',
                 name: 'View Projects',
-                component: () => import(/* webpackChunkName: "projects" */ '@/views/projects/ProjectView.vue')
-            }
-        ]
+                component: () => import('@/views/projects/ProjectView.vue')
+            },
+        ],
     },
-]
+    // **404 Catch-All Route** (Must be the last route)
+    {
+        path: '/:pathMatch(.*)*', // Catch all paths that do not match
+        name: 'NotFound',
+        component: () => import('@/views/404.vue'),
+    },
+];
 
 const router = createRouter({
     history: createWebHistory(),
@@ -213,7 +299,5 @@ router.beforeEach((to, from, next) => {
 
     next();
 });
-
-router.afterEach((to, from) => {});
 
 export default router;

@@ -5,6 +5,7 @@ import be.uantwerpen.fti.se.backend.model.users.User;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -22,11 +23,11 @@ public class Group {
             name = "GROUP_PERMISSION",
             joinColumns = {@JoinColumn(name = "GROUP_ID", referencedColumnName = "ID")},
             inverseJoinColumns = {@JoinColumn(name = "PERMISSION_ID", referencedColumnName = "ID")})
-    private List<Permission> permissions;
+    private List<Permission> permissions = new ArrayList<Permission>();
 
     @ManyToMany(mappedBy = "groups")
     @JsonIgnore
-    private List<User> users;
+    private List<User> users = new ArrayList<User>();
 
     public Group(String name) {
         this.name = name;

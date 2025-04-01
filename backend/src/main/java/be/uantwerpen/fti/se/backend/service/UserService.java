@@ -1,10 +1,17 @@
 package be.uantwerpen.fti.se.backend.service;
 
 
+import be.uantwerpen.fti.se.backend.model.events.Event;
+import be.uantwerpen.fti.se.backend.model.groups.Group;
+import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
+import be.uantwerpen.fti.se.backend.repository.EventRepository;
+import be.uantwerpen.fti.se.backend.repository.GroupRepository;
+import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
+import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -15,11 +22,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
 
 @Service
 public class UserService {
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private GroupRepository groupRepository;
+
+    @Autowired
+    private ProjectRepository projectRepository;
+
+    @Autowired
+    private EventRepository eventRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -94,5 +114,47 @@ public class UserService {
         oldUser.setPassword(passwordEncoder.encode(passwords.getNewPassword()));
 
         return oldUser;
+    }
+
+    public void removeUserById(Long id) {
+        if(userRepository.findById(id).isPresent()) {
+            // Remove the user from all groups
+            Iterable<Group> groups = groupRepository.findAll();
+            for (Group group : groups) {
+                List<User> users = group.getUsers();
+                users.removeIf(item -> item.getId() == id);
+                group.setUsers(users);
+                groupRepository.save(group);
+            }
+            // Remove the user from all events
+            Iterable<Event> events = eventRepository.findAll();
+            for (Event event : events) {
+                Set<User> participants = event.getParticipants();
+                participants.removeIf(item -> item.getId() == id);
+                event.setParticipants(participants);
+                eventRepository.save(event);
+            }
+            // Remove the user from all projects
+            Iterable<Project> projects = projectRepository.findAll();
+            for (Project project : projects) {
+                Set<User> contributors = project.getContributors();
+                contributors.removeIf(item -> item.getId() == id);
+                project.setContributors(contributors);
+                projectRepository.save(project);
+            }
+            // Remove the user from the user database
+            userRepository.deleteById(id);
+        } else{
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User does not exist");
+        }
+    }
+
+    public void removeCoinsById(Long id, double amount) throws InsufficientCoinsException{
+        Optional<User> userOptional = userRepository.findById(id);
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            user.removeCoins(amount);
+            userRepository.save(user);
+        }
     }
 }

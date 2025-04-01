@@ -8,35 +8,32 @@
           Back
         </v-btn>
 
-        <v-text-field
-            v-model="product.name"
-            label="Product Name"
-            :rules="[rules.required]"
+        <v-text-field v-model="product.name" label="Product Name" :rules="[rules.required]" outlined class="mb-3"></v-text-field>
+        <v-text-field v-model="product.description" label="Description" :rules="[rules.required]" outlined class="mb-3"></v-text-field>
+
+        <v-select
+            v-model="product.tags"
+            :items="tags"
+            item-title="name"
+            item-value="id"
+            label="Tags"
+            multiple
+            return-object
             outlined
             class="mb-3"
-        ></v-text-field>
+        />
 
-        <v-text-field
-            v-model="product.description"
-            label="Description"
-            :rules="[rules.required]"
-            outlined
-            class="mb-3"
-        ></v-text-field>
-
-        <v-text-field
-            v-model="product.price"
-            label="Price"
-            type="number"
-            step="0.01"
-            :rules="[rules.required, rules.decimal]"
-            outlined
-            class="mb-3"
-        ></v-text-field>
-
-        <v-btn type="submit" color="primary" class="mt-3">
-          {{ isEditing ? 'Update Product' : 'Add Product' }}
-        </v-btn>
+        <v-row class="mt-4" dense>
+          <v-col cols="12" sm="4">
+            <v-btn block color="secondary" @click="goToTagManagement">Manage Tags</v-btn>
+          </v-col>
+          <v-col cols="12" sm="4" v-if="isEditing">
+            <v-btn block color="orange" @click="manageBatches">Manage Batches</v-btn>
+          </v-col>
+          <v-col cols="12" sm="4">
+            <v-btn block type="submit" color="primary">{{ isEditing ? 'Update Product' : 'Add Product' }}</v-btn>
+          </v-col>
+        </v-row>
       </v-form>
 
       <v-alert v-if="message" :type="alertType" class="mt-3">
@@ -50,64 +47,76 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api from '@/axios';
+import { useAuthStore } from '@/stores/AuthStore';
+import { PermissionStore } from '@/stores/PermissionStore';
+
+const authStore = useAuthStore();
+const permissionStore = PermissionStore();
+permissionStore.isAllowed("manage_products");
 
 const route = useRoute();
 const router = useRouter();
 
 const productId = route.params.id as string | undefined;
-const isEditing = ref(false);
+const isEditing = ref(!!productId);
 
 const product = ref({
   name: '',
   description: '',
-  price: 0.0,
+  tags: [] as number[],
 });
+
+const tags = ref<any[]>([]);
 
 const message = ref<string | null>(null);
 const alertType = ref<'success' | 'error'>('success');
 
 const rules = {
   required: (value: string | number) => !!value || 'This field is required',
-  decimal: (value: string | number) =>
-      !isNaN(Number(value)) && Number(value) >= 0 || 'Price must be a valid number',
 };
 
 onMounted(async () => {
-  if (productId) {
-    isEditing.value = true;
-    try {
-      const response = await api.get(`products/${productId}`);
-      product.value = response.data;
-    } catch (error) {
-      console.error('Error fetching product:', error);
+  try {
+    const tagResponse = await api.get('tags', { headers: authStore.authHeader() });
+    tags.value = tagResponse.data;
+
+    if (productId) {
+      const response = await api.get(`products/${productId}`, { headers: authStore.authHeader() });
+      const productData = response.data;
+      product.value = {
+        ...productData,
+        tags: productData.tags || []
+      };
     }
+  } catch (error) {
+    console.error('Error loading product or tags:', error);
   }
 });
 
-async function submitForm() {
+const submitForm = async () => {
   try {
-    if (isEditing.value && productId) {
-      await api.put(`products/${productId}`, product.value);
-      message.value = 'Product updated successfully!';
+    if (isEditing.value) {
+      await api.put(`products/${productId}`, product.value, { headers: authStore.authHeader() });
     } else {
-      await api.post('products', product.value);
-      message.value = 'Product added successfully!';
+      await api.post('products', product.value, { headers: authStore.authHeader() });
     }
+    message.value = 'Product saved successfully!';
     alertType.value = 'success';
   } catch (error) {
-    console.error('Error saving product:', error);
-    message.value = 'Failed to save product. Please try again.';
+    message.value = 'Failed to save product!';
     alertType.value = 'error';
   }
-}
+};
 
-function goBack() {
-  router.push('/products');
-}
+const goBack = () => {
+  router.push('/admin/products');
+};
+
+const manageBatches = () => {
+  router.push(`/admin/products/${productId}/batches`);
+};
+
+const goToTagManagement = () => {
+  router.push('/admin/tags');
+};
 </script>
-
-<style scoped>
-.mb-3 {
-  margin-bottom: 1rem;
-}
-</style>

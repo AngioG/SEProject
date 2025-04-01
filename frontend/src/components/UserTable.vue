@@ -5,7 +5,7 @@
         <v-icon icon="mdi-refresh"></v-icon>
     </v-btn>
 
-    <v-btn style="height: inherit" :to="'users/addNewUser'">
+    <v-btn style="height: inherit" :to="'users/addNewUser'" v-if="this.permissionStore.hasPermission('manage_users')">
         <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
   </div>
@@ -26,11 +26,14 @@
         <td>{{ user.lastName }}</td>
         <td>{{ user.email }}</td>
         <td>{{ user.imagineCoinBalance }}</td>
-        <td>
+        <td v-if="this.permissionStore.hasPermission('manage_users')">
           <v-btn size="small" :to="'users/editUser/' + user.id">
             <v-icon icon="mdi-pencil"></v-icon>
           </v-btn>
-          <v-btn size="small" @click="deleteUser(user.id)">
+          <v-btn
+              v-if="!(user.firstName === 'Admin')"
+              size="small"
+              @click="deleteUser(user.id)">
             <v-icon icon="mdi-delete"></v-icon>
           </v-btn>
         </td>
@@ -44,17 +47,20 @@
   import axios from 'axios';
   import config from "@/../config";
   import {useAuthStore} from "@/stores/AuthStore";
+  import {PermissionStore} from "@/stores/PermissionStore.js";
 
   export default{
     name: 'UserTable',
     data () {
       return {
         users: null,
-        authStore: null
+        authStore: null,
+        permissionStore: null,
       }
     },
     created() {
       this.authStore = useAuthStore();
+      this.permissionStore = PermissionStore();
       this.getUsers()
     },
     methods: {

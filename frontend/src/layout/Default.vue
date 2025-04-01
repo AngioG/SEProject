@@ -5,21 +5,21 @@
         <v-icon>mdi-home</v-icon>
         HOME
       </v-btn>
-      <v-btn style="height: inherit" to="/admin" v-if="authStore.isLoggedIn">
-        <v-icon>mdi-wrench</v-icon>
-        ADMIN
-      </v-btn>
       <v-btn style="height: inherit" to="/products" v-if="authStore.isLoggedIn">
         <v-icon>mdi-currency-usd</v-icon>
         PRODUCTS
       </v-btn>
-      <v-btn style="height: inherit" href="/projects/myProjects" v-if="authStore.isLoggedIn">
+      <v-btn style="height: inherit" href="/projects" v-if="authStore.isLoggedIn">
         <v-icon icon="mdi-application"></v-icon>
         PROJECTS
       </v-btn>
       <v-btn style="height: inherit" href="/events" v-if="authStore.isLoggedIn">
         <v-icon icon="mdi-application"></v-icon>
         EVENTS
+      </v-btn>
+      <v-btn style="height: inherit" to="/admin" v-if="permissionStore.isAdmin()">
+        <v-icon>mdi-wrench</v-icon>
+        ADMIN
       </v-btn>
       <v-spacer></v-spacer>
       <v-avatar
@@ -62,7 +62,9 @@
 <script lang="ts" setup>
 import { useAuthStore } from "@/stores/AuthStore";
 import { useRouter } from "vue-router";
+import { PermissionStore} from "@/stores/PermissionStore";
 
 const authStore = useAuthStore();
 const router = useRouter();
+const permissionStore = PermissionStore();
 </script>

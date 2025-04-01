@@ -5,7 +5,7 @@
   </v-toolbar>
 
   <v-row style="margin-top:2rem">
-    <v-col cols="12" md="4">
+    <v-col cols="12" md="4" v-if="permissionStore.hasPermission('see_users')">
       <v-card
           prepend-icon="mdi-account"
           title="Manage Users"
@@ -16,6 +16,7 @@
     </v-col>
     <v-col cols="12" md="4">
       <v-card
+          v-if="permissionStore.hasPermission('see_groups')"
           prepend-icon="mdi-account-group"
           title="Manage Groups"
           text="Go to the group management panel"
@@ -23,47 +24,43 @@
           to="/admin/groups"
       ></v-card>
     </v-col>
-    <v-col cols="12" md="4">
+    <v-col cols="12" md="4" v-if="permissionStore.hasPermission('see_permissions')">
       <v-card
           prepend-icon="mdi-key"
           title="Manage Permissions"
-          text="Go to the permission management panel"
+          text="See all the application's permissions"
           hover
           to="/permissions"
       ></v-card>
     </v-col>
-    <v-col cols="12" md="4">
-      <v-card
-          prepend-icon="mdi-alien-outline"
-          title="Place older"
-          text="Description"
-          hover
-          to="/home"
-      ></v-card>
-    </v-col>
-    <v-col cols="12" md="4">
+    <v-col cols="12" md="4" v-if="permissionStore.hasPermission('manage_products')">
       <v-card
           prepend-icon="mdi-account-group"
           title="Manage Products"
           text="Create and edit products"
           hover
-          to="/products"
+          to="/admin/products"
       ></v-card>
     </v-col>
-    <v-col cols="12" md="4">
+    <v-col cols="12" md="4" v-if="permissionStore.hasPermission('manage_events')">
       <v-card
           prepend-icon="mdi-application"
-          title="Manage Projects"
-          text="Go to the project management panel"
+          title="Manage Events"
+          text="Go to the event management panel"
           hover
-          href="/projects/allProjects"
+          to="/events/admin"
       ></v-card>
     </v-col>
   </v-row>
 </template>
 
 <script lang="ts" setup>
-import { useAuthStore } from "@/stores/AuthStore";
+import {PermissionStore} from "@/stores/PermissionStore";
+import router from "@/router";
 
-const authStore = useAuthStore();
+const permissionStore = PermissionStore();
+
+if(!permissionStore.isAdmin()){
+  router.back()
+}
 </script>

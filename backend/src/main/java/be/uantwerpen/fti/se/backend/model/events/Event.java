@@ -18,13 +18,13 @@ import java.util.*;
 public class Event {
 
     // Default constant values for an event
-    private static final String DEFAULT_NAME = "name";  // Default name for the event
-    private static final String DEFAULT_DESCRIPTION = "description";  // Default description for the event
-    private static final LocalDateTime DEFAULT_DATE = LocalDateTime.of(1, 1, 1, 0, 0);  // Default date for the event (an arbitrary past date)
+    private static final String DEFAULT_NAME = null;  // Default name for the event
+    private static final String DEFAULT_DESCRIPTION = null;  // Default description for the event
+    private static final LocalDateTime DEFAULT_DATE = null; // Default date for the event (an arbitrary past date)
     private static final long DEFAULT_DURATION = 0;  // Default duration (in minutes)
-    private static final String DEFAULT_LOCATION = "None";  // Default location for the event
-    private static final String DEFAULT_COVERPICTURE = "";  // Default URL for cover picture (empty by default)
-    private static final Set<User> DEFAULT_PARTICIPANTS = new HashSet<>();  // Default empty set of participants
+    private static final String DEFAULT_LOCATION = null;  // Default location for the event
+    private static final String DEFAULT_COVERPICTURE = null;  // Default URL for cover picture (empty by default)
+    private static final Set<User> DEFAULT_PARTICIPANTS = new HashSet<User>();  // Default empty set of participants
 
     @jakarta.persistence.Id  // JPA annotation specifying this field as the primary key
     @Id  // Spring Data annotation to mark this field as the entity's ID
@@ -85,4 +85,6 @@ public class Event {
     public Long getId() {
         return id;
     }
+    public void addParticipant(User user) {this.participants.add(user);}
+    public void removeParticipant(User user) {this.participants.remove(user);}
 }
