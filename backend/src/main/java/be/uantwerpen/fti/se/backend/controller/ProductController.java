@@ -54,4 +54,10 @@ public class ProductController {
         double price = productService.getCurrentPrice(id);
         return ResponseEntity.ok(price);
     }
+
+    @PostMapping("/{id}/purchase")
+    public ResponseEntity<Double> purchaseProduct(@PathVariable Long id, @RequestParam int quantity) {
+        double totalPrice = productService.processPurchase(id, quantity);
+        return ResponseEntity.ok(totalPrice);
+    }
 }

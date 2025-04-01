@@ -60,8 +60,24 @@ public class ProductService {
     }
 
     public double getCurrentPrice(Long productId) {
-        List<Batch> batches = batchRepository.findByProductIdOrderByPurchaseDateAsc(productId);
+        List<Batch> batches = batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(productId, 0);
         return batches.isEmpty() ? 0.0 : batches.get(0).getPurchasePrice();
+    }
+
+    public double processPurchase(Long productId, int quantity) {
+        List<Batch> batches = batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(productId, 0);
+        int remaining = quantity;
+        double totalPrice = 0.0;
+        for (Batch batch : batches) {
+            int used = Math.min(remaining, batch.getQuantity());
+            totalPrice += used * batch.getPurchasePrice();
+            batch.setQuantity(batch.getQuantity() - used);
+            batchRepository.save(batch);
+            remaining -= used;
+            if (remaining == 0) break;
+        }
+        if (remaining > 0) throw new RuntimeException("Not enough stock");
+        return totalPrice;
     }
 
     private void resolveTags(Product product) {
