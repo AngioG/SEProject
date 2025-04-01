@@ -1,5 +1,5 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
-import { useAuthStore } from "@/stores/AuthStore";
+import {createRouter, createWebHistory, type RouteRecordRaw} from 'vue-router';
+import {useAuthStore} from "@/stores/AuthStore";
 
 const routes: RouteRecordRaw[] = [
     // Home

@@ -116,12 +116,12 @@
 
 <script setup lang="ts">
 import api from '@/axios';
-import { useAuthStore } from '@/stores/AuthStore';
-import { ShoppingList } from '@/models/ShoppingList.js';
-import { Product } from '@/models/Product.js';
-import { ShoppingListProduct } from '@/models/ShoppingListProduct';
-import { ref, computed, onMounted } from 'vue';
-import { RouterLink } from 'vue-router';
+import {useAuthStore} from '@/stores/AuthStore';
+import {ShoppingList} from '@/models/ShoppingList.js';
+import {Product} from '@/models/Product.js';
+import {ShoppingListProduct} from '@/models/ShoppingListProduct';
+import {computed, onMounted, ref} from 'vue';
+import {RouterLink} from 'vue-router';
 import config from "../../../config";
 import {PermissionStore} from "@/stores/PermissionStore";
 import axios from "axios";

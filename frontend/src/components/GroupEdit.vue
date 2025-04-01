@@ -65,11 +65,11 @@
 </template>
 
 <script>
-    import axios from "axios";
-    import config from "@/../config";
-    import {useAuthStore} from "@/stores/AuthStore";
+import axios from "axios";
+import config from "@/../config";
+import {useAuthStore} from "@/stores/AuthStore";
 
-    export default {
+export default {
         data() {
             return {
                 group: null,

@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-import { useRouter } from 'vue-router';
+import {useRouter} from 'vue-router';
 import ProductTable from '@/views/products/ProductsTable.vue';
 
 const router = useRouter();

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import {Project, Status} from "@/models/Project.js";
-import {computed, onMounted, ref} from "vue";
+import {onMounted, ref} from "vue";
 import axios from "axios";
 import config from "../../../config";
 import {useAuthStore} from "@/stores/AuthStore";

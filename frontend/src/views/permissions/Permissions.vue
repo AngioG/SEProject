@@ -50,6 +50,7 @@ import {Permission} from "@/models/Permission";
 import {useAuthStore} from "@/stores/AuthStore"
 import router from "@/router";
 import {PermissionStore} from "@/stores/PermissionStore.js";
+
 const permissions = ref<Array<Permission>>([]);
 const authStore = useAuthStore();
 const permissionStore = PermissionStore()

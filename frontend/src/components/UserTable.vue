@@ -44,12 +44,12 @@
 </template>
   
 <script>
-  import axios from 'axios';
-  import config from "@/../config";
-  import {useAuthStore} from "@/stores/AuthStore";
-  import {PermissionStore} from "@/stores/PermissionStore.js";
+import axios from 'axios';
+import config from "@/../config";
+import {useAuthStore} from "@/stores/AuthStore";
+import {PermissionStore} from "@/stores/PermissionStore.js";
 
-  export default{
+export default{
     name: 'UserTable',
     data () {
       return {

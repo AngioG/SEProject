@@ -44,11 +44,11 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import {onMounted, ref} from 'vue';
+import {useRoute, useRouter} from 'vue-router';
 import api from '@/axios';
-import { useAuthStore } from '@/stores/AuthStore';
-import { PermissionStore } from '@/stores/PermissionStore';
+import {useAuthStore} from '@/stores/AuthStore';
+import {PermissionStore} from '@/stores/PermissionStore';
 
 const authStore = useAuthStore();
 const permissionStore = PermissionStore();
