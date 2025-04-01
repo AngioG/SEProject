@@ -15,8 +15,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.time.LocalDateTime;
@@ -111,31 +115,31 @@ public class DatabaseLoaderDev {
 
         Set<User> contributors = new HashSet<>(Arrays.asList(u1, admin));
         Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
-        projectService.createProject(testProject);
+        projectService.createProject(testProject, null);
 
         contributors = new HashSet<>(List.of(u1));
         Project draftProject = new Project("Smart Solar Inverter",
                 "Designing a smart inverter system for solar energy applications with real-time monitoring and fault detection.",
                 Status.Draft, contributors);
-        projectService.createProject(draftProject);
+        projectService.createProject(draftProject, null);
 
         contributors = new HashSet<>(List.of(admin));
         Project completedProject = new Project("Wireless Power Transfer for Medical Devices",
                 "Researching and developing wireless power transfer systems for implantable medical devices to improve patient care.",
                 Status.On_hold, contributors);
-        projectService.createProject(completedProject);
+        projectService.createProject(completedProject, null);
 
         contributors = new HashSet<>(List.of(u1));
         Project canceledProject = new Project("Smart Home Automation with IoT",
                 "Designing a smart home system using IoT sensors for energy efficiency, security, and automation.",
                 Status.Canceled, contributors);
-        projectService.createProject(canceledProject);
+        projectService.createProject(canceledProject, null);
 
         contributors = new HashSet<>(List.of(u1, admin));
         Project johnAdminProject = new Project("Next-Generation Battery Technology",
                 "Developing high-performance, long-lasting battery technology for electric vehicles and renewable energy storage.",
                 Status.Completed, contributors);
-        projectService.createProject(johnAdminProject);
+        projectService.createProject(johnAdminProject, null);
 
         Tag t1 = new Tag("Electronics", "#FF5733");
         Tag t2 = new Tag("Wearable", "#3498DB");

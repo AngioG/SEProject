@@ -1,13 +1,11 @@
 package be.uantwerpen.fti.se.backend.controllerTest;
 
-import be.uantwerpen.fti.se.backend.controller.ImageController;
-import net.coobird.thumbnailator.Thumbnails;
+import be.uantwerpen.fti.se.backend.controller.ImageControllerOld;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,15 +18,15 @@ import java.nio.file.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class ImageControllerTest {
+class ImageControllerOldTest {
 
-    private ImageController imageController;
+    private ImageControllerOld imageControllerOld;
 
     private static final String TEST_UPLOAD_DIR = "src/test/resources/uploads/";
 
     @BeforeEach
     void setUp() throws IOException {
-        imageController = new ImageController();
+        imageControllerOld = new ImageControllerOld();
 
         // Ensure test upload directory exists
         Files.createDirectories(Paths.get(TEST_UPLOAD_DIR));
@@ -43,7 +41,7 @@ class ImageControllerTest {
 
         try (MockedStatic<Paths> pathsMock = Mockito.mockStatic(Paths.class, CALLS_REAL_METHODS)) {
             pathsMock.when(() -> Paths.get(anyString())).thenReturn(imagePath);
-            ResponseEntity<?> response = imageController.getImage(filename);
+            ResponseEntity<?> response = imageControllerOld.getImage(filename);
             assertEquals(200, response.getStatusCodeValue());
             assertTrue(response.getBody() instanceof ByteArrayResource);
         }
@@ -67,7 +65,7 @@ class ImageControllerTest {
                 filesMock.when(() -> Files.exists(any(Path.class))).thenReturn(false);
 
                 // Call the controller method
-                ResponseEntity<?> response = imageController.getImage(filename);
+                ResponseEntity<?> response = imageControllerOld.getImage(filename);
 
                 // Validate the response
                 assertEquals(404, response.getStatusCodeValue());
@@ -84,7 +82,7 @@ class ImageControllerTest {
             Files.createFile(corruptPath);  // Create a non-image file
             try (MockedStatic<Paths> pathsMock = Mockito.mockStatic(Paths.class, CALLS_REAL_METHODS)) {
                 pathsMock.when(() -> Paths.get(anyString())).thenReturn(corruptPath);
-                ResponseEntity<?> response = imageController.getImage(filename);
+                ResponseEntity<?> response = imageControllerOld.getImage(filename);
                 assertEquals(500, response.getStatusCodeValue());
                 assertFalse(response.getBody().toString().contains("Error processing the image"));
             }
@@ -101,7 +99,7 @@ class ImageControllerTest {
     void testUploadImage_Success() throws IOException {
         MockMultipartFile file = new MockMultipartFile("file", "test.png", "image/png", "dummy".getBytes());
 
-        ResponseEntity<String> response = imageController.uploadImage(file);
+        ResponseEntity<String> response = imageControllerOld.uploadImage(file);
 
         assertEquals(200, response.getStatusCodeValue());
         assertEquals("test.png", response.getBody());
@@ -113,7 +111,7 @@ class ImageControllerTest {
     void testUploadImage_EmptyFile() {
         MockMultipartFile file = new MockMultipartFile("file", "empty.png", "image/png", new byte[0]);
 
-        ResponseEntity<String> response = imageController.uploadImage(file);
+        ResponseEntity<String> response = imageControllerOld.uploadImage(file);
 
         assertEquals(400, response.getStatusCodeValue());
         assertTrue(response.getBody().contains("File is empty"));
@@ -130,7 +128,7 @@ class ImageControllerTest {
             fail("Unexpected exception setup");
         }
 
-        ResponseEntity<String> response = imageController.uploadImage(mockFile);
+        ResponseEntity<String> response = imageControllerOld.uploadImage(mockFile);
 
         assertEquals(500, response.getStatusCodeValue());
         assertTrue(response.getBody().contains("Failed to upload file"));
@@ -146,7 +144,7 @@ class ImageControllerTest {
         try (MockedStatic<Paths> pathsMock = Mockito.mockStatic(Paths.class, CALLS_REAL_METHODS)) {
             pathsMock.when(() -> Paths.get(anyString())).thenReturn(imagePath);
 
-            ResponseEntity<String> response = imageController.deleteImage(filename);
+            ResponseEntity<String> response = imageControllerOld.deleteImage(filename);
 
             assertEquals(200, response.getStatusCodeValue());
             assertTrue(response.getBody().contains("Image deleted successfully"));
@@ -162,7 +160,7 @@ class ImageControllerTest {
             Path mockedPath = Paths.get(TEST_UPLOAD_DIR + filename);
             pathsMock.when(() -> Paths.get(anyString())).thenReturn(mockedPath);
 
-            ResponseEntity<String> response = imageController.deleteImage(filename);
+            ResponseEntity<String> response = imageControllerOld.deleteImage(filename);
             assertEquals(404, response.getStatusCodeValue());
             assertTrue(response.getBody().contains("Image not found"));
         }
@@ -181,7 +179,7 @@ class ImageControllerTest {
             filesMock.when(() -> Files.exists(imagePath)).thenReturn(true);
             filesMock.when(() -> Files.delete(imagePath)).thenThrow(IOException.class);
 
-            ResponseEntity<String> response = imageController.deleteImage(filename);
+            ResponseEntity<String> response = imageControllerOld.deleteImage(filename);
             assertEquals(500, response.getStatusCodeValue());
             assertTrue(response.getBody().contains("Failed to delete image"));
         } finally {

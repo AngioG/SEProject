@@ -83,7 +83,7 @@ public class DatabaseLoaderProd {
 
             Set<User> contributors = new HashSet<>(Arrays.asList(u1, admin));
             Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
-            projectService.createProject(testProject);
+            projectService.createProject(testProject, null);
         }
 
         if(productRepository.count() == 0) {

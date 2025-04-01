@@ -8,11 +8,11 @@ import {useAuthStore} from "@/stores/AuthStore";
 import {PermissionStore} from "@/stores/PermissionStore";
 
 const route = useRoute();
-const project = ref<Project>(new Project(0, '', '', Status.Draft, []))
+const project = ref<Project>(new Project(0, '', '', Status.Draft, [], ""))
 const authStore = useAuthStore();
 const router = useRouter();
 const permissionStore = PermissionStore()
-
+const imageUrl = ref<string | null>(null);
 
 
 async function init()
@@ -20,7 +20,14 @@ async function init()
   await axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
       .then((response) => {
         project.value = response.data;
-      }).catch((error) => {
+        console.log("ew");
+        if (project.value.imageName)
+        {
+          console.log("testing");
+          console.log(project.value.imageName);
+          imageUrl.value = `${config["API_URL"]}/image/${project.value.imageName}`;
+        }
+      }).catch(() => {
         router.back()
       })
 
@@ -69,7 +76,11 @@ function getStatusColor(status: Status): string
           <p>{{ project.description }}</p>
         </v-sheet>
 
-        <v-sheet class="pa-3" elevation="2">
+        <v-sheet v-if="imageUrl" elevation="2" class="pa-3">
+          <v-img v-if="imageUrl" :src="imageUrl" alt="Project Image" max-height="300" contain></v-img>
+        </v-sheet>
+
+        <v-sheet class="pa-3 mt-4" elevation="2">
           <h3 class="text-h6">Contributors</h3>
           <v-chip v-for="user in project.contributors" :key="user.id" class="ma-1" color="black lighten-2" text-color="white">
             {{ user.firstName }} {{ user.lastName }}
