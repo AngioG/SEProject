@@ -38,7 +38,7 @@ public class Project
     private LocalDateTime dateModified;
 
     @OneToOne(cascade = CascadeType.ALL) // Image gets deleted if project is deleted
-    @JoinColumn(name = "image_id", referencedColumnName = "id", nullable = true)
+    @JoinColumn(name = "image_id", referencedColumnName = "id")
     private ImageData image;
 
 

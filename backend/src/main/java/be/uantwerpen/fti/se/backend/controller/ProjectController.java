@@ -37,10 +37,7 @@ public class ProjectController
     public Iterable<ProjectDTO> getAllProjects()
     {
         List<ProjectDTO> projects = new ArrayList<>();
-        for (Project project : projectRepository.findAll())
-        {
-            projects.add(new ProjectDTO(project));
-        }
+        for (Project project : projectRepository.findAll()) projects.add(new ProjectDTO(project));
         return projects;
     }
 
@@ -48,10 +45,7 @@ public class ProjectController
     public Iterable<ProjectDTO> getMyProjects(@PathVariable long id)
     {
         List<ProjectDTO> projects = new ArrayList<>();
-        for (Project project : projectService.getMyProjects(id))
-        {
-            projects.add(new ProjectDTO(project));
-        }
+        for (Project project : projectService.getMyProjects(id)) projects.add(new ProjectDTO(project));
         return projects;
     }
 

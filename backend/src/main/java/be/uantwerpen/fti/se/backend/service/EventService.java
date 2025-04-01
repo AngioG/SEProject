@@ -59,9 +59,6 @@ public class EventService {
         oldEvent.setDate(newEvent.getDate());
         oldEvent.setDuration(newEvent.getDuration());
         oldEvent.setLocation(newEvent.getLocation());
-        if (newEvent.getCoverPictureURL() != null) {
-            oldEvent.setCoverPictureURL(newEvent.getCoverPictureURL());
-        }
         if (newEvent.getParticipants() != null) {
             oldEvent.setParticipants(newEvent.getParticipants());
         }

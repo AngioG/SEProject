@@ -3,11 +3,13 @@ package be.uantwerpen.fti.se.backend.controller;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventGetDto;
 import be.uantwerpen.fti.se.backend.model.events.Event;
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.EventService;
+import be.uantwerpen.fti.se.backend.service.ImageService;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,13 +42,10 @@ public class EventController {
     @Autowired
     UserRepository userRepository;
 
-    // Creating a ModelMapper instance to map between Event entities and DTOs
-    private final ModelMapper modelMapper = new ModelMapper();
-
     // Logger to log important actions for debugging and monitoring purposes
     Logger logger = LoggerFactory.getLogger(EventController.class.getName());
-
-    private static final String UPLOAD_DIR = "src/main/java/be/uantwerpen/fti/se/backend/uploads/";
+    @Autowired
+    private ImageService imageService;
 
 
     // GET all events with appropriate security roles
@@ -55,10 +54,8 @@ public class EventController {
         try {
             logger.info("GET: /events");
 
-            List<EventGetDto> events = ((List<Event>) eventService.getAllEvents())
-                    .stream()
-                    .map(event -> modelMapper.map(event, EventGetDto.class))
-                    .collect(Collectors.toList());
+            List<EventGetDto> events = new ArrayList<>();
+            for(Event event : eventService.getAllEvents()) events.add(new EventGetDto(event));
 
             return ResponseEntity.ok(events); // 200 OK with events data
         } catch (Exception e) {
@@ -75,7 +72,7 @@ public class EventController {
             logger.info("GET: /events/" + id);
 
             Event event = eventService.getEventById(id);
-            EventGetDto eventGetDto = modelMapper.map(event, EventGetDto.class);
+            EventGetDto eventGetDto = new EventGetDto(event);
 
             return ResponseEntity.ok(eventGetDto); // 200 OK with event data
         } catch (Exception e) {
@@ -88,11 +85,21 @@ public class EventController {
     // POST: Update an existing event by ID using EventEditDTO
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_events')")
-    public ResponseEntity<String> updateEvent(@PathVariable Long id, @RequestBody EventEditDto eventEditDTO) {
+    public ResponseEntity<String> updateEvent(@PathVariable Long id, @RequestPart("event") EventEditDto eventEditDTO, @RequestPart(value = "image", required = false) MultipartFile imageFile) throws IOException {
         try {
             logger.info("PUT: /events/" + id);
 
             Event existingEvent = eventService.getEventById(id);
+            if (imageFile != null && !imageFile.isEmpty())
+            {
+                ImageData oldImage = null;
+                if (existingEvent.getCoverPicture() != null) oldImage = existingEvent.getCoverPicture();
+
+                ImageData image = imageService.uploadImage(imageFile);
+                existingEvent.setCoverPicture(image);
+
+                if (oldImage != null) imageService.deleteImage(oldImage);
+            }
             eventService.updateEventInformation(existingEvent, eventEditDTO);
 
             return ResponseEntity.ok("Event updated successfully"); // 200 OK with success message
@@ -161,11 +168,16 @@ public class EventController {
     // POST: Create a new event
     @PostMapping()
     @PreAuthorize("hasAuthority('manage_events')")
-    public ResponseEntity<String> createEvent(@RequestBody EventEditDto eventEditDTO) {
+    public ResponseEntity<String> createEvent(@RequestPart("event") EventEditDto eventEditDTO, @RequestPart(value = "image", required = false) MultipartFile imageFile) throws IOException {
         try {
             logger.info("POST: /events/new");
 
             Event newEvent = new Event();
+            if (imageFile != null && !imageFile.isEmpty())
+            {
+                ImageData image = imageService.uploadImage(imageFile);
+                newEvent.setCoverPicture(image);
+            }
             eventService.updateEventInformation(newEvent, eventEditDTO);
 
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -191,18 +203,6 @@ public class EventController {
             }
             // Delete the event from the database
             eventService.deleteEvent(id);
-            // Delete the associated image file if it exists
-            String imageFilename = event.getCoverPictureURL(); // Assuming this is just the filename, not the full path
-            if (imageFilename != null && !imageFilename.isEmpty()) {
-                Path imagePath = Paths.get(UPLOAD_DIR + imageFilename);
-                try {
-                    Files.deleteIfExists(imagePath);
-                    logger.info("Associated image deleted: " + imageFilename);
-                } catch (IOException e) {
-                    logger.warn("Failed to delete image file: " + e.getMessage());
-                    // Optional: You can still return success since the event was deleted
-                }
-            }
 
             return ResponseEntity.ok("Event and associated image deleted successfully"); // 200 OK with success message
 

@@ -7,7 +7,7 @@ export class Event {
     date: string; // ISO string date format (or you could use Date depending on your need)
     duration: number; // Duration in minutes
     location: string;
-    coverPictureURL: string; // URL for the cover picture (optional)
+    coverPictureName: string; // URL for the cover picture (optional)
     participants: Set<User>; // List of User objects representing participants
 
     constructor(
@@ -16,7 +16,7 @@ export class Event {
         date: string,
         duration: number,
         location: string,
-        coverPictureURL: string,
+        coverPictureName: string,
         participants: Set<User> = new Set<User>()
     ) {
         this.name = name;
@@ -24,7 +24,7 @@ export class Event {
         this.date = date;
         this.duration = duration;
         this.location = location;
-        this.coverPictureURL = coverPictureURL;
+        this.coverPictureName = coverPictureName;
         this.participants = participants;
     }
 }

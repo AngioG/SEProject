@@ -78,7 +78,7 @@ public class DatabaseLoaderProd {
             Set<User> participants = new HashSet<>();
             participants.add(u1);
             participants.add(admin);
-            Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30), 60, "Antwerp", "Event_test_picture.jpg", participants);
+            Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30), 60, "Antwerp", null, participants);
             eventRepository.save(test_event);
 
             Set<User> contributors = new HashSet<>(Arrays.asList(u1, admin));
