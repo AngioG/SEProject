@@ -54,7 +54,7 @@
                 type="password"
                 :rules="[rules.required, rules.passwordMatch]"
             ></v-text-field>            
-            <v-btn type="submit" color="primary" class="mt-3">Save changes</v-btn>
+            <v-btn v-if="this.permissionStore.hasPermission('manage_users')" type="submit" color="primary" class="mt-3">Save changes</v-btn>
         </v-form>
   
         <v-alert v-if="message" :type="alertType" class="mt-3">
@@ -68,6 +68,7 @@
 import axios from "axios";
 import config from "@/../config";
 import {useAuthStore} from "@/stores/AuthStore";
+import {PermissionStore} from "@/stores/PermissionStore.js";
 
 export default {
     data() {
@@ -78,6 +79,7 @@ export default {
         message: null,
         authStore: null,
         alertType: "success",
+        permissionStore: null,
         rules: {
           required: (value) => !!value || "This field is required",
           email: (value) => /.+@.+\..+/.test(value) || "Enter a valid email address",
@@ -87,6 +89,7 @@ export default {
       };
     },
     created() {
+      this.permissionStore = PermissionStore();
       this.authStore = useAuthStore()
       this.userId = this.$route.params.userId.trim()
       this.getUser()

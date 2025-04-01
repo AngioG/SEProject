@@ -62,7 +62,7 @@ public class ProjectServiceTests
     void testCreateProject() {
         when(projectRepository.existsByName("Test Project")).thenReturn(false);
         when(groupRepository.save(any(Group.class))).thenReturn(testGroup);
-        when(permissionRepository.findByName("see_users")).thenReturn(Optional.of(testSeeUserPermission));
+        when(permissionRepository.findByName("see_users_project")).thenReturn(Optional.of(testSeeUserPermission));
         when(userRepository.save(any(User.class))).thenReturn(testUser);
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
 
@@ -92,7 +92,7 @@ public class ProjectServiceTests
         when(projectRepository.existsByName("Test Project")).thenReturn(false);
         when(projectRepository.findById(1L)).thenReturn(Optional.of(testProject));
         when(permissionRepository.findByName("project_Test Project")).thenReturn(Optional.of(testPermission));
-        when(permissionRepository.findByName("see_users")).thenReturn(Optional.of(testSeeUserPermission));
+        when(permissionRepository.findByName("see_users_project")).thenReturn(Optional.of(testSeeUserPermission));
         when(groupRepository.findByName("project_Test Project")).thenReturn(Optional.of(testGroup));
 
         Project updatedProject = new Project();

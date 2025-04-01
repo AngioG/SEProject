@@ -70,6 +70,7 @@ public class DatabaseLoaderDev {
                 new Permission("manage_products", ""),
                 new Permission("manage_batches", ""),
                 new Permission("see_users", ""),
+                new Permission("see_users_project", ""),
                 new Permission("manage_users", ""),
                 new Permission("manage_wallet", ""),
                 new Permission("see_groups", ""),

@@ -6,7 +6,6 @@ import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
-import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,9 +21,6 @@ public class EventService {
     // Injecting the EventRepository to interact with the database
     @Autowired
     private EventRepository eventRepository;
-
-    // ModelMapper instance used for converting between DTOs and entities
-    private final ModelMapper modelMapper = new ModelMapper();
 
     Logger logger = LoggerFactory.getLogger(EventService.class.getName());
 
