@@ -126,12 +126,9 @@ async function register(){
         showMessage.value = true
 
     } catch (error) {
-        if (error.response) {
-            message.value = error.response.data.message || "Failed to register. Please try again.";
-        } else {
-            message.value = "An unexpected error occurred. Please try again.";
-        }
-        showMessage.value = true
+        messageType.value = 'error'
+        message.value = "This email is already in use.";
+        showMessage.value = true;
     }
 }
 </script>

@@ -82,7 +82,7 @@ public class UserController {
 
     @PutMapping("/new")
     @PreAuthorize("hasAuthority('manage_users')")
-    public void createUser(@RequestBody UserEditDto user) {
+    public void createUser(@RequestBody UserEditDto user) throws ResponseStatusException {
         logger.info("PUT: /users/new");
         User newUser = new User();
         userRepository.save(userService.updateUserInformation(newUser, user));
@@ -91,7 +91,6 @@ public class UserController {
     @PutMapping("/registerNewUser")
     public void registerNewUser(@RequestBody UserRegisterNewDTO userRegisterNewDTO) throws ResponseStatusException {
         logger.info("PUT: /users/registerNewUser");
-        logger.info("New user: ", userRegisterNewDTO);
         userService.registerNewUser(userRegisterNewDTO);
     }
 

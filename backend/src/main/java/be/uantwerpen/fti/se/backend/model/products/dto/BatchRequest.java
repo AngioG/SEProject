@@ -1,4 +1,4 @@
-package be.uantwerpen.fti.se.backend.dto;
+package be.uantwerpen.fti.se.backend.model.products.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
