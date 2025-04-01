@@ -58,11 +58,11 @@
 </template>
   
 <script>
-  import axios from "axios";
-  import config from "@/../config";
-  import {useAuthStore} from "@/stores/AuthStore";
-  
-  export default {
+import axios from "axios";
+import config from "@/../config";
+import {useAuthStore} from "@/stores/AuthStore";
+
+export default {
     data() {
       return {
         user: {

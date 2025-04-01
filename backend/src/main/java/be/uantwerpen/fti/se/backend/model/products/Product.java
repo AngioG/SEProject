@@ -2,9 +2,9 @@ package be.uantwerpen.fti.se.backend.model.products;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
 import java.util.List;
 import java.util.Set;
-import be.uantwerpen.fti.se.backend.model.products.Tag;
 
 @Entity
 @Table(name = "products")

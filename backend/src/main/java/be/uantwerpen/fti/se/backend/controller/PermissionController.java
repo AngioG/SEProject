@@ -1,7 +1,7 @@
 package be.uantwerpen.fti.se.backend.controller;
 
-import be.uantwerpen.fti.se.backend.model.permissions.dto.PermissionEditDTO;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
+import be.uantwerpen.fti.se.backend.model.permissions.dto.PermissionEditDTO;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.PermissionRepository;
 import be.uantwerpen.fti.se.backend.service.PermissionService;

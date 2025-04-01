@@ -78,9 +78,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
+import {onMounted, ref} from 'vue';
 import api from '@/axios';
-import { useAuthStore } from '@/stores/AuthStore';
+import {useAuthStore} from '@/stores/AuthStore';
 
 const authStore = useAuthStore();
 

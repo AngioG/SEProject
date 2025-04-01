@@ -1,7 +1,7 @@
 package be.uantwerpen.fti.se.backend.service;
 
 // Import necessary classes and dependencies
-import be.uantwerpen.fti.se.backend.controller.EventController;
+
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
 import be.uantwerpen.fti.se.backend.model.users.User;
