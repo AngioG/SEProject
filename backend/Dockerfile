@@ -1,4 +1,4 @@
-FROM maven:3.9.9-eclipse-temurin-11 as build-stage
+FROM maven@sha256:f1e4a85afafe57aef902d6c0557ecefa06c3c84100d1ca2a17944d3d39252751 as build-stage
 
 COPY . .
 
