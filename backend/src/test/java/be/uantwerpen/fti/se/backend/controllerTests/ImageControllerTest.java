@@ -43,7 +43,7 @@ class ImageControllerTest {
             pathsMock.when(() -> Paths.get(anyString())).thenReturn(imagePath);
             ResponseEntity<?> response = imageController.getImage(filename);
             assertEquals(200, response.getStatusCodeValue());
-            assertTrue(response.getBody() instanceof ByteArrayResource);
+            assertInstanceOf(ByteArrayResource.class, response.getBody());
         }
 
         Files.deleteIfExists(imagePath);

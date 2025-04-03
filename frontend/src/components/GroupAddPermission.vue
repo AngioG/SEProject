@@ -66,7 +66,7 @@ export default {
             },
             async getAllPermissions() {
                 try {
-                    const response = await axios.get(config["API_URL"] + '/permissions/all', {headers: this.authStore.authHeader()});
+                    const response = await axios.get(config["API_URL"] + '/permissions', {headers: this.authStore.authHeader()});
                     this.allPermissions = response.data;
                 } catch (error) {
                     console.error("Error fetching permissions:", error);

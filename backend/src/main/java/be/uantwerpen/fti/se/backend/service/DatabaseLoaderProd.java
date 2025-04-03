@@ -54,20 +54,25 @@ public class DatabaseLoaderProd {
                     new Permission("manage_products", ""),
                     new Permission("manage_batches", ""),
                     new Permission("see_users", ""),
+                    new Permission("see_users_project", ""),
                     new Permission("manage_users", ""),
                     new Permission("manage_wallet", ""),
                     new Permission("see_groups", ""),
                     new Permission("manage_groups", ""),
                     new Permission("manage_projects", ""),
-                    new Permission("manage_events", "")
+                    new Permission("manage_events", ""),
+                    new Permission("add_money_paypal", "")
             );
             permissionRepository.saveAll(defaultPermissions);
         }
 
         if(groupRepository.count() == 0) {
             Group gr1 = new Group("Admins");
-            gr1.setPermissions(((List<Permission>) permissionRepository.findAll()));
+            gr1.setPermissions((List<Permission>) permissionRepository.findAll());
             groupRepository.save(gr1);
+            Group gr2 = new Group("Users");
+            gr2.setPermissions((List<Permission>) permissionRepository.findByName("add_money_paypal").get());
+            groupRepository.save(gr2);
         }
 
         if(userRepository.count() == 0) {

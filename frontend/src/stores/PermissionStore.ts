@@ -44,8 +44,6 @@ export const PermissionStore = defineStore('permission', () => {
             userPermissions.value = localStorage.getItem('permissions') != undefined ? JSON.parse(localStorage.getItem('permissions')) : [];
 
         }
-
-        console.log(userID.value)
     }
     loadPermissions();
 

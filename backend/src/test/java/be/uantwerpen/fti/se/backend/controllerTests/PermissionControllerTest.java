@@ -57,7 +57,7 @@ public class PermissionControllerTest {
     void testGetAllPermissions() throws Exception {
         when(permissionRepository.findAll()).thenReturn(List.of(new Permission("stub", "permission")));
 
-        MvcResult result = mockMvc.perform(get("/permissions/all"))
+        MvcResult result = mockMvc.perform(get("/permissions"))
                 .andExpect(status().isOk())
                 .andReturn();
 

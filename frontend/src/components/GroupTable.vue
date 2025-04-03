@@ -24,7 +24,7 @@
           <td class="text-right"
               v-if="this.permissionStore.hasPermission('manage_groups')">
             <v-btn
-                v-if="!(group.name === 'Admins')"
+                v-if="!(group.name === 'Admins') && !(group.name === 'Users') && !(group.name === 'Pending')"
                 size="small"
                 @click="deleteGroup(group.id)">
               <v-icon icon="mdi-delete"></v-icon>
