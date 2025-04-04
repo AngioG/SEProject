@@ -1,13 +1,11 @@
-package be.uantwerpen.fti.se.backend.controllerTest;
+package be.uantwerpen.fti.se.backend.controllerTests;
 
 import be.uantwerpen.fti.se.backend.controller.ImageController;
-import net.coobird.thumbnailator.Thumbnails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,7 +43,7 @@ class ImageControllerTest {
             pathsMock.when(() -> Paths.get(anyString())).thenReturn(imagePath);
             ResponseEntity<?> response = imageController.getImage(filename);
             assertEquals(200, response.getStatusCodeValue());
-            assertTrue(response.getBody() instanceof ByteArrayResource);
+            assertInstanceOf(ByteArrayResource.class, response.getBody());
         }
 
         Files.deleteIfExists(imagePath);

@@ -1,5 +1,5 @@
 // Event.ts
-import { User } from './User'; // Assuming you have a User class defined
+import {User} from './User'; // Assuming you have a User class defined
 
 export class Event {
     name: string;

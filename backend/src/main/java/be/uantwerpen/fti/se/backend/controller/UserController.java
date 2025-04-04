@@ -1,16 +1,14 @@
 package be.uantwerpen.fti.se.backend.controller;
 
 import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
-import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
-import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
-import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
+import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.PermissionService;
 import be.uantwerpen.fti.se.backend.service.UserService;
@@ -49,10 +47,12 @@ public class UserController {
     private final ModelMapper modelmapper = new ModelMapper();
 
     Logger logger = LoggerFactory.getLogger(UserController.class);
+    @Autowired
+    private GroupRepository groupRepository;
 
 
     @GetMapping
-    @PreAuthorize("hasAuthority('see_users')")
+    @PreAuthorize("hasAnyAuthority('see_users', 'see_users_project')")
     public Iterable<UserGetDto> getUsers() {
         logger.info("GET: /users");
         return ((List<User>)userRepository.findAll())
@@ -62,7 +62,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('see_users')")
+    @PreAuthorize("hasAnyAuthority('see_users', 'see_users_project')")
     public UserGetDto getUserById(@PathVariable Long id) {
         logger.info("GET: /users/{}", id);
         User user = userRepository.findById(id)
@@ -90,8 +90,7 @@ public class UserController {
     @PreAuthorize("hasAuthority('manage_users')")
     public void createUser(@RequestBody UserEditDto user) throws ResponseStatusException {
         logger.info("PUT: /users/new");
-        User newUser = new User();
-        userRepository.save(userService.updateUserInformation(newUser, user));
+        userRepository.save(userService.createUser(user));
     }
 
     @DeleteMapping("/{id}")

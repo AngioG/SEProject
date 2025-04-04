@@ -50,13 +50,14 @@ import {Permission} from "@/models/Permission";
 import {useAuthStore} from "@/stores/AuthStore"
 import router from "@/router";
 import {PermissionStore} from "@/stores/PermissionStore.js";
+
 const permissions = ref<Array<Permission>>([]);
 const authStore = useAuthStore();
 const permissionStore = PermissionStore()
 permissionStore.isAllowed("see_permissions")
 
 async function initData() {
-  const res = await axios.get(config["API_URL"] + "/permissions/all", {headers: authStore.authHeader()});
+  const res = await axios.get(config["API_URL"] + "/permissions", {headers: authStore.authHeader()});
   if(res && res.data) {
     permissions.value = res.data;
   } else {

@@ -26,7 +26,7 @@
                     <td>{{ user.firstName }}</td>
                     <td>{{ user.lastName }}</td>
                     <td class="text-right">
-                        <v-btn size="small">
+                        <v-btn size="small" v-if="group.name !== 'Users' && !(group.name === 'Admins' && user.firstName === 'Admin')">
                             <v-icon icon="mdi-delete" @click="deleteUser(user.id)"></v-icon>
                         </v-btn>
                     </td>
@@ -65,11 +65,11 @@
 </template>
 
 <script>
-    import axios from "axios";
-    import config from "@/../config";
-    import {useAuthStore} from "@/stores/AuthStore";
+import axios from "axios";
+import config from "@/../config";
+import {useAuthStore} from "@/stores/AuthStore";
 
-    export default {
+export default {
         data() {
             return {
                 group: null,

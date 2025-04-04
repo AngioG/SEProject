@@ -1,14 +1,11 @@
-package be.uantwerpen.fti.se.backend.controllerTest;
+package be.uantwerpen.fti.se.backend.controllerTests;
 
-import be.uantwerpen.fti.se.backend.controller.EventController;
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
-import be.uantwerpen.fti.se.backend.security.IFUserDetailsService;
-import be.uantwerpen.fti.se.backend.security.JWTFilter;
 import be.uantwerpen.fti.se.backend.service.EventService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
@@ -16,9 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.OAuth2ResourceServerProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;

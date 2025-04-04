@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { ref, onMounted, computed } from 'vue';
+import {computed, onMounted, ref} from 'vue';
 import axios from 'axios';
-import { useRouter } from 'vue-router';
-import { useAuthStore } from "@/stores/AuthStore";
+import {useRouter} from 'vue-router';
+import {useAuthStore} from "@/stores/AuthStore";
 import config from "../../../config";
 import api from "@/axios"
 import {User} from "@/models/User";

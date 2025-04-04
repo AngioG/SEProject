@@ -1,4 +1,3 @@
-import {Product} from "@/models/Product";
 import {ShoppingListProduct} from "@/models/ShoppingListProduct";
 
 export class ShoppingList

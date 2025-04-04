@@ -60,9 +60,9 @@
 </template>
 
 <script lang="ts" setup>
-import { useAuthStore } from "@/stores/AuthStore";
-import { useRouter } from "vue-router";
-import { PermissionStore} from "@/stores/PermissionStore";
+import {useAuthStore} from "@/stores/AuthStore";
+import {useRouter} from "vue-router";
+import {PermissionStore} from "@/stores/PermissionStore";
 
 const authStore = useAuthStore();
 const router = useRouter();

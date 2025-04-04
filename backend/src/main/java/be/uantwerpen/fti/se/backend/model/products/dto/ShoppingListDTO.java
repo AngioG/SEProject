@@ -1,6 +1,5 @@
 package be.uantwerpen.fti.se.backend.model.products.dto;
 
-import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.model.products.ShoppingListProduct;
 import lombok.Getter;
 import lombok.Setter;
