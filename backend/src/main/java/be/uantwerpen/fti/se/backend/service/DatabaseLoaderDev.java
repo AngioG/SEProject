@@ -84,7 +84,7 @@ public class DatabaseLoaderDev {
         userRepository.save(u1);
 
         Set<Group> groupSet = StreamSupport.stream(groupRepository.findAll().spliterator(), false).collect(Collectors.toSet());
-        User admin = new User("admin@uantwerpen.be", passwordEncoder.encode("admin"), "Admin", "Admin");
+        User admin = new User("admin", passwordEncoder.encode("admin"), "Admin", "Admin");
         admin.setGroups(groupSet);
         admin.setImagineCoinBalance(2000.00);
         userRepository.save(admin);

@@ -1,6 +1,7 @@
 package be.uantwerpen.fti.se.backend.service;
 
 
+import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.projects.Project;
@@ -11,14 +12,12 @@ import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
-import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
-import org.modelmapper.ModelMapper;
+import be.uantwerpen.fti.se.backend.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import be.uantwerpen.fti.se.backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -45,9 +44,6 @@ public class UserService {
     private PasswordEncoder passwordEncoder;
 
     @Autowired private AuthenticationManager authManager;
-
-
-    private final ModelMapper modelmapper = new ModelMapper();
 
     public User updateUserInformation(User oldUser, UserEditDto newUser) {
         if (newUser.getFirstName() != null) {
