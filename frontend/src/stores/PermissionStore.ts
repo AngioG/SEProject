@@ -9,9 +9,9 @@ import router from "@/router";
 export const PermissionStore = defineStore('permission', () => {
     const userID: Ref<number> = ref<number>(-1)
     const userPermissions: Ref<Array<string>> = ref<Array<string>>([])
+    const authStore = useAuthStore();
 
     async function getPermissions() {
-        const authStore = useAuthStore();
         await axios.get(config["API_URL"] + '/users/permissions', {headers: authStore.authHeader()})
             .then(permResponse => {
                 userPermissions.value = permResponse.data;
@@ -29,8 +29,6 @@ export const PermissionStore = defineStore('permission', () => {
         localStorage.setItem('userID', JSON.stringify(userID.value));
         localStorage.setItem('permissions', JSON.stringify(userPermissions.value));
 
-        console.log(JSON.parse(localStorage.getItem('userID')))
-
         return Promise.resolve(true)
 
     }
@@ -41,15 +39,16 @@ export const PermissionStore = defineStore('permission', () => {
     }
 
     function loadPermissions() {
-        userID.value = localStorage.getItem('userID') != undefined ? JSON.parse(localStorage.getItem('userID')) : -1;
-        userPermissions.value = localStorage.getItem('permissions') != undefined ? JSON.parse(localStorage.getItem('permissions')) : [];
+        if(authStore.isLoggedIn){
+            userID.value = localStorage.getItem('userID') != undefined ? JSON.parse(localStorage.getItem('userID')) : -1;
+            userPermissions.value = localStorage.getItem('permissions') != undefined ? JSON.parse(localStorage.getItem('permissions')) : [];
 
-        console.log(userID.value)
+        }
     }
     loadPermissions();
 
     function hasPermission(required: string) {
-        if(userID === null || userID.value === -1)
+        if(userID === null || userID.value === -1 || !authStore.isLoggedIn)
             return false
 
         return userPermissions.value.some((permission) => required === permission);
@@ -61,9 +60,8 @@ export const PermissionStore = defineStore('permission', () => {
 
     function isAdmin()
     {
-        if(userID === null || userID.value === -1)
+        if(userID === null || userID.value === -1 || !authStore.isLoggedIn)
             return false
-
         const adminPermissions = ["manage_permissions", "manage_products", "manage_batches", "see_users",  "manage_users",  "manage_wallet", "see_groups", "manage_groups", "manage_projects", "manage_events"]
 
         let i = 0
@@ -81,7 +79,7 @@ export const PermissionStore = defineStore('permission', () => {
         return false
     }
     function isAllowed(required: string) {
-        if(!hasPermission(required))
+        if(userID === null || userID.value === -1 || !authStore.isLoggedIn || !hasPermission(required))
             router.back();
     }
 

@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -33,6 +34,7 @@ public class PayPalController {
     Logger logger = LoggerFactory.getLogger(PayPalController.class);
 
     @PostMapping("/create")
+    @PreAuthorize("hasAuthority('add_money_papal')")
     public ResponseEntity<?> createPayment(@RequestBody PayPalPayment payPalPayment) {
         logger.info("POST: /paypal/create");
         try {
@@ -58,6 +60,7 @@ public class PayPalController {
 
 
     @PostMapping("/payment/success/{paymentId}/{payerId}")
+    @PreAuthorize("hasAuthority('add_money_papal')")
     public String paymentSuccess(@PathVariable String paymentId, @PathVariable String payerId) {
         logger.info("POST: /paypal/payment/success/{}/{}", paymentId, payerId);
 

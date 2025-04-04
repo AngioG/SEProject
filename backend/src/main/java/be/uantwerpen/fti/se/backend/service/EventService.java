@@ -6,14 +6,14 @@ import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
-import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service // Marks this class as a service component in Spring
@@ -22,9 +22,6 @@ public class EventService {
     // Injecting the EventRepository to interact with the database
     @Autowired
     private EventRepository eventRepository;
-
-    // ModelMapper instance used for converting between DTOs and entities
-    private final ModelMapper modelMapper = new ModelMapper();
 
     Logger logger = LoggerFactory.getLogger(EventService.class.getName());
 
@@ -38,19 +35,19 @@ public class EventService {
     public Event updateEventInformation(Event oldEvent, EventEditDto newEvent) {
         // Validate the new event data before updating
         if ((newEvent.getName() == null || newEvent.getName().isEmpty())) {
-            throw new IllegalArgumentException("Event name cannot be null or empty");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event name cannot be null or empty");
         }
         if (newEvent.getDuration() <= 0) {
-            throw new IllegalArgumentException("Event duration must be greater than zero");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event duration must be greater than zero");
         }
         if (newEvent.getDate() == null) {
-            throw new IllegalArgumentException("Event date cannot be null");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event date cannot be null");
         }
         if (newEvent.getLocation() == null){
-            throw new IllegalArgumentException("Location cannot be null");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Location cannot be null");
         }
         if (newEvent.getDescription() == null || newEvent.getDescription().isEmpty()){
-            throw new IllegalArgumentException("Event description cannot be null or empty");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event description cannot be null or empty");
         }
 
         // Update event fields if new data is provided
@@ -102,7 +99,7 @@ public class EventService {
      */
     public Event getEventById(Long id) {
         return eventRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Event not found with ID: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found with id: " + id));
         // Throws an exception if event with the provided ID doesn't exist
     }
     // Method to update an event
@@ -123,7 +120,7 @@ public class EventService {
             logger.info("Saved event");
         } else {
             // Handle the case where the event is not found (optional)
-            throw new RuntimeException("Event not found with id: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found with id: " + id);
         }
     }
     public void removeParticipant(Long id, User user) {
@@ -140,7 +137,7 @@ public class EventService {
                 existingEvent.removeParticipant(user);
             }
             else{
-                throw new RuntimeException("User not a participant of the event");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not a participant of the event");
             }
             logger.info("removed the participant from the existing event");
             // Save the updated event
@@ -148,7 +145,7 @@ public class EventService {
             logger.info("Saved event");
         } else {
             // Handle the case where the event is not found (optional)
-            throw new RuntimeException("Event not found with id: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found with id: " + id);
         }
     }
 }

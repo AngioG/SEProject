@@ -26,7 +26,7 @@
                     <td>{{ user.firstName }}</td>
                     <td>{{ user.lastName }}</td>
                     <td class="text-right">
-                        <v-btn size="small">
+                        <v-btn size="small" v-if="group.name !== 'Users' && !(group.name === 'Admins' && user.firstName === 'Admin')">
                             <v-icon icon="mdi-delete" @click="deleteUser(user.id)"></v-icon>
                         </v-btn>
                     </td>

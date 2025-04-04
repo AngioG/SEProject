@@ -27,12 +27,14 @@
   import axios from "axios";
   import config from "@/../config";
   import {useAuthStore} from "@/stores/AuthStore";
+  import {PermissionStore} from "@/stores/PermissionStore.js";
 
   export default {
     data() {
       return {
         message: null,
         alertType: "success",
+        permissionStore : null,
         authStore: null,
         isFormValid: false,
         checkout: false,
@@ -53,7 +55,10 @@
       };
     },
     created() {
+      this.permissionStore = PermissionStore();
       this.authStore = useAuthStore()
+
+      this.permissionStore.isAllowed("add_money_paypal");
     },
     computed: {
       isFormValid() {

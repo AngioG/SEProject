@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.controller;
 
+import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.permissions.dto.PermissionEditDTO;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
@@ -28,10 +29,13 @@ public class PermissionController {
     @PreAuthorize("hasAuthority('manage_permissions')")
     public void createPermissions( @RequestBody PermissionEditDTO permission) {
         Permission newPermission = permissionService.NewPermission(permission);
+        Group admin = groupRepository.findByName("Admins").get();
+        admin.getPermissions().add(newPermission);
+        groupRepository.save(admin);
         permissionRepository.save(newPermission);
     }
 
-    @GetMapping("/all")
+    @GetMapping("")
     @PreAuthorize("hasAuthority('see_permissions')")
     public List<Permission> getAllPermissions() {
         return ((List<Permission>) permissionRepository.findAll())
@@ -60,7 +64,7 @@ public class PermissionController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_permissions')")
-    public void deleteUser(@PathVariable Long id) {
+    public void deletePermission(@PathVariable Long id) {
         if(permissionRepository.findById(id).isPresent()) {
             groupRepository.findAll().forEach(group -> {
                group.getPermissions().remove(permissionRepository.findById(id).get());

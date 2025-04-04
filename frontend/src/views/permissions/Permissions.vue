@@ -57,7 +57,7 @@ const permissionStore = PermissionStore()
 permissionStore.isAllowed("see_permissions")
 
 async function initData() {
-  const res = await axios.get(config["API_URL"] + "/permissions/all", {headers: authStore.authHeader()});
+  const res = await axios.get(config["API_URL"] + "/permissions", {headers: authStore.authHeader()});
   if(res && res.data) {
     permissions.value = res.data;
   } else {
