@@ -1,4 +1,4 @@
-package be.uantwerpen.fti.se.backend.security;
+package be.uantwerpen.fti.se.backend.security.SecurityConfig;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,18 +11,14 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@Profile("DEV")
-public class DevSecurityConfig extends SecurityConfig {
-
+@Profile("PROD")
+public class ProdSecurityConfig extends SecurityConfig {
 
     @Bean
     @Override
     public SecurityFilterChain configure(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(requests -> {
             requests.requestMatchers("/auth/**").permitAll();
-            requests.requestMatchers("/swagger-ui/**").permitAll();
-            requests.requestMatchers("/h2-console/**").permitAll();
-            requests.requestMatchers("/v3/api-docs/**").permitAll();
             requests.requestMatchers("/error").anonymous(); // To allow error messages to be shown
             requests.anyRequest().authenticated();
         });
