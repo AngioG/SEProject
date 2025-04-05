@@ -14,6 +14,14 @@ export class User  {
     }
 }
 
+export class Id {
+    id: number;
+
+    constructor(id: number) {
+        this.id = id;
+    }
+}
+
 export class Passwords {
     oldPassword: string;
     newPassword: string;
