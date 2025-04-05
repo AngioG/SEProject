@@ -81,7 +81,9 @@
 import {onMounted, ref} from 'vue';
 import api from '@/axios';
 import {useAuthStore} from '@/stores/AuthStore';
+import {PermissionStore} from "@/stores/PermissionStore";
 
+const permissionStore = PermissionStore()
 const authStore = useAuthStore();
 
 const headers = [
@@ -146,6 +148,7 @@ const deleteTag = async (id: number) => {
 };
 
 onMounted(() => {
+  permissionStore.isAllowed('manage_products')
   fetchTags();
 });
 </script>

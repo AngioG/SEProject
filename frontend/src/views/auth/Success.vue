@@ -40,7 +40,9 @@ import {useAuthStore} from "@/stores/AuthStore.js";
 const success = ref(false);
 const resetFail = ref(false);
 
+const authStore = useAuthStore();
 const route = useRoute()
+
 async function start(){
   await axios.post(config["API_URL"] + "/auth/validateEmail/"+ route.params.token)
       .then(res => {
@@ -54,6 +56,7 @@ async function start(){
       })
 
   if(success.value){
+    authStore.logout()
     await new Promise(resolve => setTimeout(resolve, 3000));
     await router.push("/");
   }

@@ -76,6 +76,7 @@ const alertType = ref<"error" | "success" | "info" | "warning" | "">("");
 const message = ref<string>("");
 const currentUser = ref<User>(new User(0, "", "", "", 0));
 const paymentCompleted = ref<boolean>(false);
+const permissionStore = PermissionStore();
 
 const totalShoppingListPrice = computed(() => {
   return shoppingList.value.products.reduce((total, item) => {
@@ -84,6 +85,7 @@ const totalShoppingListPrice = computed(() => {
 });
 
 onMounted(() => {
+  permissionStore.isAllowed("buy_products");
   refresh();
 });
 

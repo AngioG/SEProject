@@ -171,8 +171,6 @@ async function resetPassword() {
     .catch(err => {
     resetFail.value = true;
   })
-
-
 }
 
 function validPassword(password) {

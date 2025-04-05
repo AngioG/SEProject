@@ -4,6 +4,7 @@ import {useRouter} from 'vue-router';
 import {useAuthStore} from "@/stores/AuthStore";
 import api from "@/axios"
 
+const permissionStore = PermissionStore()
 // Access authentication store for authorization headers
 const authStore = useAuthStore();
 // Reactive reference to store event data
@@ -159,7 +160,10 @@ const prevPage = () => {
 };
 
 // Fetch events when the component is mounted
-onMounted(fetchEvents);
+onMounted(()=>{
+  permissionStore.isAllowed("manage_events");
+  fetchEvents;
+});
 </script>
 
 <template>

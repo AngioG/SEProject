@@ -78,6 +78,7 @@ public class DatabaseLoaderDev {
                 new Permission("see_groups", ""),
                 new Permission("manage_groups", ""),
                 new Permission("see_projects", ""),
+                new Permission("join_projects", ""),
                 new Permission("manage_projects", ""),
                 new Permission("see_events", ""),
                 new Permission("join_events", ""),
@@ -94,6 +95,7 @@ public class DatabaseLoaderDev {
                 permissionRepository.findByName("buy_products").get(),
                 permissionRepository.findByName("see_products").get(),
                 permissionRepository.findByName("see_projects").get(),
+                permissionRepository.findByName("join_projects").get(),
                 permissionRepository.findByName("see_events").get(),
                 permissionRepository.findByName("join_events").get(),
                 permissionRepository.findByName("add_money_paypal").get()

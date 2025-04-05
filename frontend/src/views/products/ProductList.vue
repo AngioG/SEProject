@@ -11,7 +11,9 @@
       <v-toolbar flat color="primary" dark class="rounded mb-4">
         <v-toolbar-title>Available Products</v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn class="mr-4" color="white" variant="outlined" @click="showShoppingList = !showShoppingList">
+        <v-btn v-if="permissionStore.hasPermission('buy_products')"
+            class="mr-4" color="white" variant="outlined"
+            @click="showShoppingList = !showShoppingList">
           Shopping List ({{ shoppingList.products ? totalShoppingListQuantity : 0 }})
         </v-btn>
       </v-toolbar>
@@ -50,7 +52,8 @@
           <th class="text-left">Product Name</th>
           <th class="text-left">Description</th>
           <th class="text-left">Price</th>
-          <th class="text-right">Add to cart</th>
+          <th v-if="permissionStore.hasPermission('buy_products')"
+              class="text-right">Add to cart</th>
         </tr>
         </thead>
         <tbody>
@@ -62,7 +65,7 @@
           </td>
           <td>{{ product.description }}</td>
           <td>{{ product.price !== 0 ? `€${product.price.toFixed(2)}` : 'Out of stock' }}</td>
-          <td class="text-right">
+          <td class="text-right" v-if="permissionStore.hasPermission('buy_products')">
             <v-btn icon="mdi-cart-plus" size="small" rounded="sm" v-if="product.price !== 0" color="success" @click="addToShoppingList(product)"></v-btn>
           </td>
         </tr>
@@ -170,6 +173,7 @@ const totalShoppingListQuantity = computed(() => {
 
 
 onMounted(() => {
+  permissionStore.isAllowed('see_products')
   fetchProducts();
   fetchTags();
   fetchShoppingList();

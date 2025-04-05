@@ -23,8 +23,11 @@
 <script lang="ts" setup>
 import {useRouter} from 'vue-router';
 import ProductTable from '@/views/products/ProductsTable.vue';
+import {PermissionStore} from "@/stores/PermissionStore";
 
 const router = useRouter();
+const permissionStore = PermissionStore();
+permissionStore.isAllowe("manage:products");
 
 const addProduct = () => {
   router.push({ name: 'AdminAddProduct' });

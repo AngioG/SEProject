@@ -113,6 +113,7 @@ export default {
     created() {
       this.editWrongUser = ref(false);
       this.permissionStore = PermissionStore();
+      this.permissionStore.isAllowed("manage_users");
       this.authStore = useAuthStore()
       this.userId = this.$route.params.userId.trim()
       this.getUser()
