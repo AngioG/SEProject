@@ -67,6 +67,19 @@ public abstract class MailService {
         }
     }
 
+    public boolean sendValidateEmail(SecureToken token) throws MessagingException {
+        String body = "Hi "+token.getUser().getFirstName()+",\n" +
+                "Thank you for registering to Imagineframe!\n" +
+                "\n" +
+                "There are still two necessary steps before having a fully working Imagineer account: \n" +
+                "First of all confirm your email by clicking on this link: \n" +
+                baseUrl + "emailValidated/" + token.getToken() +
+                "\n\nThen wait for an administrator to approve your account."+
+                "In the meantime you can check all the events we have to offer";
+
+        return sendEmail(token.getUser(), "Verify email", body);
+    }
+
     public boolean sendForgotPassword(SecureToken token) throws MessagingException {
         String body = "Hi "+token.getUser().getFirstName()+",\n" +
                 "There was a request to change your password!\n" +

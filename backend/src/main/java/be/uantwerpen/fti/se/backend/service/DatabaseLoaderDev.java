@@ -53,11 +53,12 @@ public class DatabaseLoaderDev {
     @Autowired
     private TagRepository tagRepository;
 
-    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository) {
+    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository, PermissionRepository permissionRepository) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.batchRepository = batchRepository;
         this.tagRepository = tagRepository;
+        this.permissionRepository = permissionRepository;
     }
 
     @PostConstruct
@@ -65,7 +66,10 @@ public class DatabaseLoaderDev {
         List<Permission> defaultPermissions = Arrays.asList(
                 new Permission("see_permissions", ""),
                 new Permission("manage_permissions", ""),
+                new Permission("see_products", ""),
+                new Permission("buy_products", ""),
                 new Permission("manage_products", ""),
+                new Permission("edit_shopping_kart", ""),
                 new Permission("manage_batches", ""),
                 new Permission("see_users", ""),
                 new Permission("see_users_project", ""),
@@ -73,7 +77,10 @@ public class DatabaseLoaderDev {
                 new Permission("manage_wallet", ""),
                 new Permission("see_groups", ""),
                 new Permission("manage_groups", ""),
+                new Permission("see_projects", ""),
                 new Permission("manage_projects", ""),
+                new Permission("see_events", ""),
+                new Permission("join_events", ""),
                 new Permission("manage_events", ""),
                 new Permission("add_money_paypal", ""),
                 new Permission("manage_shopping_list", "")
@@ -84,8 +91,24 @@ public class DatabaseLoaderDev {
         gr1.setPermissions((List<Permission>) permissionRepository.findAll());
         groupRepository.save(gr1);
         Group gr2 = new Group("Users");
-        gr2.setPermissions(Arrays.asList(permissionRepository.findByName("add_money_paypal").get()));
+        List<Permission> usersPermissions = Arrays.asList(
+                permissionRepository.findByName("buy_products").get(),
+                permissionRepository.findByName("see_products").get(),
+                permissionRepository.findByName("see_projects").get(),
+                permissionRepository.findByName("see_events").get(),
+                permissionRepository.findByName("join_events").get(),
+                permissionRepository.findByName("add_money_paypal").get()
+        );
+        gr2.setPermissions(usersPermissions);
         groupRepository.save(gr2);
+        Group gr3 = new Group("Pending");
+        List<Permission> pendingPermissions = Arrays.asList(
+                permissionRepository.findByName("see_products").get(),
+                permissionRepository.findByName("see_projects").get(),
+                permissionRepository.findByName("see_events").get()
+        );
+        gr3.setPermissions(pendingPermissions);
+        groupRepository.save(gr3);
 
 
         User u1 = new User("john.doe@uantwerpen.be", passwordEncoder.encode("password"), "John", "Doe");
