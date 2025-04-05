@@ -67,7 +67,7 @@ public abstract class MailService {
         }
     }
 
-    public boolean sendValidateEmail(SecureToken token) throws MessagingException {
+    public boolean sendRegisterEmail(SecureToken token) throws MessagingException {
         String body = "Hi "+token.getUser().getFirstName()+",\n" +
                 "Thank you for registering to Imagineframe!\n" +
                 "\n" +
@@ -76,6 +76,14 @@ public abstract class MailService {
                 baseUrl + "emailValidated/" + token.getToken() +
                 "\n\nThen wait for an administrator to approve your account."+
                 "In the meantime you can check all the events we have to offer";
+
+        return sendEmail(token.getUser(), "Verify email", body);
+    }
+
+    public boolean sendValidateEmail(SecureToken token) throws MessagingException {
+        String body = "Hi "+token.getUser().getFirstName()+",\n" +
+                "This is the link to confirm your email address: \n" +
+                baseUrl + "emailValidated/" + token.getToken();
 
         return sendEmail(token.getUser(), "Verify email", body);
     }

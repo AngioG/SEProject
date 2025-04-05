@@ -56,6 +56,10 @@ public class User {
     @Column
     private double imagineCoinBalance;
 
+    @ElementCollection
+    //It is now necessary to save groups a user were in before modifying its email address
+    private Set<Long> previousGroups;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "USER_GROUP",
@@ -76,6 +80,7 @@ public class User {
         this.groups = new HashSet<Group>();
         this.verified = verified;
         this.registeredOn = LocalDateTime.now();
+        this.previousGroups = new HashSet<Long>();
         this.imagineCoinBalance = 0; //A user always starts with an imagine coin balance of 0
     }
     public User() {

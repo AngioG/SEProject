@@ -16,7 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class AuthService {
@@ -134,7 +136,10 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
 
         try {
-            mailService.sendValidateEmail(secureToken);
+            if(user.getRegisteredOn().isAfter(LocalDateTime.now().minusHours(12)))
+                mailService.sendRegisterEmail(secureToken);
+            else
+                mailService.sendValidateEmail(secureToken);
         }catch (MessagingException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email address is invalid");
         }
@@ -146,14 +151,34 @@ public class AuthService {
         User user = getUserFromToken(token);
         if(user == null)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Token does not exists");
+        if(user.getPreviousGroups().isEmpty())
+        {
+            Group pendingUsers = groupRepository.findByName("Pending").
+                    orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pending group does not exist"));
+
+            user.addGroup(pendingUsers);
+            pendingUsers.addUser(user);
+            userRepository.save(user);
+            groupRepository.save(pendingUsers);
+        }
+        else
+        {
+            Set<Long> previousGroups = new HashSet<Long>(user.getPreviousGroups());
+            for(Long id : previousGroups)
+            {
+                Group group = groupRepository.findById(id).orElse(null);
+                if(group == null)
+                    continue;
+
+                user.addGroup(group);
+                group.addUser(user);
+                userRepository.save(user);
+                groupRepository.save(group);
+            }
+            user.setPreviousGroups(new HashSet<>());
+        }
+
         user.setToken(null);
         user.setVerified(true);
-        Group pendingUsers = groupRepository.findByName("Pending").
-                orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pending group does not exist"));
-
-        user.addGroup(pendingUsers);
-        pendingUsers.addUser(user);
-        userRepository.save(user);
-        groupRepository.save(pendingUsers);
     }
 }

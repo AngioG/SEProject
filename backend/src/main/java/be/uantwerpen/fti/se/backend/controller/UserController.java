@@ -10,6 +10,7 @@ import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
+import be.uantwerpen.fti.se.backend.service.AuthService;
 import be.uantwerpen.fti.se.backend.service.PermissionService;
 import be.uantwerpen.fti.se.backend.service.UserService;
 import org.modelmapper.ModelMapper;
@@ -24,6 +25,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -45,6 +47,8 @@ public class UserController {
     Logger logger = LoggerFactory.getLogger(UserController.class);
     @Autowired
     private GroupRepository groupRepository;
+    @Autowired
+    private AuthService authService;
 
 
     @GetMapping
@@ -136,6 +140,14 @@ public class UserController {
         String email = authentication.getName();
         User currentUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        if(!email.equals(userData.getEmail()) && currentUser.isVerified()) {
+            currentUser.setVerified(false);
+            currentUser.setPreviousGroups(currentUser.getGroups().stream()
+                    .map(Group::getId).collect(Collectors.toSet()));
+            currentUser.setGroups(new HashSet<>());
+            authService.newValidationEmail(currentUser);
+        }
 
         userRepository.save(userService.updateUserInformation(currentUser, userData ));
     }

@@ -3,6 +3,7 @@ package be.uantwerpen.fti.se.backend.controller;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserIdDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserLoginDTO;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.security.JWTUtil;
@@ -84,6 +85,16 @@ public class AuthController {
     public void register(@RequestBody UserEditDto userInfo){
         logger.info("POST: /register");
         User user = authService.register(userInfo);
+        userRepository.save(user);
+    }
+
+    @PostMapping("/newVerificationEmail")
+    public void newVerificationEmail(@RequestBody UserIdDTO userId){
+        logger.info("POST: /newVerificationEmail");
+        User user = userRepository.findById(userId.getId()).orElse(null);
+        if(user == null || user.isVerified())
+            return;
+        authService.newValidationEmail(user);
         userRepository.save(user);
     }
 

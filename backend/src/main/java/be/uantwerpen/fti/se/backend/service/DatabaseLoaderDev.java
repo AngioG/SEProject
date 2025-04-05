@@ -83,8 +83,9 @@ public class DatabaseLoaderDev {
                 new Permission("see_events", ""),
                 new Permission("join_events", ""),
                 new Permission("manage_events", ""),
-                new Permission("add_money_paypal", ""),
-                new Permission("manage_shopping_list", "")
+                new Permission("manage_shopping_list", ""),
+                new Permission("email_verified", ""),
+                new Permission("add_money_paypal", "")
         );
         permissionRepository.saveAll(defaultPermissions);
 
@@ -99,12 +100,14 @@ public class DatabaseLoaderDev {
                 permissionRepository.findByName("join_projects").get(),
                 permissionRepository.findByName("see_events").get(),
                 permissionRepository.findByName("join_events").get(),
+                permissionRepository.findByName("email_verified").get(),
                 permissionRepository.findByName("add_money_paypal").get()
         );
         gr2.setPermissions(usersPermissions);
         groupRepository.save(gr2);
         Group gr3 = new Group("Pending");
         List<Permission> pendingPermissions = Arrays.asList(
+                permissionRepository.findByName("email_verified").get(),
                 permissionRepository.findByName("see_products").get(),
                 permissionRepository.findByName("see_projects").get(),
                 permissionRepository.findByName("see_events").get()
