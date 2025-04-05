@@ -51,6 +51,15 @@
           to="/events/admin"
       ></v-card>
     </v-col>
+    <v-col cols="12" md="4" v-if="permissionStore.hasPermission('manage_users')">
+      <v-card
+          prepend-icon="mdi-check"
+          title="Approve users"
+          text="Approve users that are in the pending state"
+          hover
+          to="/admin/pending"
+      ></v-card>
+    </v-col>
   </v-row>
 </template>
 

@@ -172,6 +172,37 @@ public class UserService {
         }
     }
 
+    public void acceptUser(Long id)
+    {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User does not exist"));
+
+        Group pending = groupRepository.findByName("Pending")
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pending group does not exist"));
+        Group users = groupRepository.findByName("Users")
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pending group does not exist"));
+        if(!user.getGroups().contains(pending))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User was already accepted");
+        if(user.getGroups().contains(users))
+        {
+            user.removeGroup(pending);
+            pending.removeUser(user);
+            userRepository.save(user);
+            groupRepository.save(pending);
+
+            return;
+        }
+
+        user.removeGroup(pending);
+        pending.removeUser(user);
+        groupRepository.save(pending);
+
+        user.addGroup(users);
+        users.addUser(user);
+        userRepository.save(user);
+        groupRepository.save(users);
+    }
+
     public boolean validatePassword(String password)
     {
         if(password == null)

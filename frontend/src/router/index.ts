@@ -120,6 +120,11 @@ const routes: RouteRecordRaw[] = [
                     },
                 ],
             },
+            {
+                path: 'pending',
+                name: 'Pending',
+                component: () => import('@/views/admin/ApproveUsers.vue'),
+            },
         ],
     },
     // Products (public)
