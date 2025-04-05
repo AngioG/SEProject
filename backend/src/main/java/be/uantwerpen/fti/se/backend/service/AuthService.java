@@ -1,8 +1,11 @@
 package be.uantwerpen.fti.se.backend.service;
 
+import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.users.SecureToken;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
+import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.MailService.MailService;
 import jakarta.mail.MessagingException;
@@ -24,29 +27,31 @@ public class AuthService {
     private MailService mailService;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private GroupRepository groupRepository;
 
-    public void generateOTP(User user) throws MessagingException {
+    private User generateOTP(User user){
         if(user == null)
-            return;
+            return null;
         SecureToken secureToken = new SecureToken(user);
         user.setToken(secureToken);
-        userRepository.save(user);
 
-        mailService.sendForgotPassword(secureToken);
-
+        return user;
     }
 
-    public User resetUserPassword(UserChangePasswordDTO passwords) {
-
-        if (!passwords.getNewPassword().equals(passwords.getConfirmPassword())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
-        }
+    private User getUserFromToken(String token){
+        User user = null;
 
         List<User> users = (List<User>)userRepository.findAll();
 
-        User user = null;
-
         for (User u : users) {
+            if(!u.isVerified() && u.getRegisteredOn().isBefore(LocalDateTime.now().minusHours(36)))
+            {
+                userRepository.delete(u);
+                continue;
+            }
             if(u.getToken() == null)
                 continue;
             if(u.getToken().getExpiresAt().isAfter(LocalDateTime.now().plusHours(23)))
@@ -55,23 +60,100 @@ public class AuthService {
                 userRepository.save(u);
                 continue;
             }
-            if(u.getToken().getToken().equals(passwords.getOldPassword()) && u.getToken().getExpiresAt().isAfter(LocalDateTime.now()))
+            if(u.getToken().getToken().equals(token) && u.getToken().getExpiresAt().isAfter(LocalDateTime.now()))
                 user = u;
-            if(u.getToken().getToken().equals(passwords.getOldPassword()) && u.getToken().getExpiresAt().isBefore(LocalDateTime.now()))
+            if(u.getToken().getToken().equals(token) && u.getToken().getExpiresAt().isBefore(LocalDateTime.now()))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Access token expired");
         }
 
-        if(user != null) {
-            user.setPassword(passwordEncoder.encode(passwords.getNewPassword()));
-            user.setToken(null);
-            try {
-                mailService.sendResetSuccessful(user);
-            }catch (MessagingException e) {
+        return user;
+    }
 
+    public void forgotPassword(User user) throws MessagingException {
+        user = generateOTP(user);
+        userRepository.save(user);
+        SecureToken secureToken = user.getToken();
+
+        if(secureToken == null)
+            return;
+
+        mailService.sendForgotPassword(secureToken);
+    }
+
+
+    public User resetUserPassword(UserChangePasswordDTO passwords) {
+
+        if (!passwords.getNewPassword().equals(passwords.getConfirmPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
+        }
+
+        User user = getUserFromToken(passwords.getOldPassword());
+
+        if(user != null) {
+            if(userService.validatePassword(passwords.getNewPassword())) {
+                user.setPassword(passwordEncoder.encode(passwords.getNewPassword()));
+                user.setToken(null);
+
+                try {
+                    mailService.sendResetSuccessful(user);
+                } catch (MessagingException e) {
+
+                }
+                return user;
             }
-            return user;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords too simple");
         }
 
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Access token does not exist");
+    }
+
+    public User register(UserEditDto userInfo){
+        if(userInfo == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User cannot be null");
+        if(userInfo.getFirstName() == null || userInfo.getFirstName().isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User name cannot be null");
+        if(userInfo.getLastName() == null || userInfo.getLastName().isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User last name cannot be null");
+        if(userInfo.getEmail() == null || !userInfo.getEmail().toUpperCase().matches("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,6}$"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email address is invalid");
+        if(userInfo.getPassword() == null || !userInfo.getPassword().equals(userInfo.getRepeatPassword()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
+        if(!userService.validatePassword(userInfo.getPassword()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords is too simple");
+
+        User user =  new User(userInfo.getEmail(), passwordEncoder.encode(userInfo.getPassword()), userInfo.getFirstName(), userInfo.getLastName(), false);
+
+
+        return newValidationEmail(user);
+    }
+
+    public User newValidationEmail(User user) {
+        user = generateOTP(user);
+        SecureToken secureToken = user.getToken();
+        if(secureToken == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+
+        try {
+            mailService.sendValidateEmail(secureToken);
+        }catch (MessagingException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email address is invalid");
+        }
+
+        return user;
+    }
+
+    public void verifyEmail(String token){
+        User user = getUserFromToken(token);
+        if(user == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Token does not exists");
+        user.setToken(null);
+        user.setVerified(true);
+        Group pendingUsers = groupRepository.findByName("Pending").
+                orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pending group does not exist"));
+
+        user.addGroup(pendingUsers);
+        pendingUsers.addUser(user);
+        userRepository.save(user);
+        groupRepository.save(pendingUsers);
     }
 }

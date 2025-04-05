@@ -43,6 +43,15 @@
           v-if="!authStore.isLoggedIn"
           style="height: inherit;"
           color="primary"
+          to="/register"
+      >
+        <v-icon style="font-size: x-large">mdi-account-plus</v-icon>
+        <p style="font-size: x-large">REGISTER</p>
+      </v-btn>
+      <v-btn
+          v-if="!authStore.isLoggedIn"
+          style="height: inherit;"
+          color="primary"
           to="/login"
       >
         <v-icon style="font-size: x-large">mdi-account</v-icon>

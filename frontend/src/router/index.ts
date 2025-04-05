@@ -257,6 +257,12 @@ const routes: RouteRecordRaw[] = [
         name: 'ForgotPassword',
         component: () => import('@/views/auth/ForgotPassword.vue'),
     },
+    {
+        path: '/emailValidated/:token',
+        name: 'EmailSuccess',
+        component: () => import('@/views/auth/Success.vue'),
+    },
+
 
     // Projects
     {
@@ -299,8 +305,8 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-    const publicPages = ['/login', '/', '/home', '/register', '/forgotPassword'];
-    const authRequired = !publicPages.includes(to.path);
+    const publicPages = ['Login', 'Home', 'Register', 'ForgotPassword', 'EmailSuccess'];
+    const authRequired = !publicPages.includes(to.name.toString());
     const authStore = useAuthStore();
 
     if (authRequired && !authStore.isLoggedIn) {

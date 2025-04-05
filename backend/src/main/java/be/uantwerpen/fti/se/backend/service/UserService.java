@@ -14,8 +14,6 @@ import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import be.uantwerpen.fti.se.backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -174,9 +172,25 @@ public class UserService {
         }
     }
 
-    private boolean validatePassword(String password)
+    public boolean validatePassword(String password)
     {
+        if(password == null)
+            return false;
 
+        if(password.length() < 8)
+            return false;
+
+        if(password.length() > 14)
+            return false;
+
+        if(!password.matches(".*\\d.*"))
+            return false;
+
+        if(!password.matches(".*[a-z].*"))
+            return false;
+
+        if(!password.matches(".*[A-Z].*"))
+            return false;
 
         return true;
     }

@@ -2,6 +2,7 @@ package be.uantwerpen.fti.se.backend.controller;
 
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserLoginDTO;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.security.JWTUtil;
@@ -10,10 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collections;
@@ -64,7 +62,7 @@ public class AuthController {
         }
 
         try{
-            authService.generateOTP(user);
+            authService.forgotPassword(user);
             logger.info("POST: /OTP successful");
     }catch(Exception e){
             logger.info("POST: /OTP failed" + e.getMessage());
@@ -80,5 +78,38 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
 
         userRepository.save(user);
+    }
+
+    @PutMapping("/register")
+    public void register(@RequestBody UserEditDto userInfo){
+        logger.info("POST: /register");
+        User user = authService.register(userInfo);
+        userRepository.save(user);
+    }
+
+    @PostMapping("/validateEmail/{token}")
+    public void validateEmail(@PathVariable String token){
+        logger.info("POST: /validateEmail");
+
+        authService.verifyEmail(token);
+    }
+
+    @GetMapping("/validateEmail")
+    public void newValidationEmail(@RequestBody UserLoginDTO body){
+        logger.info("GET: /validateEmail");
+        if(!body.getPassword().equals("generateValidationEmail"))
+            return;
+        User user = userRepository.findByEmail(body.getEmail()).orElse(null);
+        if(user == null) {
+            logger.info("GET: /validateEmail user not found");
+            return;
+        }
+
+        try{
+            authService.newValidationEmail(user);
+            logger.info("GET: /validateEmail successful");
+        }catch(Exception e){
+            logger.info("GET: /validateEmail failed" + e.getMessage());
+        }
     }
 }

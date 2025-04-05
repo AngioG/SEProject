@@ -1,13 +1,13 @@
 package be.uantwerpen.fti.se.backend.controller;
 
 import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
+import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
-import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.PermissionService;
@@ -24,7 +24,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -34,9 +33,6 @@ import java.util.stream.Collectors;
 public class UserController {
     @Autowired
     UserRepository userRepository;
-
-    @Autowired
-    EventRepository eventRepository;
 
     @Autowired
     UserService userService;
@@ -55,7 +51,19 @@ public class UserController {
     @PreAuthorize("hasAnyAuthority('see_users', 'see_users_project')")
     public Iterable<UserGetDto> getUsers() {
         logger.info("GET: /users");
-        return ((List<User>)userRepository.findAll())
+        Group usersGroup = groupRepository.findByName("Users").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User group does not exist"));
+        return usersGroup.getUsers()
+                .stream()
+                .map(user -> modelmapper.map(user, UserGetDto.class))
+                .toList();
+    }
+
+    @GetMapping("/pending")
+    @PreAuthorize("hasAuthority('see_users')")
+    public Iterable<UserGetDto> getPendingUsers() {
+        logger.info("GET: /users/pending");
+        Group usersGroup = groupRepository.findByName("Pending").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pending group does not exist"));
+        return usersGroup.getUsers()
                 .stream()
                 .map(user -> modelmapper.map(user, UserGetDto.class))
                 .toList();
@@ -161,6 +169,7 @@ public class UserController {
     }
 
     @PostMapping("removeCoins/{amount}")
+    @PreAuthorize("hasAuthority('buy_products')")
     public void removeCoins(@PathVariable Double amount) {
         logger.info("POST: /users/removeCoins/{}", amount);
 

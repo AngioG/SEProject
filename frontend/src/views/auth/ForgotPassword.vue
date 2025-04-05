@@ -85,6 +85,7 @@
       </v-card-text>
 
       <v-card-actions>
+        <v-btn color="primary" href="/login">Login</v-btn>
         <v-spacer></v-spacer>
         <v-btn color="primary" @click="submit()">Submit</v-btn>
       </v-card-actions>
@@ -159,12 +160,12 @@ async function resetPassword() {
   const body = new Passwords(route.query.token, passwordNew.value, passwordConfirm.value);
 
   await axios.post(config["API_URL"] + "/auth/resetPassword", body, {headers: authStore.authHeader()})
-      .then(res => {
+      .then(async (res) => {
         if(res.status === 200)
         {
           reset.value = true
-          new Promise(resolve => setTimeout(resolve, 1000));
-          router.push("/login");
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          await router.push("/login");
         }
       })
     .catch(err => {
