@@ -18,6 +18,8 @@ public class Product {
 
     private String description;
 
+    private String imageUrl;
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Batch> batches;
@@ -45,6 +47,9 @@ public class Product {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 
     public List<Batch> getBatches() { return batches; }
     public void setBatches(List<Batch> batches) { this.batches = batches; }
