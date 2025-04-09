@@ -52,10 +52,10 @@
 </template>
 
 <script>
-import { useRoute, useRouter } from 'vue-router';
-import { ref, onMounted } from 'vue';
+import {useRoute, useRouter} from 'vue-router';
+import {onMounted, ref} from 'vue';
 import api from '@/axios';
-import { useAuthStore } from '@/stores/AuthStore';
+import {useAuthStore} from '@/stores/AuthStore';
 
 export default {
   setup() {

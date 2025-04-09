@@ -1,4 +1,4 @@
-package be.uantwerpen.fti.se.backend.RepositoryTests;
+package be.uantwerpen.fti.se.backend.repositoryTests;
 
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.repository.PermissionRepository;

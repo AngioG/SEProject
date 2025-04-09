@@ -43,10 +43,12 @@ public class UserController {
     private final ModelMapper modelmapper = new ModelMapper();
 
     Logger logger = LoggerFactory.getLogger(UserController.class);
+    @Autowired
+    private GroupRepository groupRepository;
 
 
     @GetMapping
-    @PreAuthorize("hasAuthority('see_users')")
+    @PreAuthorize("hasAnyAuthority('see_users', 'see_users_project')")
     public Iterable<UserGetDto> getUsers() {
         logger.info("GET: /users");
         return ((List<User>)userRepository.findAll())
@@ -56,7 +58,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('see_users')")
+    @PreAuthorize("hasAnyAuthority('see_users', 'see_users_project')")
     public UserGetDto getUserById(@PathVariable Long id) {
         logger.info("GET: /users/{}", id);
         User user = userRepository.findById(id)
@@ -84,8 +86,7 @@ public class UserController {
     @PreAuthorize("hasAuthority('manage_users')")
     public void createUser(@RequestBody UserEditDto user) throws ResponseStatusException {
         logger.info("PUT: /users/new");
-        User newUser = new User();
-        userRepository.save(userService.updateUserInformation(newUser, user));
+        userRepository.save(userService.createUser(user));
     }
 
     @PutMapping("/registerNewUser")

@@ -1,6 +1,7 @@
 package be.uantwerpen.fti.se.backend.model.events;
 
 // Import necessary classes for JPA, Lombok, and other dependencies
+
 import be.uantwerpen.fti.se.backend.model.users.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -8,7 +9,8 @@ import lombok.Setter;
 import org.springframework.data.annotation.Id;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashSet;
+import java.util.Set;
 
 // Marks this class as a JPA entity to be mapped to a database table
 @Entity

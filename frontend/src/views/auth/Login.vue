@@ -50,7 +50,6 @@ import {ref} from "vue";
 import {useAuthStore} from "@/stores/AuthStore";
 import {UserCredentials} from "@/models/Login";
 import {useRouter} from "vue-router";
-import config from "../../../config";
 
 const email = ref<string>('')
 const password = ref<string>('')

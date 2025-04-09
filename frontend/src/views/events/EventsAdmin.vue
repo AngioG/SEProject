@@ -1,8 +1,7 @@
 <script lang="ts" setup>
-import {ref, onMounted, computed} from 'vue';
-import axios from 'axios';
-import { useRouter } from 'vue-router';
-import { useAuthStore } from "@/stores/AuthStore";
+import {computed, onMounted, ref} from 'vue';
+import {useRouter} from 'vue-router';
+import {useAuthStore} from "@/stores/AuthStore";
 import api from "@/axios"
 
 // Access authentication store for authorization headers

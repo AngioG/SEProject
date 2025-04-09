@@ -24,7 +24,7 @@
           <td class="text-right"
               v-if="this.permissionStore.hasPermission('manage_groups')">
             <v-btn
-                v-if="!(group.name === 'Admins')"
+                v-if="!(group.name === 'Admins') && !(group.name === 'Users') && !(group.name === 'Pending')"
                 size="small"
                 @click="deleteGroup(group.id)">
               <v-icon icon="mdi-delete"></v-icon>
@@ -40,12 +40,12 @@
   </template>
     
   <script>
-    import axios from 'axios';
-    import config from "@/../config";
-    import {useAuthStore} from "@/stores/AuthStore";
-    import {PermissionStore} from "@/stores/PermissionStore.js";
-  
-    export default{
+  import axios from 'axios';
+  import config from "@/../config";
+  import {useAuthStore} from "@/stores/AuthStore";
+  import {PermissionStore} from "@/stores/PermissionStore.js";
+
+  export default{
       name: 'UserTable',
       data () {
         return {

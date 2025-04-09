@@ -2,6 +2,4 @@
   <router-view />
 </template>
 
-<script lang="ts" setup>
-import router from "@/router/index"
-</script>
+<script lang="ts" setup></script>

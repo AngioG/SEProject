@@ -11,13 +11,12 @@
 
 <script>
 import {PermissionStore} from "@/stores/PermissionStore.js";
+import UserTable from '@/components/UserTable.vue'
 
-const permissionStore = PermissionStore()
+const permissionStore = PermissionStore();
 permissionStore.isAllowed("see_users")
 
-    import UserTable from '@/components/UserTable.vue'
-
-    export default {
+export default {
         components: { UserTable }
     }
 </script>

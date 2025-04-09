@@ -30,11 +30,11 @@
 </template>
   
 <script>
-    import axios from "axios";
-    import config from "@/../config";
-    import {useAuthStore} from "@/stores/AuthStore";
-    
-    export default {
+import axios from "axios";
+import config from "@/../config";
+import {useAuthStore} from "@/stores/AuthStore";
+
+export default {
         data() {
             return {
                 allPermissions: [],
@@ -66,7 +66,7 @@
             },
             async getAllPermissions() {
                 try {
-                    const response = await axios.get(config["API_URL"] + '/permissions/all', {headers: this.authStore.authHeader()});
+                    const response = await axios.get(config["API_URL"] + '/permissions', {headers: this.authStore.authHeader()});
                     this.allPermissions = response.data;
                 } catch (error) {
                     console.error("Error fetching permissions:", error);

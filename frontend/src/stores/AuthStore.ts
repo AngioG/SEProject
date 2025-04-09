@@ -1,10 +1,10 @@
-import { defineStore } from 'pinia'
+import {defineStore} from 'pinia'
 import {JWTToken, JWTUser, UserCredentials} from "@/models/Login";
 import {computed, Ref, ref, UnwrapRef} from "vue";
 import axios from "axios";
 import config from "../../config";
 import router from "../router/index";
-import { PermissionStore } from './PermissionStore';
+import {PermissionStore} from './PermissionStore';
 
 
 export const useAuthStore = defineStore('auth', () => {

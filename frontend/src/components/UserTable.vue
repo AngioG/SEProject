@@ -26,12 +26,11 @@
         <td>{{ user.lastName }}</td>
         <td>{{ user.email }}</td>
         <td>{{ user.imagineCoinBalance }}</td>
-        <td v-if="this.permissionStore.hasPermission('manage_users')">
+        <td v-if="this.permissionStore.hasPermission('manage_users')&& user.firstName !== 'Admin'">
           <v-btn size="small" :to="'users/editUser/' + user.id">
             <v-icon icon="mdi-pencil"></v-icon>
           </v-btn>
           <v-btn
-              v-if="!(user.firstName === 'Admin')"
               size="small"
               @click="deleteUser(user.id)">
             <v-icon icon="mdi-delete"></v-icon>
@@ -44,12 +43,12 @@
 </template>
   
 <script>
-  import axios from 'axios';
-  import config from "@/../config";
-  import {useAuthStore} from "@/stores/AuthStore";
-  import {PermissionStore} from "@/stores/PermissionStore.js";
+import axios from 'axios';
+import config from "@/../config";
+import {useAuthStore} from "@/stores/AuthStore";
+import {PermissionStore} from "@/stores/PermissionStore.js";
 
-  export default{
+export default{
     name: 'UserTable',
     data () {
       return {

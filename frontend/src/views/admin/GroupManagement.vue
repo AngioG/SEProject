@@ -10,10 +10,10 @@
   </template>
 
 <script>
-    import {PermissionStore} from "@/stores/PermissionStore.js";
-    import GroupTable from '@/components/GroupTable.vue'
+import {PermissionStore} from "@/stores/PermissionStore.js";
+import GroupTable from '@/components/GroupTable.vue'
 
-    const permissionStore = PermissionStore()
+const permissionStore = PermissionStore()
     permissionStore.isAllowed("see_groups")
         
     export default {

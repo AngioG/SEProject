@@ -62,12 +62,12 @@
 <script setup lang="ts">
 import axios from "axios";
 import config from "@/../config";
-import { useAuthStore } from "@/stores/AuthStore";
-import { PermissionStore } from "@/stores/PermissionStore.js";
-import { computed, onMounted, ref } from "vue";
-import { User } from "@/models/User.js";
-import { ShoppingList } from "@/models/ShoppingList";
-import { ShoppingListProduct } from "@/models/ShoppingListProduct";
+import {useAuthStore} from "@/stores/AuthStore";
+import {PermissionStore} from "@/stores/PermissionStore.js";
+import {computed, onMounted, ref} from "vue";
+import {User} from "@/models/User.js";
+import {ShoppingList} from "@/models/ShoppingList";
+import {ShoppingListProduct} from "@/models/ShoppingListProduct";
 
 const authStore = useAuthStore();
 const permissionStore = PermissionStore();

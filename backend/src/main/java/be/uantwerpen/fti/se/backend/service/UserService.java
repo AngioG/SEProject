@@ -1,6 +1,7 @@
 package be.uantwerpen.fti.se.backend.service;
 
 
+import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.projects.Project;
@@ -17,8 +18,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import be.uantwerpen.fti.se.backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -74,8 +73,21 @@ public class UserService {
         userRepository.save(newUser);
     }
 
+    public User createUser(UserEditDto userEditDto) {
+        User newUser = updateUserInformation(new User(), userEditDto);
+        Group users = groupRepository.findByName("Users").orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unexpected error"));
+        users.addUser(newUser);
+        newUser.addGroup(users);
+        groupRepository.save(users);
+
+        return newUser;
+    }
+
     public User updateUserInformation(User oldUser, UserEditDto newUser) {
         if (newUser.getFirstName() != null) {
+            if(newUser.getFirstName().equals("Admin") || (oldUser.getFirstName() != null && oldUser.getFirstName().equals("Admin"))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            }
             oldUser.setFirstName(newUser.getFirstName());
         }
         if (newUser.getLastName() != null) {
@@ -90,6 +102,8 @@ public class UserService {
         }
 
         if (newUser.getPassword() != null) {
+            if(!validatePassword(newUser.getPassword()))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords not valid");
             if (!newUser.getPassword().equals(newUser.getRepeatPassword())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
             }
@@ -122,7 +136,10 @@ public class UserService {
     }
 
     public User updateUserPassword(User oldUser, UserChangePasswordDTO passwords) {
-            if (!passwords.getNewPassword().equals(passwords.getConfirmPassword())) {
+        if(!validatePassword(passwords.getNewPassword()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords not valid");
+
+        if (!passwords.getNewPassword().equals(passwords.getConfirmPassword())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
             }
 
@@ -181,5 +198,12 @@ public class UserService {
             user.removeCoins(amount);
             userRepository.save(user);
         }
+    }
+
+    private boolean validatePassword(String password)
+    {
+
+
+        return true;
     }
 }

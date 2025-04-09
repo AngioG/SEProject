@@ -54,7 +54,17 @@ Repeat New Password:
       color="error"
       title="Error: password not correct"
   ></v-alert>
-
+      <v-alert
+          v-for="err in errorMessages"
+          v-model="error"
+          variant="tonal"
+          border="start"
+          closable
+          close-label="Close Alert"
+          color="error"
+      >
+      <v-alert-title>{{err}}</v-alert-title>
+      </v-alert>
   <v-btn
   color="secondary"
   style="margin-top:3%; width: 100%"
@@ -84,11 +94,21 @@ const showPasswordConfirm = ref(false)
 const differentPasswords = ref(false)
 const wrongPassword = ref(false)
 
+const error = ref(false)
+const errorMessages = ref([])
+
 function changePassword() {
   if (! (passwordConfirm.value === passwordNew.value)) {
     differentPasswords.value = true;
     return;
   }
+
+  if(!validPassword(passwordNew.value))
+  {
+    error.value = true;
+    return;
+  }
+  error.value = false;
 
   const body = new Passwords(passwordCurrent.value, passwordNew.value, passwordConfirm.value);
 
@@ -100,5 +120,33 @@ function changePassword() {
         wrongPassword.value = true;
         console.log(error);
       })
+}
+
+function validPassword(password) {
+  errorMessages.value = [];
+  let valid = true
+  if(password.length < 8) {
+      errorMessages.value.push("Password must be at least 8 characters long");
+      valid = false;
+    }
+  if(password.length > 14) {
+    errorMessages.value.push("Password must be shorter than 15 characters");
+    valid = false;
+  }
+  password = password.split("");
+  if(!password.some((c) => c === c.toLowerCase())) {
+    errorMessages.value.push("Password must contain at least a lower case character");
+    valid = false;
+  }
+  if(!password.some((c) => c === c.toUpperCase())) {
+    errorMessages.value.push("Password must contain at least an upper case character");
+    valid = false;
+  }
+  if(!password.some((c) =>c >= '0' && c <= '9')){
+    errorMessages.value.push("Password must contain at least one digit");
+    valid = false;
+  }
+
+  return valid;
 }
 </script>
