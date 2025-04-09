@@ -23,26 +23,29 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest
-public class ShoppingListTests
-{
+public class ShoppingListTests {
+
     private User testUser;
     private ShoppingList testShoppingList;
     private Product testProduct;
 
     @Mock
     private ShoppingListRepository shoppingListRepository;
+
     @InjectMocks
     private ShoppingListService shoppingListService;
+
     @Mock
     private ShoppingListProductRepository shoppingListProductRepository;
+
     @Mock
     private ProductRepository productRepository;
+
     @Mock
     private UserRepository userRepository;
 
     @BeforeEach
-    void setup()
-    {
+    void setup() {
         testUser = new User();
         testUser.setId(1L);
 
@@ -52,14 +55,12 @@ public class ShoppingListTests
 
         testProduct = new Product();
         testProduct.setId(1L);
-        testProduct.setPrice(10.0);
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
     }
 
     @Test
-    void testNewListCreated()
-    {
+    void testNewListCreated() {
         when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.empty());
         when(shoppingListRepository.save(any())).thenReturn(testShoppingList);
 
@@ -67,27 +68,22 @@ public class ShoppingListTests
 
         assertNotNull(dto);
         assertEquals(1L, dto.getId());
-        // save() should be called once
         verify(shoppingListRepository, times(1)).save(any());
-
     }
 
     @Test
-    void testExistingList()
-    {
+    void testExistingList() {
         when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
 
         ShoppingListDTO dto = shoppingListService.getOrCreateShoppingList(1L);
 
         assertNotNull(dto);
         assertEquals(1L, dto.getId());
-        // save() should never be called
         verify(shoppingListRepository, never()).save(any());
     }
 
     @Test
-    void testAddNewProduct()
-    {
+    void testAddNewProduct() {
         when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
         when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
         when(productRepository.findById(1L)).thenReturn(Optional.of(testProduct));
@@ -95,17 +91,13 @@ public class ShoppingListTests
         shoppingListService.addProductToShoppingList(1L, 1L);
 
         verify(shoppingListProductRepository, times(1)).save(argThat(savedProduct ->
-                // Check if the correct product has been added
                 savedProduct.getProduct().getId().equals(1L)
-                // Check if the quantity is one
-                && savedProduct.getQuantity() == 1
-                ));
+                        && savedProduct.getQuantity() == 1
+        ));
     }
 
     @Test
-    void testAddExistingProduct()
-    {
-        // Create existing product
+    void testAddExistingProduct() {
         ShoppingListProduct existingProduct = new ShoppingListProduct(testShoppingList, testProduct);
         existingProduct.setQuantity(2);
         testShoppingList.getProducts().add(existingProduct);
@@ -121,8 +113,7 @@ public class ShoppingListTests
     }
 
     @Test
-    void testRemoveProduct()
-    {
+    void testRemoveProduct() {
         ShoppingListProduct shoppingListProduct = new ShoppingListProduct(testShoppingList, testProduct);
         shoppingListProduct.setId(10L);
         shoppingListProduct.setQuantity(2);
@@ -136,12 +127,10 @@ public class ShoppingListTests
 
         assertEquals(1, shoppingListProduct.getQuantity());
         verify(shoppingListProductRepository, times(1)).save(any());
-
     }
 
     @Test
-    void testRemoveLastProduct()
-    {
+    void testRemoveLastProduct() {
         ShoppingListProduct shoppingListProduct = new ShoppingListProduct(testShoppingList, testProduct);
         shoppingListProduct.setId(10L);
         shoppingListProduct.setQuantity(1);
@@ -154,6 +143,5 @@ public class ShoppingListTests
 
         assertFalse(testShoppingList.getProducts().contains(shoppingListProduct));
         verify(shoppingListProductRepository, times(1)).delete(any());
-
     }
 }
