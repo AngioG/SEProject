@@ -60,9 +60,22 @@
   <v-sheet elevation="2" class="pa-4 mt-4">
     <v-card-title class="text-h5">Visibility Settings</v-card-title>
     <v-card-subtitle class="text-subtitle-1">Project Visibility</v-card-subtitle>
-    <v-switch color="primary" label="Show Contribution" class="ml-4"></v-switch>
+    <v-switch
+        color="primary"
+        label="Show Contribution"
+        class="ml-4"
+        v-model="currentUser.visibleInProjects"
+        @update:modelValue="saveVisibilityProjects"
+    ></v-switch>
     <v-card-subtitle class="text-subtitle-1">Events Visibility</v-card-subtitle>
-    <v-switch color="primary" label="Show Attendance" class="ml-4"></v-switch>
+    <v-switch
+        color="primary"
+        label="Show Attendance"
+        class="ml-4"
+        v-model="currentUser.visibleInEvents"
+        @update:modelValue="saveVisibilityEvents"
+    ></v-switch>
+
   </v-sheet>
 </template>
 
@@ -77,8 +90,9 @@ import {useRoute} from "vue-router";
 import {User} from "@/models/User.js";
 const editWrongUser = ref(false)
 const showSuccess = ref(false);
-let currentUser = ref(new User(0, "", "", "", 0));
+let currentUser = ref(new User(0, "", "", "", 0, true, true));
 const authStore = useAuthStore();
+
 async function initData() {
   const res = await axios.get(config["API_URL"] + "/users/current",
       {headers: authStore.authHeader()}).catch(err => {
@@ -88,6 +102,7 @@ async function initData() {
   });
   if(res && res.data && res.status === 200) {
     currentUser.value = res.data;
+
     if (currentUser.value.firstName === "Admin") {
       console.log(currentUser.value.firstName)
       editWrongUser.value = true;
@@ -95,6 +110,16 @@ async function initData() {
   }
 }
 initData();
+
+async function saveVisibilityProjects(value)
+{
+  await axios.post(config["API_URL"] + "/users/changeVisibility/project/" + value, null,{headers: authStore.authHeader()})
+}
+
+async function saveVisibilityEvents(value)
+{
+  await axios.post(config["API_URL"] + "/users/changeVisibility/event/" + value, null,{headers: authStore.authHeader()})
+}
 
 function edit()
 {

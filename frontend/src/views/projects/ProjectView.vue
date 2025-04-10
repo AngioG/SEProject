@@ -13,13 +13,16 @@ const authStore = useAuthStore();
 const router = useRouter();
 const permissionStore = PermissionStore()
 
-
+const otherContributors = ref<number>(0);
 
 async function init()
 {
   await axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
       .then((response) => {
         project.value = response.data;
+        otherContributors.value = project.value.contributors.filter(
+            (user) => !user.visibleInProjects
+        ).length;
       }).catch((error) => {
         router.back()
       })
@@ -71,9 +74,16 @@ function getStatusColor(status: Status): string
 
         <v-sheet class="pa-3" elevation="2">
           <h3 class="text-h6">Contributors</h3>
-          <v-chip v-for="user in project.contributors" :key="user.id" class="ma-1" color="black lighten-2" text-color="white">
-            {{ user.firstName }} {{ user.lastName }}
-          </v-chip>
+          <div class="d-flex ma-1">
+            <div v-for="user in project.contributors" :key="user.id" class="mr-1">
+              <v-chip color="black lighten-2" text-color="white" v-if="user.visibleInProjects || permissionStore.isAdmin()">
+                {{ user.firstName }} {{ user.lastName }}
+              </v-chip>
+            </div>
+            <v-chip color="black lighten-2" text-color="white" v-if="otherContributors!=0 && !permissionStore.isAdmin()">
+              +{{otherContributors}} others
+            </v-chip>
+          </div>
         </v-sheet>
       </v-card-text>
     </v-card>

@@ -3,6 +3,7 @@ import {computed, onMounted, ref} from 'vue';
 import {useRouter} from 'vue-router';
 import {useAuthStore} from "@/stores/AuthStore";
 import api from "@/axios"
+import {PermissionStore} from "@/stores/PermissionStore";
 
 // Access authentication store for authorization headers
 const authStore = useAuthStore();
@@ -19,6 +20,13 @@ const endDate = ref('');
 const currentPage = ref(1); // Track the current page
 const eventsPerPage = 5; // Number of events per page
 const isLoading = ref(true);
+const permissionStore = PermissionStore()
+function getParticipants(event)
+{
+  return event.participants.filter(
+      (user) => !user.visibleInEvents
+  ).length;
+}
 
 // Function to format date into a readable format
 const formatDate = (dateString: string) => {
@@ -226,10 +234,19 @@ onMounted(fetchEvents);
                 <p><strong>Location:</strong> {{ event.location }}</p>
                 <p><strong>Duration:</strong> {{ event.duration + ' ' + 'minutes'}}</p>
                 <p><strong>Participants:</strong>
-                  <span v-if="event.participants.length">
-                    {{ event.participants.map(p => ' ' + p.firstName + ' ' + p.lastName).join(', ') }}
+                  <span class="ma-1" v-if="event.participants.length">
+                    <span v-for="user in event.participants" :key="user.id" class="mr-1">
+                      <v-chip size="small" color="black lighten-2" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
+                        {{ user.firstName }} {{ user.lastName }}
+                      </v-chip>
+                    </span>
+                    <v-chip size="small" color="black lighten-2" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
+                      +{{getParticipants(event)}} others
+                    </v-chip>
                   </span>
-                  <span v-else>&nbsp;No Participants</span>
+                  <span v-else>
+                    &nbsp;No Participants
+                  </span>
                 </p>
               </v-col>
 
