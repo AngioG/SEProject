@@ -1,82 +1,69 @@
 <template>
-          <v-row style="margin-top:3%;">
-            <v-col class="v-col-auto" style="margin-top:3%">
-              NAME:
-            </v-col>
-            <v-col>
-              <v-text-field
-                  v-if="editWrongUser"
-                  v-model="currentUser.firstName"
-                  disabled
-                  label="Name"
-              ></v-text-field>
-              <v-text-field
-                  v-else
-                  v-model="currentUser.firstName"
-                  label="Name"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-      <v-row style="margin-top:3%">
-        <v-col class="v-col-auto" style="margin-top:3%">
-          SURNAME:
-        </v-col>
-        <v-col>
-          <v-text-field
-              v-model="currentUser.lastName"
-              label="Surname"
-          ></v-text-field>
-        </v-col>
-      </v-row>
-      <v-row style="margin-top:3%">
-        <v-col class="v-col-auto" style="margin-top:3%">
-          EMAIL:
-        </v-col>
-        <v-col>
-          <v-text-field
-              disabled
-          >{{currentUser.email}}</v-text-field>
-          Ask an administrator to change your email address.
-        </v-col>
-      </v-row>
-      <v-row style="margin-top:3%">
-        <v-col class="v-col-auto" style="margin-top:3%;margin-left:3%;">
-          <v-icon icon="mdi-currency-eur"></v-icon>
-        </v-col>
-        <v-col>
-          <v-text-field
-              disabled
-          >{{currentUser.imagineCoinBalance}}</v-text-field>
-        </v-col>
-        <v-spacer></v-spacer>
-        <v-col>
-          <v-btn size="x-large"
-                 color="primary"
-                 @click="edit()"
-                v-if="!editWrongUser">
-            <v-icon icon="mdi-pencil" style="margin-right: 5%"></v-icon>
-            Edit
-          </v-btn>
-        </v-col>
-      </v-row>
-  <v-alert
-      v-model="showSuccess"
-      border="start"
-      variant="tonal"
-      closable
-      close-label="Close Alert"
-      color="success"
-      title="Saved successfully"
-  ></v-alert>
-  <v-alert
-      v-model="editWrongUser"
-      border="start"
-      variant="tonal"
-      closable
-      close-label="Close Alert"
-      color="error"
-      title="You cannot modify this user"
-  ></v-alert>
+  <v-sheet elevation="2" class="pa-4 mt-4">
+    <v-card-title class="text-h5">General Settings</v-card-title>
+      <v-text-field
+          v-if="editWrongUser"
+          v-model="currentUser.firstName"
+          disabled
+          label="Name"
+      ></v-text-field>
+      <v-text-field
+          v-else
+          v-model="currentUser.firstName"
+          label="Name"
+      ></v-text-field>
+      <v-text-field
+          v-model="currentUser.lastName"
+          label="Surname"
+      ></v-text-field>
+      <v-text-field
+          v-model="currentUser.email"
+          label="Email"
+          disabled
+      ></v-text-field>
+      <p>Ask an administrator to change your email address.</p>
+      <div class="d-flex justify-space-between align-center">
+        <v-icon icon="mdi-currency-eur"></v-icon>
+        <v-text-field
+            disabled
+            v-model="currentUser.imagineCoinBalance"
+            label="ImagineCoin"
+        ></v-text-field>
+      </div>
+        <v-btn size="x-large"
+               color="primary"
+               @click="edit()"
+               v-if="!editWrongUser">
+          <v-icon icon="mdi-pencil" style="margin-right: 5%"></v-icon>
+          Edit
+        </v-btn>
+    <v-alert
+        v-model="showSuccess"
+        border="start"
+        variant="tonal"
+        closable
+        close-label="Close Alert"
+        color="success"
+        title="Saved successfully"
+    ></v-alert>
+    <v-alert
+        v-model="editWrongUser"
+        border="start"
+        variant="tonal"
+        closable
+        close-label="Close Alert"
+        color="error"
+        title="You cannot modify this user"
+    ></v-alert>
+  </v-sheet>
+
+  <v-sheet elevation="2" class="pa-4 mt-4">
+    <v-card-title class="text-h5">Visibility Settings</v-card-title>
+    <v-card-subtitle class="text-subtitle-1">Project Visibility</v-card-subtitle>
+    <v-switch color="primary" label="Show Contribution" class="ml-4"></v-switch>
+    <v-card-subtitle class="text-subtitle-1">Events Visibility</v-card-subtitle>
+    <v-switch color="primary" label="Show Attendance" class="ml-4"></v-switch>
+  </v-sheet>
 </template>
 
 
