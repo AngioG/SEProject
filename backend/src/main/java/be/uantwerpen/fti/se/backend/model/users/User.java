@@ -45,6 +45,12 @@ public class User {
     @Column
     private double imagineCoinBalance;
 
+    @Column
+    private boolean isVisibleInProjects;
+
+    @Column
+    private boolean isVisibleInEvents;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "USER_GROUP",
@@ -60,6 +66,8 @@ public class User {
         this.lastName = lastName;
         this.groups = new HashSet<Group>();
         this.imagineCoinBalance = 0; //A user always starts with an imagine coin balance of 0
+        this.isVisibleInProjects = true;
+        this.isVisibleInEvents = true;
     }
     public User() {
         this(User.DEFAULT_EMAIL, User.DEFAULT_PASSWORD, User.DEFAULT_FIRSTNAME, User.DEFAULT_LASTNAME);
