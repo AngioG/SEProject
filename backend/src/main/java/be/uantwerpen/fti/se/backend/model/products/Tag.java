@@ -16,16 +16,12 @@ public class Tag {
     @NotBlank
     private String name;
 
-    @NotBlank
-    private String color;
-
     public Tag() {
         // Default constructor
     }
 
-    public Tag(String name, String color) {
+    public Tag(String name) {
         this.name = name;
-        this.color = color;
     }
 
     // Getters and Setters
@@ -38,10 +34,6 @@ public class Tag {
         return name;
     }
 
-    public String getColor() {
-        return color;
-    }
-
     public void setId(Long id) {
         this.id = id;
     }
@@ -50,7 +42,4 @@ public class Tag {
         this.name = name;
     }
 
-    public void setColor(String color) {
-        this.color = color;
-    }
 }

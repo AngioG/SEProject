@@ -32,6 +32,9 @@
       </v-row>
 
       <v-data-table :items="filteredProducts" :headers="headers">
+        <template v-slot:item.price="{ item }">
+          <span>{{ productPrices[item.id] !== 0 ? `€${productPrices[item.id].toFixed(2)}` : 'Out of stock' }}</span>
+        </template>
         <template v-slot:item.actions="{ item }">
           <v-btn icon variant="text" class="mx-1" @click="editProduct(item.id)">
             <v-icon color="primary">mdi-pencil</v-icon>
@@ -49,11 +52,11 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, defineEmits, onMounted, ref} from 'vue';
-import {useRouter} from 'vue-router';
+import { computed, defineEmits, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import api from '@/axios';
-import {useAuthStore} from '@/stores/AuthStore';
-import {PermissionStore} from "@/stores/PermissionStore";
+import { useAuthStore } from '@/stores/AuthStore';
+import { PermissionStore } from "@/stores/PermissionStore";
 
 const router = useRouter();
 const emit = defineEmits(["manage-batches"]);
@@ -61,9 +64,11 @@ const authStore = useAuthStore();
 const permissionStore = PermissionStore();
 
 const products = ref([]);
+const productPrices = ref<Record<number, number>>({});
 const allTags = ref([]);
 const selectedTags = ref<number[]>([]);
 const searchName = ref('');
+const loading = ref(true);
 
 const headers = [
   { text: 'Name', value: 'name' },
@@ -75,15 +80,13 @@ const headers = [
 const filteredProducts = computed(() => {
   return products.value.filter((product: any) => {
     const matchesName = product.name.toLowerCase().includes(searchName.value.toLowerCase());
-
     const matchesTags =
         selectedTags.value.length === 0 ||
         (product.tags &&
             selectedTags.value.every((selectedId) =>
                 product.tags.some((tag: any) => tag.id === selectedId)
             ));
-
-    return matchesName && matchesTags;
+    return matchesName && matchesTags && productPrices.value[product.id] > 0;
   });
 });
 
@@ -91,8 +94,22 @@ const fetchProducts = async () => {
   try {
     const response = await api.get('products', { headers: authStore.authHeader() });
     products.value = response.data;
+    for (const product of products.value) {
+      await fetchProductPrice(product.id);
+    }
   } catch (error) {
     console.error('Error fetching products:', error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const fetchProductPrice = async (productId: number) => {
+  try {
+    const response = await api.get(`products/${productId}/price`, { headers: authStore.authHeader() });
+    productPrices.value[productId] = response.data;
+  } catch (error) {
+    productPrices.value[productId] = 0;
   }
 };
 

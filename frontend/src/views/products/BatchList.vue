@@ -5,8 +5,12 @@
       <v-toolbar-title>Batch Management</v-toolbar-title>
     </v-toolbar>
 
-    <v-btn color="primary" class="mt-4" @click="goBack">
-      <v-icon left>mdi-arrow-left"></v-icon> Go back to Product Management
+    <v-btn color="primary" class="mt-4 mr-2" @click="goBack">
+      <v-icon left>mdi-arrow-left</v-icon> Go back to Product Management
+    </v-btn>
+
+    <v-btn color="red" class="mt-4" @click="deleteEmptyBatches">
+      <v-icon left>mdi-trash-can-outline</v-icon> Delete Empty Batches
     </v-btn>
 
     <v-card class="mt-4">
@@ -52,10 +56,10 @@
 </template>
 
 <script>
-import {useRoute, useRouter} from 'vue-router';
-import {onMounted, ref} from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { onMounted, ref } from 'vue';
 import api from '@/axios';
-import {useAuthStore} from '@/stores/AuthStore';
+import { useAuthStore } from '@/stores/AuthStore';
 
 export default {
   setup() {
@@ -79,7 +83,7 @@ export default {
 
     const fetchBatches = async () => {
       try {
-        const response = await api.get(`/batches/product/${productId}`, {
+        const response = await api.get(`/api/batches/product/${productId}`, {
           headers: authStore.authHeader()
         });
         batches.value = response.data;
@@ -97,9 +101,23 @@ export default {
       router.push('/admin/products');
     };
 
+    const deleteEmptyBatches = async () => {
+      if (!confirm('Are you sure you want to delete empty batches?')) return;
+      try {
+        await api.delete(`/products/${productId}/batches/empty`, {
+          headers: authStore.authHeader()
+        });
+        await fetchBatches();
+        alert('Empty batches deleted successfully.');
+      } catch (error) {
+        console.error('Error deleting empty batches:', error);
+        alert('Failed to delete empty batches.');
+      }
+    };
+
     const submitBatch = async () => {
       try {
-        await api.post('/batches', {
+        await api.post('/api/batches', {
           productId: productId,
           quantity: newBatch.value.quantity,
           purchasePrice: newBatch.value.purchasePrice
@@ -117,7 +135,7 @@ export default {
     const deleteBatch = async (batchId) => {
       if (!confirm('Are you sure you want to delete this batch?')) return;
       try {
-        await api.delete(`/batches/${batchId}`, {
+        await api.delete(`/api/batches/${batchId}`, {
           headers: authStore.authHeader()
         });
         await fetchBatches();
@@ -133,8 +151,13 @@ export default {
     };
 
     const updateBatch = async () => {
+      if (editedBatch.value.quantity === 0) {
+        alert('To delete a batch, use the delete button. You cannot set quantity to 0.');
+        return;
+      }
       try {
-        await api.put(`/batches/${editedBatch.value.id}`, {
+        await api.put(`/api/batches/${editedBatch.value.id}`, {
+          productId: productId,
           quantity: editedBatch.value.quantity,
           purchasePrice: editedBatch.value.purchasePrice
         }, {
@@ -145,6 +168,7 @@ export default {
         await fetchBatches();
       } catch (error) {
         console.error('Error updating batch:', error);
+        alert('Failed to update batch: ' + (error.response?.data || 'Unknown error'));
       }
     };
 
@@ -164,6 +188,7 @@ export default {
       deleteBatch,
       openEditDialog,
       updateBatch,
+      deleteEmptyBatches
     };
   },
 };
