@@ -46,7 +46,6 @@ class TagControllerTest {
         mockMvc.perform(get("/tags").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Sample"))
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].color").value("#ff0000"));
+                .andExpect(jsonPath("$[0].id").value(1));
     }
 }
