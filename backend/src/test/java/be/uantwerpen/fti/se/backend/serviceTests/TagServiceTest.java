@@ -7,7 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
 
-import java.util.*;
+import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -55,14 +56,12 @@ class TagServiceTest {
 
         Tag updated = new Tag();
         updated.setName("new");
-        updated.setColor("blue");
 
         when(tagRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(tagRepository.save(any())).thenReturn(existing);
 
         Tag result = tagService.update(1L, updated);
         assertEquals("new", result.getName());
-        assertEquals("blue", result.getColor());
     }
 
     @Test

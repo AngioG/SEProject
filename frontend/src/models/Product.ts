@@ -3,10 +3,9 @@ export class Tag {
     name: string;
     color: string;
 
-    constructor(id: number, name: string, color: string) {
+    constructor(id: number, name: string) {
         this.id = id;
         this.name = name;
-        this.color = color;
     }
 }
 
@@ -14,14 +13,14 @@ export class Product {
     id: number;
     name: string;
     description: string;
-    price: number;
     tags: Tag[];
+    imageUrl: string;
 
-    constructor(id: number, name: string, description: string, price: number, tags: Tag[] = []) {
+    constructor(id: number, name: string, description: string, tags: Tag[] = [], imageUrl: string = '') {
         this.id = id;
         this.name = name;
         this.description = description;
-        this.price = price;
         this.tags = tags;
+        this.imageUrl = imageUrl;
     }
 }

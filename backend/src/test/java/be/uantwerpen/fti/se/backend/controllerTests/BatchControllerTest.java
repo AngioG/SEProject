@@ -2,6 +2,7 @@ package be.uantwerpen.fti.se.backend.controllerTests;
 
 import be.uantwerpen.fti.se.backend.controller.BatchController;
 import be.uantwerpen.fti.se.backend.model.products.Batch;
+import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.service.BatchService;
 import be.uantwerpen.fti.se.backend.service.ProductService;
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -40,13 +42,17 @@ class BatchControllerTest {
 
     @Test
     void testGetBatchesByProduct() throws Exception {
-        Batch b = new Batch();
-        b.setQuantity(10);
-        b.setPurchasePrice(2.99);
+        Product product = new Product("TestProduct", "TestDesc");
 
-        when(batchService.getBatchesByProductId(1L)).thenReturn(List.of(b));
+        Batch batch = new Batch();
+        batch.setId(1L);
+        batch.setQuantity(10);
+        batch.setPurchasePrice(2.99);
+        batch.setProduct(product);
 
-        mockMvc.perform(get("/api/batches/product/1"))
+        when(batchService.getBatchesByProductId(1L)).thenReturn(List.of(batch));
+
+        mockMvc.perform(get("/api/batches/product/1").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].quantity").value(10))
                 .andExpect(jsonPath("$[0].purchasePrice").value(2.99));

@@ -28,7 +28,6 @@ public class TagService {
     public Tag update(Long id, Tag updatedTag) {
         Tag tag = tagRepository.findById(id).orElseThrow();
         tag.setName(updatedTag.getName());
-        tag.setColor(updatedTag.getColor());
         return tagRepository.save(tag);
     }
 

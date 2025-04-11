@@ -5,12 +5,13 @@ import be.uantwerpen.fti.se.backend.service.ShoppingListService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/shopping-list")
-public class ShoppingListController
-{
+public class ShoppingListController {
+
     @Autowired
     private ShoppingListService shoppingListService;
 
@@ -31,10 +32,17 @@ public class ShoppingListController
         shoppingListService.removeProductFromShoppingList(id, shoppingListProductId);
     }
 
-    @DeleteMapping("/removeAll")
-    public void removeAllProducts() {
-        logger.info("DELETE: /shopping-list/removeALl");
-        shoppingListService.removeAll();
+    /**
+     * Performs a transactional checkout for the given user.
+     * Deducts ImagineCoins and clears the shopping list in one atomic operation.
+     */
+    @PostMapping("/checkout/{userId}")
+    public ResponseEntity<?> checkout(@PathVariable Long userId, @RequestParam double total) {
+        try {
+            shoppingListService.checkout(userId, total);
+            return ResponseEntity.ok("Checkout completed successfully");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }
-

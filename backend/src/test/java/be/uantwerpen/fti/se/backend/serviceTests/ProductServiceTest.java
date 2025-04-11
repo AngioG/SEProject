@@ -58,7 +58,6 @@ class ProductServiceTest {
     @Test
     void testGetProductById_InvalidId() {
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
-
         assertThrows(IllegalArgumentException.class, () -> productService.getProductById(99L));
     }
 
@@ -72,6 +71,7 @@ class ProductServiceTest {
 
         Tag resolvedTag = new Tag();
         resolvedTag.setId(1L);
+
         when(tagRepository.findById(1L)).thenReturn(Optional.of(resolvedTag));
         when(productRepository.save(any(Product.class))).thenReturn(product);
 
@@ -98,7 +98,9 @@ class ProductServiceTest {
     @Test
     void testDeleteProduct_Existing() {
         when(productRepository.existsById(1L)).thenReturn(true);
+
         boolean result = productService.deleteProduct(1L);
+
         assertTrue(result);
         verify(productRepository).deleteById(1L);
     }
@@ -106,7 +108,9 @@ class ProductServiceTest {
     @Test
     void testDeleteProduct_NotExisting() {
         when(productRepository.existsById(2L)).thenReturn(false);
+
         boolean result = productService.deleteProduct(2L);
+
         assertFalse(result);
         verify(productRepository, never()).deleteById(any());
     }
@@ -115,7 +119,8 @@ class ProductServiceTest {
     void testGetCurrentPrice_WithBatches() {
         Batch b = new Batch();
         b.setPurchasePrice(9.99);
-        when(batchRepository.findByProductIdOrderByPurchaseDateAsc(1L)).thenReturn(List.of(b));
+
+        when(batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(1L, 0)).thenReturn(List.of(b));
 
         double price = productService.getCurrentPrice(1L);
         assertEquals(9.99, price);
@@ -123,7 +128,8 @@ class ProductServiceTest {
 
     @Test
     void testGetCurrentPrice_NoBatches() {
-        when(batchRepository.findByProductIdOrderByPurchaseDateAsc(1L)).thenReturn(Collections.emptyList());
+        when(batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(1L, 0)).thenReturn(Collections.emptyList());
+
         double price = productService.getCurrentPrice(1L);
         assertEquals(0.0, price);
     }
