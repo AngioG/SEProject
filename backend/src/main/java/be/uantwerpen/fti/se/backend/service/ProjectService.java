@@ -1,6 +1,5 @@
 package be.uantwerpen.fti.se.backend.service;
 
-import be.uantwerpen.fti.se.backend.controller.EventController;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
@@ -10,8 +9,7 @@ import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.PermissionRepository;
 import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -68,6 +66,15 @@ public class ProjectService
         // Check if user has the required permission
         return userPermissions.contains(requiredPermission) || userPermissions.contains(adminPermission);
     }
+
+    public void createProject(Project project, String name, String type, byte[] imageData) throws IOException {
+        createProject(project, null);
+        Project p = projectRepository.findById(project.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
+        ImageData projectImageData = imageService.uploadImage(name, type, imageData);
+        p.setImage(projectImageData);
+        projectRepository.save(p);
+    }
+
     public void createProject(Project project, MultipartFile imageFile) throws IOException
     {
         if (projectRepository.existsByName(project.getName())) // Prevents projects with the same name, so permissions are unique

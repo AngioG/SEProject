@@ -8,12 +8,9 @@
 
       <v-card-title>{{ product.name }}</v-card-title>
 
-      <v-img
-          :src="product.imageUrl || '/No_Image_Available.jpg'"
-          max-height="300"
-          contain
-          class="mb-4"
-      ></v-img>
+      <v-sheet v-if="imageUrl" elevation="2" class="pa-4 ml-4 mr-4">
+        <v-img v-if="imageUrl" :src="imageUrl" alt="Product Image" max-height="300" contain></v-img>
+      </v-sheet>
 
       <v-card-text>
         <div class="mb-2">
@@ -53,11 +50,13 @@ import { useRoute, useRouter } from 'vue-router';
 import api from '@/axios';
 import { useAuthStore } from '@/stores/AuthStore';
 import { PermissionStore } from '@/stores/PermissionStore';
+import config from "../../../config";
 
 const authStore = useAuthStore();
 const permissionStore = PermissionStore();
 const route = useRoute();
 const router = useRouter();
+const imageUrl = ref<string | null>(null);
 
 const productId = route.params.id as string;
 
@@ -92,6 +91,11 @@ const fetchProduct = async () => {
       headers: authStore.authHeader(),
     });
     product.value = response.data;
+    console.log(product.value)
+    if (product.value.imageUrl)
+    {
+      imageUrl.value = `${config["API_URL"]}/image/${product.value.imageUrl}`;
+    }
   } catch (error) {
     console.error('Error loading product:', error);
   }

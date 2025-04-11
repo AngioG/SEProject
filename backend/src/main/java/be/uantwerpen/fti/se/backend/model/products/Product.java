@@ -1,12 +1,17 @@
 package be.uantwerpen.fti.se.backend.model.products;
 
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 import java.util.Set;
 
 @Entity
+@Getter
+@Setter
 @Table(name = "products")
 public class Product {
     @Id
@@ -18,7 +23,9 @@ public class Product {
 
     private String description;
 
-    private String imageUrl;
+    @OneToOne(cascade = CascadeType.ALL) // Image gets deleted if product is deleted
+    @JoinColumn(name = "image_id", referencedColumnName = "id")
+    private ImageData image;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
@@ -38,22 +45,4 @@ public class Product {
         this.name = name;
         this.description = description;
     }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
-
-    public List<Batch> getBatches() { return batches; }
-    public void setBatches(List<Batch> batches) { this.batches = batches; }
-
-    public Set<Tag> getTags() { return tags; }
-    public void setTags(Set<Tag> tags) { this.tags = tags; }
 }
