@@ -40,7 +40,6 @@ class TagControllerTest {
         Tag tag = new Tag();
         tag.setId(1L);
         tag.setName("Sample");
-        tag.setColor("#ff0000");
 
         when(tagService.findAll()).thenReturn(List.of(tag));
 

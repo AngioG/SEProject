@@ -53,18 +53,15 @@ class TagServiceTest {
         Tag existing = new Tag();
         existing.setId(1L);
         existing.setName("old");
-        existing.setColor("red");
 
         Tag updated = new Tag();
         updated.setName("new");
-        updated.setColor("blue");
 
         when(tagRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(tagRepository.save(any())).thenReturn(existing);
 
         Tag result = tagService.update(1L, updated);
         assertEquals("new", result.getName());
-        assertEquals("blue", result.getColor());
     }
 
     @Test
