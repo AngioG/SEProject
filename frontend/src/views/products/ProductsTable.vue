@@ -49,11 +49,11 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, defineEmits } from 'vue';
-import { useRouter } from 'vue-router';
+import {computed, defineEmits, onMounted, ref} from 'vue';
+import {useRouter} from 'vue-router';
 import api from '@/axios';
-import { useAuthStore } from '@/stores/AuthStore';
-import { PermissionStore } from "@/stores/PermissionStore";
+import {useAuthStore} from '@/stores/AuthStore';
+import {PermissionStore} from "@/stores/PermissionStore";
 
 const router = useRouter();
 const emit = defineEmits(["manage-batches"]);

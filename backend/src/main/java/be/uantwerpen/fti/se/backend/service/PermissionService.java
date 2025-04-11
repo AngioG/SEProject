@@ -1,8 +1,8 @@
 package be.uantwerpen.fti.se.backend.service;
 
 
-import be.uantwerpen.fti.se.backend.model.permissions.dto.PermissionEditDTO;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
+import be.uantwerpen.fti.se.backend.model.permissions.dto.PermissionEditDTO;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.PermissionRepository;
 import org.springframework.beans.factory.annotation.Autowired;

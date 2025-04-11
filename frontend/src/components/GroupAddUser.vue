@@ -30,13 +30,12 @@
 </template>
   
 <script>
-    import axios from "axios";
-    import config from "@/../config";
-    import {useAuthStore} from "@/stores/AuthStore";
-    import {Permission} from "@/models/Permission.js";
-    import {PermissionStore} from "@/stores/PermissionStore.js";
-    
-    export default {
+import axios from "axios";
+import config from "@/../config";
+import {useAuthStore} from "@/stores/AuthStore";
+import {PermissionStore} from "@/stores/PermissionStore.js";
+
+export default {
         data() {
             return {
                 allUsers: [],

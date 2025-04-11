@@ -26,7 +26,8 @@
         <v-col>
           <v-btn style="width: 100%"
                  color="primary"
-                 href="/profile/addCoins">
+                 href="/profile/addCoins"
+                 v-if="permissionStore.hasPermission('add_money_paypal')">
             <v-icon icon="mdi-currency-eur" style="margin-right: 5%"></v-icon>
             Add Imaginecoins
           </v-btn>
@@ -45,5 +46,8 @@
 
 </style>
 <script setup lang="ts">
+import {PermissionStore} from "@/stores/PermissionStore";
+
+const permissionStore = PermissionStore()
 
 </script>

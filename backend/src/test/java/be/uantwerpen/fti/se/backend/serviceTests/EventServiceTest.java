@@ -5,13 +5,17 @@ import be.uantwerpen.fti.se.backend.model.events.dto.EventEditDto;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.service.EventService;
-import net.bytebuddy.asm.Advice;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.*;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -65,8 +69,8 @@ class EventServiceTest {
     void testGetEventById_NotFound() {
         when(eventRepository.findById(2L)).thenReturn(Optional.empty());
 
-        Exception exception = assertThrows(NoSuchElementException.class, () -> eventService.getEventById(2L));
-        assertEquals("Event not found with ID: 2", exception.getMessage());
+        Exception exception = assertThrows(ResponseStatusException.class, () -> eventService.getEventById(2L));
+        assertEquals("404 NOT_FOUND \"Event not found with id: 2\"", exception.getMessage());
     }
 
     @Test
@@ -126,8 +130,8 @@ class EventServiceTest {
         user.setId(10L);
         when(eventRepository.findById(1L)).thenReturn(Optional.empty());
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> eventService.addParticipant(1L, user));
-        assertEquals("Event not found with id: 1", exception.getMessage());
+        RuntimeException exception = assertThrows(ResponseStatusException.class, () -> eventService.addParticipant(1L, user));
+        assertEquals("404 NOT_FOUND \"Event not found with id: 1\"", exception.getMessage());
     }
 
     @Test
@@ -152,7 +156,7 @@ class EventServiceTest {
         when(eventRepository.findById(1L)).thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(RuntimeException.class, () -> eventService.removeParticipant(1L, user));
-        assertEquals("Event not found with id: 1", exception.getMessage());
+        assertEquals("404 NOT_FOUND \"Event not found with id: 1\"", exception.getMessage());
     }
 }
 

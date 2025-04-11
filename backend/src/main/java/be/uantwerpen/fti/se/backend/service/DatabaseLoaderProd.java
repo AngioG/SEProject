@@ -1,11 +1,11 @@
 package be.uantwerpen.fti.se.backend.service;
 
-import be.uantwerpen.fti.se.backend.model.products.Product;
-import be.uantwerpen.fti.se.backend.model.products.Batch;
-import be.uantwerpen.fti.se.backend.model.products.Tag;
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
+import be.uantwerpen.fti.se.backend.model.products.Batch;
+import be.uantwerpen.fti.se.backend.model.products.Product;
+import be.uantwerpen.fti.se.backend.model.products.Tag;
 import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.projects.Status;
 import be.uantwerpen.fti.se.backend.model.users.User;
@@ -18,7 +18,10 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -51,20 +54,25 @@ public class DatabaseLoaderProd {
                     new Permission("manage_products", ""),
                     new Permission("manage_batches", ""),
                     new Permission("see_users", ""),
+                    new Permission("see_users_project", ""),
                     new Permission("manage_users", ""),
                     new Permission("manage_wallet", ""),
                     new Permission("see_groups", ""),
                     new Permission("manage_groups", ""),
                     new Permission("manage_projects", ""),
-                    new Permission("manage_events", "")
+                    new Permission("manage_events", ""),
+                    new Permission("add_money_paypal", "")
             );
             permissionRepository.saveAll(defaultPermissions);
         }
 
         if(groupRepository.count() == 0) {
             Group gr1 = new Group("Admins");
-            gr1.setPermissions(((List<Permission>) permissionRepository.findAll()));
+            gr1.setPermissions((List<Permission>) permissionRepository.findAll());
             groupRepository.save(gr1);
+            Group gr2 = new Group("Users");
+            gr2.setPermissions((List<Permission>) permissionRepository.findByName("add_money_paypal").get());
+            groupRepository.save(gr2);
         }
 
         if(userRepository.count() == 0) {

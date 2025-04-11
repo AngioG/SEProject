@@ -1,15 +1,15 @@
 package be.uantwerpen.fti.se.backend.service;
 
+import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
-import be.uantwerpen.fti.se.backend.model.events.Event;
+import be.uantwerpen.fti.se.backend.model.products.Batch;
+import be.uantwerpen.fti.se.backend.model.products.Product;
+import be.uantwerpen.fti.se.backend.model.products.Tag;
 import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.projects.Status;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.*;
-import be.uantwerpen.fti.se.backend.model.products.Batch;
-import be.uantwerpen.fti.se.backend.model.products.Product;
-import be.uantwerpen.fti.se.backend.model.products.Tag;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
@@ -25,7 +25,10 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.time.LocalDateTime;
-import java.util.stream.StreamSupport;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Service
 @Profile("DEV")
@@ -74,25 +77,32 @@ public class DatabaseLoaderDev {
                 new Permission("manage_products", ""),
                 new Permission("manage_batches", ""),
                 new Permission("see_users", ""),
+                new Permission("see_users_project", ""),
                 new Permission("manage_users", ""),
                 new Permission("manage_wallet", ""),
                 new Permission("see_groups", ""),
                 new Permission("manage_groups", ""),
                 new Permission("manage_projects", ""),
-                new Permission("manage_events", "")
+                new Permission("manage_events", ""),
+                new Permission("add_money_paypal", "")
         );
         permissionRepository.saveAll(defaultPermissions);
 
         Group gr1 = new Group("Admins");
         gr1.setPermissions((List<Permission>) permissionRepository.findAll());
         groupRepository.save(gr1);
+        Group gr2 = new Group("Users");
+        gr2.setPermissions(Arrays.asList(permissionRepository.findByName("add_money_paypal").get()));
+        groupRepository.save(gr2);
+
 
         User u1 = new User("john.doe@uantwerpen.be", passwordEncoder.encode("password"), "John", "Doe");
+        u1.addGroup(gr2);
         userRepository.save(u1);
 
-        Set<Group> groupSet = StreamSupport.stream(groupRepository.findAll().spliterator(), false).collect(Collectors.toSet());
-        User admin = new User("admin@uantwerpen.be", passwordEncoder.encode("admin"), "Admin", "Admin");
-        admin.setGroups(groupSet);
+        User admin = new User("admin", passwordEncoder.encode("admin"), "Admin", "Admin");
+        admin.addGroup(gr1);
+        admin.addGroup(gr2);
         admin.setImagineCoinBalance(2000.00);
         userRepository.save(admin);
 

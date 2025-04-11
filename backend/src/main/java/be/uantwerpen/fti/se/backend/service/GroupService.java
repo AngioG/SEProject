@@ -1,10 +1,10 @@
 package be.uantwerpen.fti.se.backend.service;
 
 
-import be.uantwerpen.fti.se.backend.model.groups.dto.NewGroupDto;
-import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
+import be.uantwerpen.fti.se.backend.model.groups.dto.NewGroupDto;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
+import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.PermissionRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
@@ -51,6 +51,8 @@ public class GroupService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
         Permission permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission not found"));
+        if(group.getName().equals("Admins"))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         group.removePermission(permission);
         groupRepository.save(group);
     }
@@ -71,6 +73,10 @@ public class GroupService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if(group.getName().equals("Users"))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        if(user.getFirstName().equals("Admin"))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         user.removeGroup(group);
         group.removeUser(user);
         userRepository.save(user);
@@ -78,6 +84,9 @@ public class GroupService {
     }
     public void deleteGroupById(Long id) {
         // Remove group from the users
+        Group group = groupRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if(group.getName().equals("Users") || group.getName().equals("Admins"))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         List<User> users = (List<User>)userRepository.findAll();
         for (User user : users) {
             Set<Group> groups = user.getGroups();

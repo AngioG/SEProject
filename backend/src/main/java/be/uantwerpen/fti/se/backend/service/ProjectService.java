@@ -85,7 +85,7 @@ public class ProjectService
 
         // Add 2 permissions to group: access to project (new) + access to view all users (already exists)
         Permission groupPermission = new Permission(PREFIX + project.getName(), "Group permission");
-        Permission seeUserPermission = permissionRepository.findByName("see_users")
+        Permission seeUserPermission = permissionRepository.findByName("see_users_project")
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission not found"));
 
         List<Permission> permissions = new ArrayList<>()

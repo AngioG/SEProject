@@ -38,7 +38,7 @@
                 v-model="user.password"
                 label="Password"
                 type="password"
-                :rules="[rules.required]"
+                :rules="[rules.required, rules.passwordValid]"
             ></v-text-field>
 
             <v-text-field
@@ -49,7 +49,17 @@
             ></v-text-field>            
             <v-btn type="submit" color="primary" class="mt-3">Add User</v-btn>
         </v-form>
-  
+
+        <v-alert
+            v-model="createAdmin"
+            border="start"
+            variant="tonal"
+            closable
+            close-label="Close Alert"
+            color="error"
+            title="You cannot use this name"
+        ></v-alert>
+
         <v-alert v-if="message" :type="alertType" class="mt-3">
           {{ message }}
         </v-alert>
@@ -58,11 +68,13 @@
 </template>
   
 <script>
-  import axios from "axios";
-  import config from "@/../config";
-  import {useAuthStore} from "@/stores/AuthStore";
-  
-  export default {
+import axios from "axios";
+import config from "@/../config";
+import {useAuthStore} from "@/stores/AuthStore";
+import {ref} from "vue";
+import {PermissionStore} from "@/stores/PermissionStore.js";
+
+export default {
     data() {
       return {
         user: {
@@ -73,22 +85,32 @@
           password: "",
           repeatPassword: "",
         },
+        createAdmin: false,
         message: null,
         alertType: "success",
         rules: {
-          required: (value) => !!value || "This field is required",
+          required: (value) => (!!value || value === 0) || "This field is required",
           email: (value) => /.+@.+\..+/.test(value) || "Enter a valid email address",
           integer: (value) => Number.isInteger(Number(value)) || "The coin balance must be an integer",
-          passwordMatch: (value) => value === this.user.password || "Passwords must match"
+          passwordMatch: (value) => value === this.user.password || "Passwords must match",
+          passwordValid: (value) => this.validPassword(value) || "Passwords must be between 8 and 14 characters long, contain at least one uppercase letter, one lowercase letter and a digit"
         },
         authStore: null,
+        permissionStore: null,
       };
     },
     created() {
+      this.createAdmin = ref(false);
       this.authStore = useAuthStore();
+      this.permissionStore = PermissionStore()
+      this.permissionStore.isAllowed("manage_users")
     },
     methods: {
       async addUser() {
+        if(this.user.firstName === "Admin"){
+          this.createAdmin = true;
+          return;
+        }
         try {
             await axios.put(config["API_URL"] + '/users/new', this.user, {headers: this.authStore.authHeader()});
             this.message = "User added successfully!";
@@ -108,6 +130,22 @@
             this.message = "Failed to add user. Please try again.";
             this.alertType = "error";
         }
+      },
+      validPassword(password) {
+        if(password.length < 8)
+          return  false;
+        if(password.length > 14)
+          return false;
+
+        password = password.split("");
+        if(!password.some((c) => c === c.toLowerCase()))
+          return  false;
+        if(!password.some((c) => c === c.toUpperCase()))
+          return false;
+        if(!password.some((c) =>c >= '0' && c <= '9'))
+          return false;
+
+        return true;
       },
     },
   };

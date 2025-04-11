@@ -1,4 +1,4 @@
-package be.uantwerpen.fti.se.backend.controllerTest;
+package be.uantwerpen.fti.se.backend.controllerTests;
 
 import be.uantwerpen.fti.se.backend.controller.BatchController;
 import be.uantwerpen.fti.se.backend.model.products.Batch;
