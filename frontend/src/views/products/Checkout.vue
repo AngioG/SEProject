@@ -21,12 +21,14 @@
                 <v-chip variant="outlined" size="x-small" class="ml-2">x{{ shoppingProduct.quantity }}</v-chip>
               </div>
               <v-chip class="pl-0" variant="plain" size="small">
-                Price/Unit €{{ productPrices[shoppingProduct.product.id].toFixed(2) }}
+                Price/Unit €{{ (productPrices[shoppingProduct.product.id] ?? 0).toFixed(2) }}
               </v-chip>
             </div>
 
             <div>
-              <v-chip variant="text">€{{ (shoppingProduct.quantity * productPrices[shoppingProduct.product.id]).toFixed(2) }}</v-chip>
+              <v-chip variant="text">
+                €{{ (shoppingProduct.quantity * (productPrices[shoppingProduct.product.id] ?? 0)).toFixed(2) }}
+              </v-chip>
               <v-btn icon="mdi-delete" rounded="0" variant="tonal" size="small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2"></v-btn>
             </div>
           </div>
@@ -80,7 +82,7 @@ const productPrices = ref<Record<number, number>>({});
 
 const totalShoppingListPrice = computed(() => {
   return shoppingList.value.products.reduce((total, item) => {
-    const price = productPrices.value[item.product.id] || 0;
+    const price = productPrices.value[item.product.id] ?? 0;
     return total + (price * item.quantity);
   }, 0);
 });
@@ -104,21 +106,11 @@ async function getUser() {
 
 async function finishCheckout() {
   try {
-    for (const item of shoppingList.value.products) {
-      await axios.post(
-          config["API_URL"] + `/products/${item.product.id}/purchase?quantity=${item.quantity}`,
-          {},
-          { headers: authStore.authHeader() }
-      );
-    }
-
     await axios.post(
-        config["API_URL"] + "/users/removeCoins/" + totalShoppingListPrice.value,
+        config["API_URL"] + `/shopping-list/checkout/${permissionStore.UserID}?total=${totalShoppingListPrice.value}`,
         {},
         { headers: authStore.authHeader() }
     );
-
-    await axios.delete(config["API_URL"] + "/shopping-list/removeAll", { headers: authStore.authHeader() });
 
     await refresh();
     message.value = "Payment successful";
@@ -127,7 +119,7 @@ async function finishCheckout() {
   } catch (error) {
     if (error.response) {
       if (error.response.status === 400) {
-        message.value = error.response.data.message || "Error during checkout";
+        message.value = error.response.data || "Error during checkout";
         alertType.value = "error";
       } else {
         console.error("Unexpected error: ", error.response.data);

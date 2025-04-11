@@ -103,9 +103,9 @@ public class DatabaseLoaderProd {
             productRepository.save(p2);
             productRepository.save(p3);
 
-            Tag t1 = new Tag("Electronics", "#FF5733");
-            Tag t2 = new Tag("Wearable", "#3498DB");
-            Tag t3 = new Tag("Computing", "#2ECC71");
+            Tag t1 = new Tag("Electronics");
+            Tag t2 = new Tag("Wearable");
+            Tag t3 = new Tag("Computing");
             tagRepository.save(t1);
             tagRepository.save(t2);
             tagRepository.save(t3);

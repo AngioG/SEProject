@@ -61,9 +61,20 @@
             </RouterLink>
           </td>
           <td>{{ product.description }}</td>
-          <td>{{ productPrices[product.id] !== 0 ? `€${productPrices[product.id].toFixed(2)}` : 'Out of stock' }}</td>
+          <td>
+            {{ (productPrices[product.id] ?? 0) > 0
+              ? `€${(productPrices[product.id] ?? 0).toFixed(2)}`
+              : 'Out of stock' }}
+          </td>
           <td class="text-right">
-            <v-btn icon="mdi-cart-plus" size="small" rounded="sm" v-if="productPrices[product.id] !== 0" color="success" @click="addToShoppingList(product)"></v-btn>
+            <v-btn
+                icon="mdi-cart-plus"
+                size="small"
+                rounded="sm"
+                v-if="(productPrices[product.id] ?? 0) > 0"
+                color="success"
+                @click="addToShoppingList(product)"
+            ></v-btn>
           </td>
         </tr>
         </tbody>
@@ -81,7 +92,7 @@
             <v-chip variant="outlined" size="x-small" class="ml-2">x{{ shoppingProduct.quantity }}</v-chip>
           </div>
           <div class="d-flex justify-space-between mb-2">
-            <v-list-item-subtitle>€{{ productPrices[shoppingProduct.product.id] }}</v-list-item-subtitle>
+            <v-list-item-subtitle>€{{ (productPrices[shoppingProduct.product.id] ?? 0).toFixed(2) }}</v-list-item-subtitle>
             <v-btn variant="tonal" size="x-small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2">
               Remove
             </v-btn>
