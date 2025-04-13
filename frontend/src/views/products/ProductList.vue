@@ -244,6 +244,10 @@ async function fetchShoppingList() {
       .get(config["API_URL"] + '/shopping-list/' + permissionStore.UserID, { headers: authStore.authHeader() })
       .then((response) => {
         shoppingList.value = response.data;
+        response.data["products"].forEach((item : ShoppingListProduct) => {
+          if(item.product.thirdParty)
+            productPrices.value[item.product.id] = item.product.price;
+        });
       })
       .catch((error) => console.error('Error fetching shopping list:', error));
 }

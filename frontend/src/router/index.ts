@@ -107,6 +107,11 @@ const routes: RouteRecordRaw[] = [
                         name: 'AdminProductBatches',
                         component: () => import('@/views/products/BatchList.vue'),
                     },
+                    {
+                        path: 'thirdPartyProduct/:id',
+                        name: 'NewThirdPartyProduct',
+                        component: () => import('@/views/admin/Shopping List/ThirdPartyProduct.vue'),
+                    },
                 ],
             },
             {

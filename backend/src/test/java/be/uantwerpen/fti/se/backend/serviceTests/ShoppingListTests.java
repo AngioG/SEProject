@@ -159,7 +159,7 @@ public class ShoppingListTests {
         double total = 30.0;
         testUser.setImagineCoinBalance(50.0);
 
-        shoppingListService.checkout(1L, total);
+        shoppingListService.checkout(1L);
 
         assertEquals(20.0, testUser.getImagineCoinBalance(), 0.01);
         verify(shoppingListProductRepository, times(1)).delete(item);
