@@ -120,6 +120,22 @@ const routes: RouteRecordRaw[] = [
                     },
                 ],
             },
+            {
+                path: 'shoppingList',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'Manage Cart',
+                        component: () => import('@/views/admin/Shopping List/AllShoppingLists.vue'),
+                    },
+                    {
+                        path: ':id',
+                        name: 'Manage User Cart',
+                        component: () => import('@/views/admin/Shopping List/UserShoppingList.vue'),
+                    },
+                ]
+            },
         ],
     },
     // Products (public)
