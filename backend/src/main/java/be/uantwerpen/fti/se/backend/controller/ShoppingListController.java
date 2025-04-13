@@ -1,15 +1,11 @@
 package be.uantwerpen.fti.se.backend.controller;
 
-import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.products.dto.ShoppingListDTO;
-import be.uantwerpen.fti.se.backend.model.users.User;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserShoppingDTO;
-import be.uantwerpen.fti.se.backend.repository.GroupRepository;
-import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.ShoppingListService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,8 +15,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/shopping-list")
-public class ShoppingListController
-{
+public class ShoppingListController {
+
     @Autowired
     private ShoppingListService shoppingListService;
 
@@ -45,10 +41,18 @@ public class ShoppingListController
         shoppingListService.removeProductFromShoppingList(id, shoppingListProductId);
     }
 
-    @DeleteMapping("/removeAll")
-    public void removeAllProducts() {
-        logger.info("DELETE: /shopping-list/removeALl");
-        shoppingListService.removeAll();
+    /**
+     * Performs a transactional checkout for the given user.
+     * Deducts ImagineCoins and clears the shopping list in one atomic operation.
+     */
+    @PostMapping("/checkout/{userId}")
+    public ResponseEntity<?> checkout(@PathVariable Long userId, @RequestParam double total) {
+        try {
+            shoppingListService.checkout(userId, total);
+            return ResponseEntity.ok("Checkout completed successfully");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @GetMapping
@@ -64,4 +68,3 @@ public class ShoppingListController
         return result;
     }
 }
-

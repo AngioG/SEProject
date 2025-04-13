@@ -7,7 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
 
-import java.util.*;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -40,14 +40,14 @@ class BatchServiceTest {
     }
 
     @Test
-    void testCreateBatch_Invalid() {
+    void testCreateBatch_InvalidQuantity() {
         Batch b = new Batch();
         b.setQuantity(0);
         assertThrows(IllegalArgumentException.class, () -> batchService.createBatch(b));
     }
 
     @Test
-    void testWithdrawStock_Sufficient() {
+    void testWithdrawStock_SufficientQuantity() {
         Batch b = new Batch();
         b.setQuantity(10);
         when(batchRepository.findByProductIdOrderByPurchaseDateAsc(1L)).thenReturn(List.of(b));
@@ -58,7 +58,7 @@ class BatchServiceTest {
     }
 
     @Test
-    void testWithdrawStock_Insufficient() {
+    void testWithdrawStock_InsufficientQuantity() {
         Batch b = new Batch();
         b.setQuantity(3);
         when(batchRepository.findByProductIdOrderByPurchaseDateAsc(1L)).thenReturn(List.of(b));
