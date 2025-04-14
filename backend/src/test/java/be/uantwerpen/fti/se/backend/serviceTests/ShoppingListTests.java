@@ -9,6 +9,7 @@ import be.uantwerpen.fti.se.backend.repository.ProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
+import be.uantwerpen.fti.se.backend.service.ProductService;
 import be.uantwerpen.fti.se.backend.service.ShoppingListService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,9 @@ public class ShoppingListTests {
 
     @Mock
     private ProductRepository productRepository;
+
+    @Mock
+    private ProductService productService;
 
     @Mock
     private UserRepository userRepository;
@@ -149,14 +153,15 @@ public class ShoppingListTests {
     @Test
     void testCheckout() {
         // Setup: list with one product, user with enough balance
+        int quantity = 2;
         ShoppingListProduct item = new ShoppingListProduct(testShoppingList, testProduct);
-        item.setQuantity(2);
+        item.setQuantity(quantity);
         testShoppingList.getProducts().add(item);
 
         when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
         when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
+        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
 
-        double total = 30.0;
         testUser.setImagineCoinBalance(50.0);
 
         shoppingListService.checkout(1L);

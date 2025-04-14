@@ -3,11 +3,29 @@
     <v-icon icon="mdi-cart-outline" style="margin-left:2%"></v-icon>
     <v-toolbar-title>Edit Shopping lists</v-toolbar-title>
     <v-spacer></v-spacer>
-    <v-btn class="mr-4" color="white" variant="outlined" @click="goToThirdPartyPage">
-      <v-icon icon="mdi-plus"></v-icon>
-      Add third party product
+    <v-btn
+        class="mr-4" color="white"
+        variant="outlined"
+        @click="router.push('/admin/shoppingList')">
+      Back
     </v-btn>
   </v-toolbar>
+
+  <v-row style="margin-top:2%;margin-bottom:2%">
+    <v-col>
+      <v-btn class="mr-4" color="secondary" @click="goToProductsPage">
+        <v-icon icon="mdi-plus"></v-icon>
+        Add product from the stock
+      </v-btn>
+    </v-col>
+    <v-spacer></v-spacer>
+    <v-col>
+      <v-btn class="mr-4" color="secondary" @click="goToThirdPartyPage">
+        <v-icon icon="mdi-plus"></v-icon>
+        Add third party product
+      </v-btn>
+    </v-col>
+  </v-row>
 
   <v-table density="comfortable" height="50%">
     <thead>
@@ -79,10 +97,15 @@ async function init()
 }
 init()
 
-async function goToThirdPartyPage()
+function goToThirdPartyPage()
 {
   router.push("/admin/products/thirdPartyProduct/" + route.params.id);
 }
+function goToProductsPage()
+{
+  router.push("/admin/shoppingList/" + route.params.id + "/addProduct");
+}
+
 
 async function add(productId: number) {
   await axios.post(config["API_URL"] + '/shopping-list/add/' + permissionStore.UserID + "/" + productId, {}, {headers: authStore.authHeader()})

@@ -139,6 +139,11 @@ const routes: RouteRecordRaw[] = [
                         name: 'Manage User Cart',
                         component: () => import('@/views/admin/Shopping List/UserShoppingList.vue'),
                     },
+                    {
+                        path: ':id/addProduct',
+                        name: 'Products to List',
+                        component: () => import('@/views/products/ProductList.vue'),
+                    },
                 ]
             },
         ],

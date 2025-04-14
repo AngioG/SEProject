@@ -2,6 +2,13 @@
   <v-toolbar color="primary">
     <v-icon icon="mdi-cart-outline" style="margin-left:2%"></v-icon>
     <v-toolbar-title>Add a third party product to the cart</v-toolbar-title>
+    <v-spacer></v-spacer>
+    <v-btn
+        class="mr-4" color="white"
+        variant="outlined"
+        @click="router.back()">
+      Back
+    </v-btn>
   </v-toolbar>
   <v-container>
     <v-card class="pa-4" elevation="4">

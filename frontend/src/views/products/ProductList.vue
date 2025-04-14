@@ -11,8 +11,19 @@
       <v-toolbar flat color="primary" dark class="rounded mb-4">
         <v-toolbar-title>Available Products</v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn class="mr-4" color="white" variant="outlined" @click="showShoppingList = !showShoppingList">
+        <v-btn
+            class="mr-4" color="white"
+            variant="outlined"
+            @click="showShoppingList = !showShoppingList"
+            v-if="!admin">
           Shopping List ({{ shoppingList.products ? totalShoppingListQuantity : 0 }})
+        </v-btn>
+        <v-btn
+            class="mr-4" color="white"
+            variant="outlined"
+            @click="router.back()"
+            v-else>
+          Back
         </v-btn>
       </v-toolbar>
 
@@ -41,7 +52,7 @@
           />
         </v-col>
       </v-row>
-      <div class="text-right mx-4 mb-2">
+      <div class="text-right mx-4 mb-2" v-if="!admin">
         <v-chip variant="tonal" rounded="0">Your Balance: €{{ currentUser.imagineCoinBalance }}</v-chip>
       </div>
       <v-table>
@@ -66,14 +77,22 @@
               ? `€${(productPrices[product.id] ?? 0).toFixed(2)}`
               : 'Out of stock' }}
           </td>
-          <td class="text-right">
+          <td class="text-right" v-if="(productPrices[product.id] ?? 0) > 0">
             <v-btn
                 icon="mdi-cart-plus"
                 size="small"
                 rounded="sm"
-                v-if="(productPrices[product.id] ?? 0) > 0"
+                v-if="!admin"
                 color="success"
                 @click="addToShoppingList(product)"
+            ></v-btn>
+            <v-btn
+                icon="mdi-plus"
+                size="small"
+                rounded="sm"
+                v-else
+                color="success"
+                @click="addToUserShoppingList(product)"
             ></v-btn>
           </td>
         </tr>
@@ -125,13 +144,17 @@ import { ShoppingList } from '@/models/ShoppingList.js';
 import { Product } from '@/models/Product.js';
 import { ShoppingListProduct } from '@/models/ShoppingListProduct';
 import { computed, onMounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import {RouterLink, useRoute} from 'vue-router';
 import config from "../../../config";
 import { PermissionStore } from "@/stores/PermissionStore";
 import axios from "axios";
 import { User } from "@/models/User";
+import router from "@/router";
 
 const authStore = useAuthStore();
+const route = useRoute()
+const permissionStore = PermissionStore();
+
 const products = ref<Product[]>([]);
 const productPrices = ref<Record<number, number>>({});
 const allTags = ref<any[]>([]);
@@ -143,8 +166,8 @@ const errorMessage = ref<string>('');
 const snackbarError = ref<boolean>(false);
 const snackbarSuccess = ref<boolean>(false);
 const selectedTags = ref<number[]>([]);
-const permissionStore = PermissionStore();
 const currentUser = ref<User>(new User(0, "", "", "", 0));
+const admin = ref<boolean>(false);
 
 const filteredProducts = computed(() => {
   return products.value.filter((product) => {
@@ -172,6 +195,9 @@ const totalShoppingListQuantity = computed(() => {
 });
 
 onMounted(() => {
+  admin.value = route.name === "Products to List";
+  if(admin.value)
+    permissionStore.isAllowed("manage_shopping_list");
   fetchProducts();
   fetchTags();
   fetchShoppingList();
@@ -237,6 +263,20 @@ async function removeFromShoppingList(product: ShoppingListProduct) {
         fetchShoppingList();
       })
       .catch((error) => console.error('Error deleting shopping list:', error));
+}
+
+async function addToUserShoppingList(product: Product) {
+  await api
+      .post(config["API_URL"] + '/shopping-list/add/' + route.params.id + '/' + product.id, {}, { headers: authStore.authHeader() })
+      .then(() => {
+        fetchShoppingList();
+        saveMessage.value = `Successfully added "${product.name}" to the shopping list`;
+        snackbarSuccess.value = false;
+        setTimeout(() => {
+          snackbarSuccess.value = true;
+        }, 100);
+      })
+      .catch((error) => console.error('Error updating shopping list:', error));
 }
 
 async function fetchShoppingList() {

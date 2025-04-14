@@ -2,6 +2,13 @@
   <v-toolbar color="primary">
     <v-icon icon="mdi-cart-outline" style="margin-left:2%"></v-icon>
     <v-toolbar-title>Edit Shopping lists</v-toolbar-title>
+    <v-spacer></v-spacer>
+    <v-btn
+        class="mr-4" color="white"
+        variant="outlined"
+        @click="router.push('/admin')">
+      Back
+    </v-btn>
   </v-toolbar>
   <v-sheet elevation="1"  class="pl-3 mb-4 ml-2 mr-2 ">
     <v-switch
@@ -54,6 +61,7 @@ import {ref} from "vue";
 import axios from "axios";
 import {useAuthStore} from "@/stores/AuthStore.js";
 import config from "../../../../config.js";
+import router from "@/router/index.js";
 
 const authStore = useAuthStore()
 const permissionStore = PermissionStore()
