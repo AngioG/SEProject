@@ -68,8 +68,6 @@
     methods: {
       async createPayment() {
         try {
-          console.log("Success URL: ", this.payPalPayment.successUrl)
-          console.log("Cancel URL: ", this.payPalPayment.cancelUrl)
           const response = await axios.post(config["API_URL"] + '/paypal/create', this.payPalPayment, {headers: this.authStore.authHeader()});
           if (response.status === 200) {
             console.log("Response: ", response)
@@ -81,7 +79,7 @@
           }
         } catch (error) {
           console.error("Error creating payment: " + error);
-          //window.location.href = config["FRONT_END_URL"] + "/profile/addCoins/error";
+          window.location.href = config["FRONT_END_URL"] + "/profile/addCoins/error";
         }
       }
     }

@@ -91,16 +91,16 @@ public class PayPalController {
     }
 
     @GetMapping("/conversion_rate")
-    @PreAuthorize("hasAuthority('add_money_paypal')")
+    @PreAuthorize("hasAuthority('see_conversion_rate')")
     public double getConversionRate() {
         logger.info("GET: /paypal/conversion_rate");
         return conversionRate;
     }
 
-    @PostMapping("/conversion_rate")
-    @PreAuthorize("hasAuthority('add_money_paypal')")
-    public void setConversionRate(@RequestBody double newRate) {
-        logger.info("POST: /paypal/conversion_rate");
+    @PostMapping("/conversion_rate/{newRate}")
+    @PreAuthorize("hasAuthority('edit_conversion_rate')")
+    public void setConversionRate(@PathVariable double newRate) {
+        logger.info("POST: /paypal/conversion_rate/{}", newRate);
         conversionRate = newRate;
     }
 }
