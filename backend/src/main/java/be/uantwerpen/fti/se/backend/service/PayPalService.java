@@ -68,7 +68,7 @@ public class PayPalService {
         return payment.execute(apiContext, paymentExecution);
     }
 
-    public void addCoinsById(Long id, int amount) {
+    public void addCoinsById(Long id, double amount) {
         Optional<User> userOptional = userRepository.findById(id);
         if (userOptional.isPresent()) {
             User user = userOptional.get();
