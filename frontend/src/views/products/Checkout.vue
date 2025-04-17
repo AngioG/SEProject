@@ -72,7 +72,6 @@ import { ShoppingList } from "@/models/ShoppingList";
 import { ShoppingListProduct } from "@/models/ShoppingListProduct";
 
 const authStore = useAuthStore();
-const permissionStore = PermissionStore();
 const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<ShoppingListProduct>()));
 const alertType = ref<"error" | "success" | "info" | "warning" | "">("");
 const message = ref<string>("");
