@@ -6,7 +6,9 @@ import {useAuthStore} from "@/stores/AuthStore";
 import config from "../../../config";
 import api from "@/axios"
 import {User} from "@/models/User";
+import {PermissionStore} from "@/stores/PermissionStore";
 
+const permissionStore = PermissionStore()
 const authStore = useAuthStore();
 const events = ref([]);
 const searchQuery = ref('');
@@ -188,7 +190,9 @@ const isUserParticipant = (event) => {
   return event.participants.some(p => p.id === loggedInUser.value.id);
 };
 
-onMounted(fetchEvents);
+onMounted(() => {
+  permissionStore.isAllowed("see_events");
+  fetchEvents();});
 </script>
 
 <template>
@@ -212,6 +216,7 @@ onMounted(fetchEvents);
           <v-container>
             <v-row justify="end" class="mb-5">
               <v-btn
+                  v-if="permissionStore.hasPermission('join_events')"
                   color="secondary"
                   prepend-icon="mdi-account-check"
                   class="text-white"
@@ -270,7 +275,9 @@ onMounted(fetchEvents);
                 </p>
               </v-col>
               <!-- Join Button or Delete Button based on user participation -->
-              <v-col cols="4" class="d-flex justify-end actions-col">
+              <v-col cols="4"
+                     class="d-flex justify-end actions-col"
+                      v-if="permissionStore.hasPermission('manage_products')">
                 <v-btn
                     v-if="!isUserParticipant(event)"
                     color="primary"

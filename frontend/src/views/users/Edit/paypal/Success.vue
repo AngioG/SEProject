@@ -10,6 +10,10 @@
     import axios from "axios";
     import { useAuthStore } from "@/stores/AuthStore";
     import config from "@/../config";
+    import {PermissionStore} from "@/stores/PermissionStore.js";
+
+    const permissionStore = PermissionStore();
+    permissionStore.isAllowed("add_money_paypal");
 
     export default {
         data() {

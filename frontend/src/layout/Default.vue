@@ -5,15 +5,15 @@
         <v-icon>mdi-home</v-icon>
         HOME
       </v-btn>
-      <v-btn style="height: inherit" to="/products" v-if="authStore.isLoggedIn">
+      <v-btn style="height: inherit" to="/products" v-if="permissionStore.hasPermission('see_products')">
         <v-icon>mdi-currency-usd</v-icon>
         PRODUCTS
       </v-btn>
-      <v-btn style="height: inherit" href="/projects" v-if="authStore.isLoggedIn">
+      <v-btn style="height: inherit" href="/projects" v-if="permissionStore.hasPermission('see_projects')">
         <v-icon icon="mdi-application"></v-icon>
         PROJECTS
       </v-btn>
-      <v-btn style="height: inherit" href="/events" v-if="authStore.isLoggedIn">
+      <v-btn style="height: inherit" href="/events" v-if="permissionStore.hasPermission('see_events')">
         <v-icon icon="mdi-application"></v-icon>
         EVENTS
       </v-btn>

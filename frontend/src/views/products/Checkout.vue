@@ -79,6 +79,8 @@ const message = ref<string>("");
 const currentUser = ref<User>(new User(0, "", "", "", 0));
 const paymentCompleted = ref<boolean>(false);
 const productPrices = ref<Record<number, number>>({});
+const permissionStore = PermissionStore();
+permissionStore.isAllowed("buy_products");
 
 const totalShoppingListPrice = computed(() => {
   return shoppingList.value.products.reduce((total, item) => {

@@ -17,6 +17,8 @@ const permissionStore = PermissionStore()
 
 async function init()
 {
+  permissionStore.isAllowed("see_projects")
+
   await axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
       .then((response) => {
         project.value = response.data;

@@ -59,7 +59,7 @@ public class ShoppingListController {
     @DeleteMapping("/delete/{id}/{shoppingListProductId}")
     @PreAuthorize("hasAuthority('buy_products')")
     public void deleteProduct(@PathVariable Long id, @PathVariable Long shoppingListProductId) {
-        logger.info("DELETE: /shopping-list/delete/"+id+"/"+shoppingListProductId);
+        logger.info("DELETE: /shopping-list/delete/" + id + "/" + shoppingListProductId);
         shoppingListService.deleteProductFromShoppingList(id, shoppingListProductId);
     }
 
@@ -81,9 +81,8 @@ public class ShoppingListController {
     public List<UserShoppingDTO> getShoppingLists() {
         logger.info("GET: /shopping-list");
         List<UserShoppingDTO> result = new ArrayList<>();
-        Group users = groupRepository.findByName("Users").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Users group no longer exists"));
-        for(User user : users.getUsers())
-        {
+        Group users = groupRepository.findByName("Users").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Users group no longer exists"));
+        for (User user : users.getUsers()) {
             result.add(new UserShoppingDTO(user));
         }
 
