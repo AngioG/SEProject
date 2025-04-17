@@ -90,6 +90,7 @@ const totalShoppingListPrice = computed(() => {
 });
 
 onMounted(() => {
+  permissionStore.isAllowed("buy_products");
   refresh();
 });
 

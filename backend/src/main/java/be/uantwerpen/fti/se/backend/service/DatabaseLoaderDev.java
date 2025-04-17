@@ -69,7 +69,6 @@ public class DatabaseLoaderDev {
                 new Permission("see_products", ""),
                 new Permission("buy_products", ""),
                 new Permission("manage_products", ""),
-                new Permission("edit_shopping_kart", ""),
                 new Permission("manage_batches", ""),
                 new Permission("see_users", ""),
                 new Permission("see_users_project", ""),
@@ -83,8 +82,8 @@ public class DatabaseLoaderDev {
                 new Permission("see_events", ""),
                 new Permission("join_events", ""),
                 new Permission("manage_events", ""),
-                new Permission("manage_shopping_list", ""),
                 new Permission("email_verified", ""),
+                new Permission("manage_shopping_list", ""),
                 new Permission("add_money_paypal", "")
         );
         permissionRepository.saveAll(defaultPermissions);

@@ -13,7 +13,6 @@ import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -45,9 +44,6 @@ public class UserService {
     private PasswordEncoder passwordEncoder;
 
     @Autowired private AuthenticationManager authManager;
-
-
-    private final ModelMapper modelmapper = new ModelMapper();
 
     public User createUser(UserEditDto userEditDto) {
         User newUser = updateUserInformation(new User(), userEditDto);
