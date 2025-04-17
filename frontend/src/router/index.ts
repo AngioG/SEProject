@@ -107,6 +107,11 @@ const routes: RouteRecordRaw[] = [
                         name: 'AdminProductBatches',
                         component: () => import('@/views/products/BatchList.vue'),
                     },
+                    {
+                        path: 'thirdPartyProduct/:id',
+                        name: 'NewThirdPartyProduct',
+                        component: () => import('@/views/admin/Shopping List/ThirdPartyProduct.vue'),
+                    },
                 ],
             },
             {
@@ -119,6 +124,27 @@ const routes: RouteRecordRaw[] = [
                         component: () => import('@/views/products/TagsManagement.vue'),
                     },
                 ],
+            },
+            {
+                path: 'shoppingList',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'Manage Cart',
+                        component: () => import('@/views/admin/Shopping List/AllShoppingLists.vue'),
+                    },
+                    {
+                        path: ':id',
+                        name: 'Manage User Cart',
+                        component: () => import('@/views/admin/Shopping List/UserShoppingList.vue'),
+                    },
+                    {
+                        path: ':id/addProduct',
+                        name: 'Products to List',
+                        component: () => import('@/views/products/ProductList.vue'),
+                    },
+                ]
             },
         ],
     },

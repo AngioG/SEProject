@@ -75,7 +75,8 @@ public class DatabaseLoaderDev {
                 new Permission("manage_groups", ""),
                 new Permission("manage_projects", ""),
                 new Permission("manage_events", ""),
-                new Permission("add_money_paypal", "")
+                new Permission("add_money_paypal", ""),
+                new Permission("manage_shopping_list", "")
         );
         permissionRepository.saveAll(defaultPermissions);
 

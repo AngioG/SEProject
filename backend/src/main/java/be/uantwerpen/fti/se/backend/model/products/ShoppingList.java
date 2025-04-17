@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -25,9 +26,11 @@ public class ShoppingList
     private List<ShoppingListProduct> products;
 
     public ShoppingList() {
+        this.products = new ArrayList<>();
     }
 
     public ShoppingList(User user) {
         this.user = user;
+        this.products = new ArrayList<>();
     }
 }

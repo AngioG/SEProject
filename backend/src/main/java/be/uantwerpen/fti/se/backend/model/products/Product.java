@@ -1,20 +1,29 @@
 package be.uantwerpen.fti.se.backend.model.products;
 
+import be.uantwerpen.fti.se.backend.model.products.dto.ThirdPartyProductDTO;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 import java.util.Set;
 
 @Entity
+@Getter
+@Setter
 @Table(name = "products")
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String name;
+
+    private boolean thirdParty;
+
+    private float price;
 
     private String description;
 
@@ -37,23 +46,14 @@ public class Product {
     public Product(String name, String description) {
         this.name = name;
         this.description = description;
+        this.price = 0.0f;
+        this.thirdParty = false;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
-
-    public List<Batch> getBatches() { return batches; }
-    public void setBatches(List<Batch> batches) { this.batches = batches; }
-
-    public Set<Tag> getTags() { return tags; }
-    public void setTags(Set<Tag> tags) { this.tags = tags; }
+    public Product(ThirdPartyProductDTO product) {
+        this.name = product.getName();
+        this.description = product.getDescription();
+        this.price = product.getPrice();
+        this.thirdParty = true;
+    }
 }
