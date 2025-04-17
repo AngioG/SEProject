@@ -126,9 +126,13 @@ public class DatabaseLoaderDev {
         admin.setImagineCoinBalance(2000.00);
         userRepository.save(admin);
 
-        Product p1 = new Product("Laptop", "Powerful gaming laptop");
-        Product p2 = new Product("Smartphone", "Latest model with AMOLED display");
-        Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones");
+        User pending = new User("pending@gmail.com", passwordEncoder.encode("password"), "Pending", "User");
+        pending.addGroup(gr3);
+        userRepository.save(pending);
+
+        Product p1 = new Product("Laptop", "Powerful gaming laptop", 1299.99);
+        Product p2 = new Product("Smartphone", "Latest model with AMOLED display", 899.99);
+        Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones", 199.99);
         productRepository.save(p1);
         productRepository.save(p2);
         productRepository.save(p3);

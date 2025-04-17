@@ -82,6 +82,13 @@ public class UserController {
         return modelmapper.map(user, UserGetDto.class);
     }
 
+    @PostMapping("/{id}/accept")
+    @PreAuthorize("hasAuthority('manage_users')")
+    public void acceptPendingUser(@PathVariable Long id) {
+        logger.info("Post: /{}/accept", id);
+        userService.acceptUser(id);
+    }
+
     @PostMapping("/edit_with_password/{id}")
     @PreAuthorize("hasAuthority('manage_users')")
     public void updateUser(@PathVariable Long id, @RequestBody UserEditDto user) throws ResponseStatusException{
