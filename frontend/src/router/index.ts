@@ -146,6 +146,11 @@ const routes: RouteRecordRaw[] = [
                     },
                 ]
             },
+            {
+                path: 'pending',
+                name: 'Pending',
+                component: () => import('@/views/admin/ApproveUsers.vue'),
+            },
         ],
     },
     // Products (public)
@@ -279,6 +284,22 @@ const routes: RouteRecordRaw[] = [
         name: 'Login',
         component: () => import('@/views/auth/Login.vue'),
     },
+    {
+        path: '/register',
+        name: 'Register',
+        component: () => import('@/views/auth/Register.vue'),
+    },
+    {
+        path: '/forgotPassword',
+        name: 'ForgotPassword',
+        component: () => import('@/views/auth/ForgotPassword.vue'),
+    },
+    {
+        path: '/emailValidated/:token',
+        name: 'EmailSuccess',
+        component: () => import('@/views/auth/Success.vue'),
+    },
+
 
     // Projects
     {
@@ -321,8 +342,8 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-    const publicPages = ['/login', '/', '/home'];
-    const authRequired = !publicPages.includes(to.path);
+    const publicPages = ['Login', 'Home', 'Register', 'ForgotPassword', 'EmailSuccess'];
+    const authRequired = !publicPages.includes(to.name.toString());
     const authStore = useAuthStore();
 
     if (authRequired && !authStore.isLoggedIn) {

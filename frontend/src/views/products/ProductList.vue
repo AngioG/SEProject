@@ -12,17 +12,18 @@
         <v-toolbar-title>Available Products</v-toolbar-title>
         <v-spacer></v-spacer>
         <v-btn
-            class="mr-4" color="white"
+            v-if="permissionStore.hasPermission('buy_products') && !admin"
+            class="mr-4"
+            color="white"
             variant="outlined"
-            @click="showShoppingList = !showShoppingList"
-            v-if="!admin">
+            @click="showShoppingList = !showShoppingList">
           Shopping List ({{ shoppingList.products ? totalShoppingListQuantity : 0 }})
         </v-btn>
         <v-btn
             class="mr-4" color="white"
             variant="outlined"
             @click="router.back()"
-            v-else>
+            v-if="admin">
           Back
         </v-btn>
       </v-toolbar>
@@ -61,7 +62,8 @@
           <th class="text-left">Product Name</th>
           <th class="text-left">Description</th>
           <th class="text-left">Price</th>
-          <th class="text-right">Add to cart</th>
+          <th v-if="permissionStore.hasPermission('buy_products')"
+              class="text-right">Add to cart</th>
         </tr>
         </thead>
         <tbody>
@@ -77,7 +79,7 @@
               ? `€${(productPrices[product.id] ?? 0).toFixed(2)}`
               : 'Out of stock' }}
           </td>
-          <td class="text-right" v-if="(productPrices[product.id] ?? 0) > 0">
+          <td class="text-right" v-if="(productPrices[product.id] ?? 0) > 0 && permissionStore.hasPermission('buy_products')">
             <v-btn
                 icon="mdi-cart-plus"
                 size="small"
@@ -154,6 +156,7 @@ import router from "@/router";
 const authStore = useAuthStore();
 const route = useRoute()
 const permissionStore = PermissionStore();
+permissionStore.isAllowed('see_products')
 
 const products = ref<Product[]>([]);
 const productPrices = ref<Record<number, number>>({});

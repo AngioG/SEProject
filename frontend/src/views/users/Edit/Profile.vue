@@ -11,9 +11,9 @@
                   label="Name"
               ></v-text-field>
               <v-text-field
-                  v-else
                   v-model="currentUser.firstName"
-                  label="Name"
+                  label="First Name"
+                  :rules="[required]"
               ></v-text-field>
             </v-col>
           </v-row>
@@ -25,6 +25,7 @@
           <v-text-field
               v-model="currentUser.lastName"
               label="Surname"
+              :rules="[required]"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -34,10 +35,12 @@
         </v-col>
         <v-col>
           <v-text-field
-              disabled
-          >{{currentUser.email}}</v-text-field>
-          Ask an administrator to change your email address.
-        </v-col>
+              v-model="currentUser.email"
+              label="Email"
+              type="email"
+              :rules="[required, email]"
+          ></v-text-field>
+          </v-col>
       </v-row>
       <v-row style="margin-top:3%">
         <v-col class="v-col-auto" style="margin-top:3%;margin-left:3%;">
@@ -86,12 +89,17 @@ import config from "@/../config";
 import {ref} from "vue";
 import {useAuthStore} from "@/stores/AuthStore"
 import router from "@/router";
-import {useRoute} from "vue-router";
 import {User} from "@/models/User.js";
+
 const editWrongUser = ref(false)
 const showSuccess = ref(false);
 let currentUser = ref(new User(0, "", "", "", 0));
 const authStore = useAuthStore();
+let formerEmail = "";
+
+const required = (value) => (!!value || value === 0) || "This field is required";
+const email = (value) => /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,6}$/.test(value.toUpperCase()) || "Enter a valid email address";
+
 async function initData() {
   const res = await axios.get(config["API_URL"] + "/users/current",
       {headers: authStore.authHeader()}).catch(err => {
@@ -101,6 +109,7 @@ async function initData() {
   });
   if(res && res.data && res.status === 200) {
     currentUser.value = res.data;
+    formerEmail = res.data.email;
     if (currentUser.value.firstName === "Admin") {
       console.log(currentUser.value.firstName)
       editWrongUser.value = true;
@@ -116,12 +125,24 @@ function edit()
     return;
   }
 
+  if(!required(currentUser.value.firstName) || !required(currentUser.value.lastName) || !required(currentUser.value.email))
+    return;
+
+  if(!email(currentUser.value.email))
+    return;
+
 
   axios.post(config["API_URL"] + "/users/current", currentUser.value, {headers: authStore.authHeader()})
       .then(async () => {
         showSuccess.value = true;
         await new Promise(resolve => setTimeout(resolve, 3000));
-        showSuccess.value = false;
+        if(formerEmail === currentUser.value.email)
+          showSuccess.value = false;
+        else
+        {
+          authStore.logout();
+          router.push("/login");
+        }
       })
       .catch((error) => {
         console.log(error);

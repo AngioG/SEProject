@@ -21,6 +21,7 @@
                 prepend-icon="mdi-lock"
                 name="password"
                 label="Password"
+                @keydown.enter="login"
                 :type="showPassword ? 'text' : 'password'"
                 v-model="password"
                 @click:append="showPassword = !showPassword"
@@ -37,6 +38,8 @@
           ></v-alert>
         </v-card-text>
         <v-card-actions>
+          <v-btn color="primary" href="/forgotPassword">Reset my password</v-btn>
+          <v-btn color="primary" href="/register">Register</v-btn>
           <v-spacer></v-spacer>
           <v-btn color="primary" @click="login()">Login</v-btn>
         </v-card-actions>

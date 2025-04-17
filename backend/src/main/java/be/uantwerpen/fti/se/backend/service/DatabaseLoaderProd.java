@@ -18,9 +18,10 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Service
 @Profile("PROD")
@@ -48,6 +49,8 @@ public class DatabaseLoaderProd {
             List<Permission> defaultPermissions = Arrays.asList(
                     new Permission("see_permissions", ""),
                     new Permission("manage_permissions", ""),
+                    new Permission("see_products", ""),
+                    new Permission("buy_products", ""),
                     new Permission("manage_products", ""),
                     new Permission("manage_batches", ""),
                     new Permission("see_users", ""),
@@ -56,8 +59,14 @@ public class DatabaseLoaderProd {
                     new Permission("manage_wallet", ""),
                     new Permission("see_groups", ""),
                     new Permission("manage_groups", ""),
+                    new Permission("see_projects", ""),
+                    new Permission("join_projects", ""),
                     new Permission("manage_projects", ""),
+                    new Permission("see_events", ""),
+                    new Permission("join_events", ""),
                     new Permission("manage_events", ""),
+                    new Permission("email_verified", ""),
+                    new Permission("manage_shopping_list", ""),
                     new Permission("add_money_paypal", "")
             );
             permissionRepository.saveAll(defaultPermissions);
@@ -68,17 +77,43 @@ public class DatabaseLoaderProd {
             gr1.setPermissions((List<Permission>) permissionRepository.findAll());
             groupRepository.save(gr1);
             Group gr2 = new Group("Users");
-            gr2.setPermissions((List<Permission>) permissionRepository.findByName("add_money_paypal").get());
+            List<Permission> usersPermissions = Arrays.asList(
+                    permissionRepository.findByName("buy_products").get(),
+                    permissionRepository.findByName("see_products").get(),
+                    permissionRepository.findByName("see_projects").get(),
+                    permissionRepository.findByName("join_projects").get(),
+                    permissionRepository.findByName("see_events").get(),
+                    permissionRepository.findByName("join_events").get(),
+                    permissionRepository.findByName("email_verified").get(),
+                    permissionRepository.findByName("add_money_paypal").get()
+            );
+            gr2.setPermissions(usersPermissions);
             groupRepository.save(gr2);
+            Group gr3 = new Group("Pending");
+            List<Permission> pendingPermissions = Arrays.asList(
+                    permissionRepository.findByName("email_verified").get(),
+                    permissionRepository.findByName("see_products").get(),
+                    permissionRepository.findByName("see_projects").get(),
+                    permissionRepository.findByName("see_events").get()
+            );
+            gr3.setPermissions(pendingPermissions);
+            groupRepository.save(gr3);
         }
 
         if(userRepository.count() == 0) {
             User u1 = new User("john.doe@uantwerpen.be", passwordEncoder.encode("password"), "John", "Doe");
+            u1.addGroup(groupRepository.findByName("Users").get());
             userRepository.save(u1);
 
             User admin = new User("admin@uantwerpen.be", passwordEncoder.encode("admin"), "Admin", "Admin");
-            admin.setGroups(StreamSupport.stream(groupRepository.findAll().spliterator(), false).collect(Collectors.toSet()));
+            admin.addGroup(groupRepository.findByName("Admins").get());
+            admin.addGroup(groupRepository.findByName("Users").get());
+            admin.setImagineCoinBalance(2000);
             userRepository.save(admin);
+
+            User pending = new User("pending@gmail.com", passwordEncoder.encode("password"), "Pending", "User");
+            pending.addGroup(groupRepository.findByName("Pending").get());
+            userRepository.save(pending);
 
             Set<User> participants = new HashSet<>();
             participants.add(u1);
@@ -89,12 +124,39 @@ public class DatabaseLoaderProd {
             Set<User> contributors = new HashSet<>(Arrays.asList(u1, admin));
             Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
             projectService.createProject(testProject);
+
+            contributors = new HashSet<>(List.of(u1));
+            Project draftProject = new Project("Smart Solar Inverter",
+                    "Designing a smart inverter system for solar energy applications with real-time monitoring and fault detection.",
+                    Status.Draft, contributors);
+            projectService.createProject(draftProject);
+
+            contributors = new HashSet<>(List.of(admin));
+            Project completedProject = new Project("Wireless Power Transfer for Medical Devices",
+                    "Researching and developing wireless power transfer systems for implantable medical devices to improve patient care.",
+                    Status.On_hold, contributors);
+            projectService.createProject(completedProject);
+
+            contributors = new HashSet<>(List.of(u1));
+            Project canceledProject = new Project("Smart Home Automation with IoT",
+                    "Designing a smart home system using IoT sensors for energy efficiency, security, and automation.",
+                    Status.Canceled, contributors);
+            projectService.createProject(canceledProject);
+
+            contributors = new HashSet<>(List.of(u1, admin));
+            Project johnAdminProject = new Project("Next-Generation Battery Technology",
+                    "Developing high-performance, long-lasting battery technology for electric vehicles and renewable energy storage.",
+                    Status.Completed, contributors);
+            projectService.createProject(johnAdminProject);
         }
 
         if(productRepository.count() == 0) {
             Product p1 = new Product("Laptop", "Powerful gaming laptop");
             Product p2 = new Product("Smartphone", "Latest model with AMOLED display");
             Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones");
+            productRepository.save(p1);
+            productRepository.save(p2);
+            productRepository.save(p3);
 
             Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10));
             Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5));

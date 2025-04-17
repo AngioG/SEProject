@@ -72,13 +72,14 @@ import { ShoppingList } from "@/models/ShoppingList";
 import { ShoppingListProduct } from "@/models/ShoppingListProduct";
 
 const authStore = useAuthStore();
-const permissionStore = PermissionStore();
 const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<ShoppingListProduct>()));
 const alertType = ref<"error" | "success" | "info" | "warning" | "">("");
 const message = ref<string>("");
 const currentUser = ref<User>(new User(0, "", "", "", 0));
 const paymentCompleted = ref<boolean>(false);
 const productPrices = ref<Record<number, number>>({});
+const permissionStore = PermissionStore();
+permissionStore.isAllowed("buy_products");
 
 const totalShoppingListPrice = computed(() => {
   return shoppingList.value.products.reduce((total, item) => {
@@ -88,6 +89,7 @@ const totalShoppingListPrice = computed(() => {
 });
 
 onMounted(() => {
+  permissionStore.isAllowed("buy_products");
   refresh();
 });
 

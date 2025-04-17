@@ -20,6 +20,7 @@ public class ProductController {
     private ProductService productService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('see_products')")
     public List<Product> getAllProducts() {
         return productService.getAllProducts().stream()
                 .filter(product -> !product.isThirdParty()).collect(Collectors.toList());

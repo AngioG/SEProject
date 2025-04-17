@@ -13,8 +13,10 @@ import be.uantwerpen.fti.se.backend.service.ShoppingListService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -38,22 +40,27 @@ public class ShoppingListController {
     private ProductRepository productRepository;
 
     @GetMapping("{id}")
+    @PreAuthorize("hasAuthority('buy_products')")
     public ShoppingListDTO getShoppingList(@PathVariable Long id) {
         return shoppingListService.getOrCreateShoppingList(id);
     }
 
     @PostMapping("/add/{id}/{productId}")
+    @PreAuthorize("hasAuthority('buy_products')")
     public void addProduct(@PathVariable Long id, @PathVariable Long productId) {
         shoppingListService.addProductToShoppingList(id, productId);
     }
 
     @DeleteMapping("/remove/{id}/{shoppingListProductId}")
+    @PreAuthorize("hasAuthority('buy_products')")
     public void removeProduct(@PathVariable Long id, @PathVariable Long shoppingListProductId) {
         shoppingListService.removeProductFromShoppingList(id, shoppingListProductId);
     }
 
     @DeleteMapping("/delete/{id}/{shoppingListProductId}")
+    @PreAuthorize("hasAuthority('buy_products')")
     public void deleteProduct(@PathVariable Long id, @PathVariable Long shoppingListProductId) {
+        logger.info("DELETE: /shopping-list/delete/" + id + "/" + shoppingListProductId);
         shoppingListService.deleteProductFromShoppingList(id, shoppingListProductId);
     }
 
@@ -75,9 +82,8 @@ public class ShoppingListController {
     public List<UserShoppingDTO> getShoppingLists() {
         logger.info("GET: /shopping-list");
         List<UserShoppingDTO> result = new ArrayList<>();
-        Group users = groupRepository.findByName("Users").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Users group no longer exists"));
-        for(User user : users.getUsers())
-        {
+        Group users = groupRepository.findByName("Users").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Users group no longer exists"));
+        for (User user : users.getUsers()) {
             result.add(new UserShoppingDTO(user));
         }
 
