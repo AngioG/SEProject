@@ -129,9 +129,9 @@ public class DatabaseLoaderDev {
         pending.addGroup(gr3);
         userRepository.save(pending);
 
-        Product p1 = new Product("Laptop", "Powerful gaming laptop", 1299.99);
-        Product p2 = new Product("Smartphone", "Latest model with AMOLED display", 899.99);
-        Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones", 199.99);
+        Product p1 = new Product("Laptop", "Powerful gaming laptop");
+        Product p2 = new Product("Smartphone", "Latest model with AMOLED display");
+        Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones");
         productRepository.save(p1);
         productRepository.save(p2);
         productRepository.save(p3);
