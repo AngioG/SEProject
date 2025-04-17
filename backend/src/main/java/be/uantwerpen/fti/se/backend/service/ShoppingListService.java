@@ -9,12 +9,15 @@ import be.uantwerpen.fti.se.backend.repository.ProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
+import be.uantwerpen.fti.se.backend.service.MailService.MailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -33,6 +36,8 @@ public class ShoppingListService {
     private UserRepository userRepository;
     @Autowired
     private ProductService productService;
+    @Autowired
+    private MailService mailService;
 
     public ShoppingListDTO getOrCreateShoppingList(Long userId) {
         User user = userRepository.findById(userId)
@@ -139,7 +144,9 @@ public class ShoppingListService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient balance");
         }
 
+        List<ShoppingListProduct> bought = new ArrayList<>();
         for (ShoppingListProduct product : shoppingList.getProducts()) {
+            bought.add(product);
             shoppingListProductRepository.delete(product);
             if(product.getProduct().isThirdParty())
                 productRepository.delete(product.getProduct());
@@ -149,5 +156,12 @@ public class ShoppingListService {
         shoppingList.getProducts().clear();
         userRepository.save(user);
         shoppingListRepository.save(shoppingList);
+
+        try{
+            mailService.sendOrderEmail(user, bought, totalAmount);
+        }
+        catch(Exception e){
+
+        }
     }
 }

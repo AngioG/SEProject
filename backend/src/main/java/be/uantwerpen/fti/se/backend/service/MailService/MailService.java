@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.service.MailService;
 
+import be.uantwerpen.fti.se.backend.model.products.ShoppingListProduct;
 import be.uantwerpen.fti.se.backend.model.users.SecureToken;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import jakarta.mail.*;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Properties;
 
 @Service
@@ -107,6 +109,22 @@ public abstract class MailService {
                 "Your password has been reset successfully at " + getDateTime();
 
         return sendEmail(user, "Password Reset", body);
+    }
+
+    public boolean sendOrderEmail(User user, List<ShoppingListProduct> products, double price) throws MessagingException {
+
+
+        String body = "Hi "+user.getFirstName()+",\n\n" +
+                "Your order has been completed, at " + getDateTime() +
+                "\n\nOrder Recap:";
+        for(ShoppingListProduct product : products) {
+            body += "\n\t-" + product.getQuantity() + " " +product.getProduct().getName();
+        }
+
+        body += "\n\nThe price of the order is " + price + ". \nYour new balance is "+user.getImagineCoinBalance() + " imaginecoins";
+        body += "\n\nThank you for your order!\nImagineframe staff";
+
+        return sendEmail(user, "Your order was successful", body);
     }
 
     private String getDateTime() {
