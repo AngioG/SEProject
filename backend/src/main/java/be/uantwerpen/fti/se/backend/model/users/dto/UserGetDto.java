@@ -11,6 +11,8 @@ public class UserGetDto {
     String lastName;
     String email;
     int imagineCoinBalance;
+    boolean isVisibleInProjects;
+    boolean isVisibleInEvents;
 
     public UserGetDto() {
     }

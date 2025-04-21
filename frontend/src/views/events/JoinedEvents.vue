@@ -20,6 +20,12 @@ const successMessage = ref('');
 const errorMessage = ref(''); // For holding error messages
 const snackbarError = ref(false); // To show the snackbar
 const isLoading = ref(true);
+function getParticipants(event)
+{
+  return event.participants.filter(
+      (user) => !user.visibleInEvents
+  ).length;
+}
 
 const fetchJoinedEvents = async () => {
   try {
@@ -154,10 +160,19 @@ onMounted(() => {
                 <p><strong>Date:</strong> {{ formatDate(event.date) }}</p>
                 <p><strong>Location:</strong> {{ event.location }}</p>
                 <p><strong>Participants:</strong>
-                  <span v-if="event.participants.length">
-                    {{ event.participants.map(p => ' '+ p.firstName + ' ' + p.lastName).join(', ') }}
+                  <span class="ma-1" v-if="event.participants.length">
+                    <span v-for="user in event.participants" :key="user.id" class="mr-1">
+                      <v-chip size="small" color="black lighten-2" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
+                        {{ user.firstName }} {{ user.lastName }}
+                      </v-chip>
+                    </span>
+                    <v-chip size="small" color="black lighten-2" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
+                      +{{getParticipants(event)}} others
+                    </v-chip>
                   </span>
-                  <span v-else>No Participants</span>
+                  <span v-else>
+                    &nbsp;No Participants
+                  </span>
                 </p>
               </v-col>
               <!-- Join Button or Delete Button based on user participation -->

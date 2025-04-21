@@ -56,6 +56,12 @@ public class User {
     @Column
     private double imagineCoinBalance;
 
+    @Column
+    private boolean isVisibleInProjects;
+
+    @Column
+    private boolean isVisibleInEvents;
+
     @ElementCollection
     //It is now necessary to save groups a user were in before modifying its email address
     private Set<Long> previousGroups;
@@ -82,6 +88,8 @@ public class User {
         this.registeredOn = LocalDateTime.now();
         this.previousGroups = new HashSet<Long>();
         this.imagineCoinBalance = 0; //A user always starts with an imagine coin balance of 0
+        this.isVisibleInProjects = true;
+        this.isVisibleInEvents = true;
     }
     public User() {
         this(User.DEFAULT_EMAIL, User.DEFAULT_PASSWORD, User.DEFAULT_FIRSTNAME, User.DEFAULT_LASTNAME);
