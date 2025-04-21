@@ -21,7 +21,6 @@ const endDate = ref('');
 const currentPage = ref(1); // Track the current page
 const eventsPerPage = 5; // Number of events per page
 const isLoading = ref(true);
-const permissionStore = PermissionStore()
 function getParticipants(event)
 {
   return event.participants.filter(
