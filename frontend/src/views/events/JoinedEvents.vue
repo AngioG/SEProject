@@ -8,6 +8,7 @@ import {useRouter} from 'vue-router';
 import {User} from "@/models/User";
 import {PermissionStore} from "@/stores/PermissionStore";
 
+const permissionStore = PermissionStore()
 const authStore = useAuthStore();
 const events = ref([]);
 const loggedInUser = ref(User);
@@ -118,7 +119,9 @@ const formatDate = (dateString: string) => {
   }).format(new Date(dateString));
 };
 
-onMounted(fetchJoinedEvents);
+onMounted(() => {
+  permissionStore.isAllowed("join_events");
+  fetchJoinedEvents;});
 </script>
 
 <template>

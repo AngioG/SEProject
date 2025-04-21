@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.controller;
 
+import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/products")
@@ -18,15 +20,17 @@ public class ProductController {
     private ProductService productService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('see_products')")
     public List<Product> getAllProducts() {
-        return productService.getAllProducts();
+        return productService.getAllProducts().stream()
+                .filter(product -> !product.isThirdParty()).collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_products')")
     public ResponseEntity<Product> getProductById(@PathVariable Long id) {
         Product product = productService.getProductById(id);
-        return product != null ? ResponseEntity.ok(product) : ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        return product != null && !product.isThirdParty() ? ResponseEntity.ok(product) : ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
     @PostMapping
@@ -53,5 +57,25 @@ public class ProductController {
     public ResponseEntity<Double> getProductPrice(@PathVariable Long id) {
         double price = productService.getCurrentPrice(id);
         return ResponseEntity.ok(price);
+    }
+
+    @PostMapping("/{id}/purchase")
+    public ResponseEntity<Double> purchaseProduct(@PathVariable Long id, @RequestParam int quantity) {
+        double totalPrice = productService.processPurchase(id, quantity);
+        return ResponseEntity.ok(totalPrice);
+    }
+
+    @GetMapping("/{id}/batches")
+    @PreAuthorize("hasAuthority('manage_products')")
+    public ResponseEntity<List<Batch>> getProductBatches(@PathVariable Long id) {
+        Product product = productService.getProductById(id);
+        return ResponseEntity.ok(product.getBatches());
+    }
+
+    @DeleteMapping("/{id}/batches/empty")
+    @PreAuthorize("hasAuthority('manage_products')")
+    public ResponseEntity<?> deleteEmptyBatches(@PathVariable Long id) {
+        productService.deleteEmptyBatches(id);
+        return ResponseEntity.ok().build();
     }
 }

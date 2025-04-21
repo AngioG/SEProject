@@ -12,14 +12,6 @@
             class="mb-3"
         ></v-text-field>
 
-        <v-text-field
-            v-model="newTag.color"
-            label="New Tag Color (hex)"
-            :rules="[rules.required]"
-            outlined
-            class="mb-3"
-        ></v-text-field>
-
         <v-btn type="submit" color="primary" class="mb-3">Add Tag</v-btn>
       </v-form>
 
@@ -42,28 +34,6 @@
           ></v-text-field>
         </template>
 
-        <template #item.color="{ item }">
-          <v-text-field
-              v-model="item.color"
-              hide-details
-              density="compact"
-              class="ma-0"
-              style="min-width: 150px"
-          ></v-text-field>
-        </template>
-
-        <template #item.preview="{ item }">
-          <div
-              :style="{
-        backgroundColor: item.color,
-        width: '40px',
-        height: '20px',
-        borderRadius: '4px',
-        border: '1px solid #ccc'
-      }"
-          ></div>
-        </template>
-
         <template #item.actions="{ item }">
           <v-btn icon color="green" class="ma-1" @click="updateTag(item)">
             <v-icon>mdi-content-save</v-icon>
@@ -78,20 +48,22 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue';
+import { onMounted, ref } from 'vue';
 import api from '@/axios';
-import {useAuthStore} from '@/stores/AuthStore';
+import { useAuthStore } from '@/stores/AuthStore';
+import { PermissionStore } from "@/stores/PermissionStore";
 
+const permissionStore = PermissionStore();
+permissionStore.isAllowed('manage_products')
 const authStore = useAuthStore();
 
 const headers = [
   { title: 'Name', key: 'name' },
-  { title: 'Color', key: 'color' },
-  { title: 'Preview', key: 'preview' },
   { title: 'Actions', key: 'actions', sortable: false },
 ];
+
 const tags = ref<any[]>([]);
-const newTag = ref({ name: '', color: '' });
+const newTag = ref({ name: '' });
 const message = ref<string | null>(null);
 const alertType = ref<'success' | 'error'>('success');
 
@@ -113,7 +85,7 @@ const saveTag = async () => {
   try {
     const res = await api.post('tags', newTag.value, { headers: authStore.authHeader() });
     tags.value.push(res.data);
-    newTag.value = { name: '', color: '' };
+    newTag.value = { name: '' };
     message.value = 'Tag created successfully';
     alertType.value = 'success';
   } catch {

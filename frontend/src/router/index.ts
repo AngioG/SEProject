@@ -107,6 +107,11 @@ const routes: RouteRecordRaw[] = [
                         name: 'AdminProductBatches',
                         component: () => import('@/views/products/BatchList.vue'),
                     },
+                    {
+                        path: 'thirdPartyProduct/:id',
+                        name: 'NewThirdPartyProduct',
+                        component: () => import('@/views/admin/Shopping List/ThirdPartyProduct.vue'),
+                    },
                 ],
             },
             {
@@ -120,6 +125,32 @@ const routes: RouteRecordRaw[] = [
                     },
                 ],
             },
+            {
+                path: 'shoppingList',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'Manage Cart',
+                        component: () => import('@/views/admin/Shopping List/AllShoppingLists.vue'),
+                    },
+                    {
+                        path: ':id',
+                        name: 'Manage User Cart',
+                        component: () => import('@/views/admin/Shopping List/UserShoppingList.vue'),
+                    },
+                    {
+                        path: ':id/addProduct',
+                        name: 'Products to List',
+                        component: () => import('@/views/products/ProductList.vue'),
+                    },
+                ]
+            },
+            {
+                path: 'pending',
+                name: 'Pending',
+                component: () => import('@/views/admin/ApproveUsers.vue'),
+            },
         ],
     },
     // Products (public)
@@ -131,11 +162,17 @@ const routes: RouteRecordRaw[] = [
                 path: '',
                 name: 'UserProductList',
                 component: () => import('@/views/products/ProductList.vue'),
-            },  
+            },
             {
                 path: 'checkout',
                 name: 'Products checkout',
                 component: () => import('@/views/products/Checkout.vue'),
+            },
+            {
+                path: ':id',
+                name: 'ProductDetail',
+                component: () => import('@/views/products/ProductDetailPage.vue'),
+                props: true
             }
         ],
     },
@@ -247,6 +284,22 @@ const routes: RouteRecordRaw[] = [
         name: 'Login',
         component: () => import('@/views/auth/Login.vue'),
     },
+    {
+        path: '/register',
+        name: 'Register',
+        component: () => import('@/views/auth/Register.vue'),
+    },
+    {
+        path: '/forgotPassword',
+        name: 'ForgotPassword',
+        component: () => import('@/views/auth/ForgotPassword.vue'),
+    },
+    {
+        path: '/emailValidated/:token',
+        name: 'EmailSuccess',
+        component: () => import('@/views/auth/Success.vue'),
+    },
+
 
     // Projects
     {
@@ -289,8 +342,8 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-    const publicPages = ['/login', '/', '/home'];
-    const authRequired = !publicPages.includes(to.path);
+    const publicPages = ['Login', 'Home', 'Register', 'ForgotPassword', 'EmailSuccess'];
+    const authRequired = !publicPages.includes(to.name.toString());
     const authStore = useAuthStore();
 
     if (authRequired && !authStore.isLoggedIn) {

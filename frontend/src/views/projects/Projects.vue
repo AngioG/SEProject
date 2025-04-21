@@ -24,6 +24,8 @@ const myProjects = ref<Array<Project>>([])
 
 async function initData()
 {
+  permissionStore.isAllowed('see_projects')
+
   if(permissionStore.hasPermission('manage_projects'))
     isAdmin.value = true
 
@@ -114,6 +116,7 @@ function deleteProject(id: number | undefined) {
     <div>
       <v-sheet elevation="1"  class="pl-3 mb-4 ml-2 mr-2 ">
         <v-switch
+            v-if="permissionStore.hasPermission('join_projects')"
             v-model="showMyProjects"
             hide-details
             color="primary"
@@ -157,7 +160,8 @@ function deleteProject(id: number | undefined) {
                 <v-btn
                     icon="mdi-pencil"
                     color="primary"
-                    v-if="permissionStore.hasPermission('project_'+project.name) || isAdmin"
+                    v-if="(permissionStore.hasPermission('project_'+project.name)
+                          || isAdmin) && permissionStore.hasPermission('join_projects')"
                     :to="'/projects/edit/' + project.id"
                     size="x-small"
                     class="mx-1"

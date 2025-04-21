@@ -5,6 +5,11 @@
 </template>
 
 <script>
+import {PermissionStore} from "@/stores/PermissionStore.js";
+
+const permissionStore = PermissionStore();
+permissionStore.isAllowed("add_money_paypal");
+
     export default {
         data() {
             return {

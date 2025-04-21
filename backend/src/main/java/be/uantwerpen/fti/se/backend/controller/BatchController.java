@@ -26,6 +26,7 @@ public class BatchController {
     private ProductService productService;
 
     @GetMapping("/product/{productId}")
+    @PreAuthorize("hasAuthority('see_products')")
     public ResponseEntity<List<Batch>> getBatchesByProduct(@PathVariable Long productId) {
         List<Batch> batches = batchService.getBatchesByProductId(productId);
         return batches.isEmpty() ? ResponseEntity.status(HttpStatus.NOT_FOUND).build() : ResponseEntity.ok(batches);

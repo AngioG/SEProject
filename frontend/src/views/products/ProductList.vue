@@ -11,8 +11,20 @@
       <v-toolbar flat color="primary" dark class="rounded mb-4">
         <v-toolbar-title>Available Products</v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn class="mr-4" color="white" variant="outlined" @click="showShoppingList = !showShoppingList">
+        <v-btn
+            v-if="permissionStore.hasPermission('buy_products') && !admin"
+            class="mr-4"
+            color="white"
+            variant="outlined"
+            @click="showShoppingList = !showShoppingList">
           Shopping List ({{ shoppingList.products ? totalShoppingListQuantity : 0 }})
+        </v-btn>
+        <v-btn
+            class="mr-4" color="white"
+            variant="outlined"
+            @click="router.back()"
+            v-if="admin">
+          Back
         </v-btn>
       </v-toolbar>
 
@@ -41,8 +53,8 @@
           />
         </v-col>
       </v-row>
-      <div class="text-right mx-4 mb-2">
-        <v-chip variant="tonal" rounded="0">Your Balance: €{{currentUser.imagineCoinBalance}}</v-chip>
+      <div class="text-right mx-4 mb-2" v-if="!admin">
+        <v-chip variant="tonal" rounded="0">Your Balance: €{{ currentUser.imagineCoinBalance }}</v-chip>
       </div>
       <v-table>
         <thead>
@@ -50,7 +62,8 @@
           <th class="text-left">Product Name</th>
           <th class="text-left">Description</th>
           <th class="text-left">Price</th>
-          <th class="text-right">Add to cart</th>
+          <th v-if="permissionStore.hasPermission('buy_products')"
+              class="text-right">Add to cart</th>
         </tr>
         </thead>
         <tbody>
@@ -61,9 +74,28 @@
             </RouterLink>
           </td>
           <td>{{ product.description }}</td>
-          <td>{{ product.price !== 0 ? `€${product.price.toFixed(2)}` : 'Out of stock' }}</td>
-          <td class="text-right">
-            <v-btn icon="mdi-cart-plus" size="small" rounded="sm" v-if="product.price !== 0" color="success" @click="addToShoppingList(product)"></v-btn>
+          <td>
+            {{ (productPrices[product.id] ?? 0) > 0
+              ? `€${(productPrices[product.id] ?? 0).toFixed(2)}`
+              : 'Out of stock' }}
+          </td>
+          <td class="text-right" v-if="(productPrices[product.id] ?? 0) > 0 && permissionStore.hasPermission('buy_products')">
+            <v-btn
+                icon="mdi-cart-plus"
+                size="small"
+                rounded="sm"
+                v-if="!admin"
+                color="success"
+                @click="addToShoppingList(product)"
+            ></v-btn>
+            <v-btn
+                icon="mdi-plus"
+                size="small"
+                rounded="sm"
+                v-else
+                color="success"
+                @click="addToUserShoppingList(product)"
+            ></v-btn>
           </td>
         </tr>
         </tbody>
@@ -78,10 +110,10 @@
             <v-list-item-title class="text-truncate">
               {{ shoppingProduct.product.name }}
             </v-list-item-title>
-            <v-chip variant="outlined" size="x-small" class="ml-2">x{{shoppingProduct.quantity}}</v-chip>
+            <v-chip variant="outlined" size="x-small" class="ml-2">x{{ shoppingProduct.quantity }}</v-chip>
           </div>
           <div class="d-flex justify-space-between mb-2">
-            <v-list-item-subtitle>€{{ shoppingProduct.product.price }}</v-list-item-subtitle>
+            <v-list-item-subtitle>€{{ (productPrices[shoppingProduct.product.id] ?? 0).toFixed(2) }}</v-list-item-subtitle>
             <v-btn variant="tonal" size="x-small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2">
               Remove
             </v-btn>
@@ -93,21 +125,14 @@
       <v-card variant="elevated" class="ml-3 mr-3 px-4">
         <div class="d-flex justify-space-between mt-4 mb-1">
           <p class="body-1 font-weight-bold">Total:</p>
-          <v-chip
-              label
-              color="green"
-              text-color="white"
-              class="body-1 font-weight-bold">
+          <v-chip label color="green" text-color="white" class="body-1 font-weight-bold">
             €{{ totalShoppingListPrice }}
           </v-chip>
         </div>
         <div class="pb-4">
-          <v-btn
-              block color="success"
-              variant="elevated"
-              to="/products/checkout"
-              :disabled="totalShoppingListQuantity===0"
-          >Checkout</v-btn>
+          <v-btn block color="success" variant="elevated" to="/products/checkout" :disabled="totalShoppingListQuantity === 0">
+            Checkout
+          </v-btn>
         </div>
       </v-card>
     </v-navigation-drawer>
@@ -116,19 +141,25 @@
 
 <script setup lang="ts">
 import api from '@/axios';
-import {useAuthStore} from '@/stores/AuthStore';
-import {ShoppingList} from '@/models/ShoppingList.js';
-import {Product} from '@/models/Product.js';
-import {ShoppingListProduct} from '@/models/ShoppingListProduct';
-import {computed, onMounted, ref} from 'vue';
-import {RouterLink} from 'vue-router';
+import { useAuthStore } from '@/stores/AuthStore';
+import { ShoppingList } from '@/models/ShoppingList.js';
+import { Product } from '@/models/Product.js';
+import { ShoppingListProduct } from '@/models/ShoppingListProduct';
+import { computed, onMounted, ref } from 'vue';
+import {RouterLink, useRoute} from 'vue-router';
 import config from "../../../config";
-import {PermissionStore} from "@/stores/PermissionStore";
+import { PermissionStore } from "@/stores/PermissionStore";
 import axios from "axios";
-import {User} from "@/models/User";
+import { User } from "@/models/User";
+import router from "@/router";
 
 const authStore = useAuthStore();
+const route = useRoute()
+const permissionStore = PermissionStore();
+permissionStore.isAllowed('see_products')
+
 const products = ref<Product[]>([]);
+const productPrices = ref<Record<number, number>>({});
 const allTags = ref<any[]>([]);
 const searchName = ref<string>('');
 const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<ShoppingListProduct>()));
@@ -138,9 +169,8 @@ const errorMessage = ref<string>('');
 const snackbarError = ref<boolean>(false);
 const snackbarSuccess = ref<boolean>(false);
 const selectedTags = ref<number[]>([]);
-const permissionStore = PermissionStore()
 const currentUser = ref<User>(new User(0, "", "", "", 0));
-
+const admin = ref<boolean>(false);
 
 const filteredProducts = computed(() => {
   return products.value.filter((product) => {
@@ -154,10 +184,10 @@ const filteredProducts = computed(() => {
   });
 });
 
-// x.reduce((accumulator, currentValue) => accumulator + currentValue, initialValue);
 const totalShoppingListPrice = computed(() => {
   return (shoppingList.value.products ?? []).reduce((total, item) => {
-    return total + (item.product.price * item.quantity);
+    const price = productPrices.value[item.product.id] || 0;
+    return total + (price * item.quantity);
   }, 0).toFixed(2);
 });
 
@@ -167,9 +197,10 @@ const totalShoppingListQuantity = computed(() => {
   }, 0);
 });
 
-
-
 onMounted(() => {
+  admin.value = route.name === "Products to List";
+  if(admin.value)
+    permissionStore.isAllowed("manage_shopping_list");
   fetchProducts();
   fetchTags();
   fetchShoppingList();
@@ -178,32 +209,45 @@ onMounted(() => {
 
 async function fetchProducts() {
   await api
-      .get(config["API_URL"] +'/products', { headers: authStore.authHeader() })
-      .then((response) => {
+      .get(config["API_URL"] + '/products', { headers: authStore.authHeader() })
+      .then(async (response) => {
         products.value = response.data;
+        for (const product of products.value) {
+          await fetchProductPrice(product.id);
+        }
       })
       .catch((error) => console.error('Error fetching products:', error));
 }
 
-async function getUser()
-{
-  const res = await axios.get(config["API_URL"] + "/users/current", {headers: authStore.authHeader()}).catch(err => {console.log(err); authStore.logout()});
-  if(res && res.data && res.status === 200) currentUser.value = res.data;
+async function fetchProductPrice(productId: number) {
+  await api
+      .get(config["API_URL"] + `/products/${productId}/price`, { headers: authStore.authHeader() })
+      .then((response) => {
+        productPrices.value[productId] = response.data;
+      })
+      .catch((error) => {
+        console.error(`Error fetching price for product ${productId}:`, error);
+        productPrices.value[productId] = 0;
+      });
+}
+
+async function getUser() {
+  const res = await axios.get(config["API_URL"] + "/users/current", { headers: authStore.authHeader() }).catch(err => { console.log(err); authStore.logout(); });
+  if (res && res.data && res.status === 200) currentUser.value = res.data;
 }
 
 async function fetchTags() {
   await api
-      .get(config["API_URL"] +'/tags', { headers: authStore.authHeader() })
+      .get(config["API_URL"] + '/tags', { headers: authStore.authHeader() })
       .then((response) => {
         allTags.value = response.data;
-        console.log("Loaded tags:", allTags.value);
       })
       .catch((error) => console.error('Error fetching tags:', error));
 }
 
 async function addToShoppingList(product: Product) {
   await api
-      .post(config["API_URL"] +'/shopping-list/add/' + permissionStore.UserID + '/' + product.id, {}, { headers: authStore.authHeader() })
+      .post(config["API_URL"] + '/shopping-list/add/' + permissionStore.UserID + '/' + product.id, {}, { headers: authStore.authHeader() })
       .then(() => {
         fetchShoppingList();
         saveMessage.value = `Successfully added "${product.name}" to the shopping list`;
@@ -217,24 +261,39 @@ async function addToShoppingList(product: Product) {
 
 async function removeFromShoppingList(product: ShoppingListProduct) {
   await api
-      .delete(config["API_URL"] +'/shopping-list/remove/' + permissionStore.UserID + '/' + product.id, { headers: authStore.authHeader() })
+      .delete(config["API_URL"] + '/shopping-list/remove/' + permissionStore.UserID + '/' + product.id, { headers: authStore.authHeader() })
       .then(() => {
         fetchShoppingList();
       })
       .catch((error) => console.error('Error deleting shopping list:', error));
 }
 
+async function addToUserShoppingList(product: Product) {
+  await api
+      .post(config["API_URL"] + '/shopping-list/add/' + route.params.id + '/' + product.id, {}, { headers: authStore.authHeader() })
+      .then(() => {
+        fetchShoppingList();
+        saveMessage.value = `Successfully added "${product.name}" to the shopping list`;
+        snackbarSuccess.value = false;
+        setTimeout(() => {
+          snackbarSuccess.value = true;
+        }, 100);
+      })
+      .catch((error) => console.error('Error updating shopping list:', error));
+}
+
 async function fetchShoppingList() {
   await api
-      .get(config["API_URL"] +'/shopping-list/' + permissionStore.UserID, { headers: authStore.authHeader() })
+      .get(config["API_URL"] + '/shopping-list/' + permissionStore.UserID, { headers: authStore.authHeader() })
       .then((response) => {
         shoppingList.value = response.data;
+        response.data["products"].forEach((item : ShoppingListProduct) => {
+          if(item.product.thirdParty)
+            productPrices.value[item.product.id] = item.product.price;
+        });
       })
       .catch((error) => console.error('Error fetching shopping list:', error));
 }
-
-
-
 </script>
 
 <style scoped>

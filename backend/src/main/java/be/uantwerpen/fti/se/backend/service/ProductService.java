@@ -7,7 +7,9 @@ import be.uantwerpen.fti.se.backend.repository.BatchRepository;
 import be.uantwerpen.fti.se.backend.repository.ProductRepository;
 import be.uantwerpen.fti.se.backend.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashSet;
 import java.util.List;
@@ -30,7 +32,7 @@ public class ProductService {
 
     public Product getProductById(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found with ID: " + id));
     }
 
     public Product createProduct(Product product) {
@@ -40,6 +42,8 @@ public class ProductService {
 
     public Product updateProduct(Long id, Product newProduct) {
         Product existingProduct = getProductById(id);
+        if(existingProduct.isThirdParty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found with ID: " + id);
         existingProduct.setName(newProduct.getName());
         existingProduct.setDescription(newProduct.getDescription());
 
@@ -52,16 +56,66 @@ public class ProductService {
     }
 
     public boolean deleteProduct(Long id) {
-        if (productRepository.existsById(id)) {
-            productRepository.deleteById(id);
+        try {
+            Product existingProduct = getProductById(id);
+            productRepository.delete(existingProduct);
             return true;
+        }catch (Exception e) {
+            return false;
         }
-        return false;
     }
 
     public double getCurrentPrice(Long productId) {
-        List<Batch> batches = batchRepository.findByProductIdOrderByPurchaseDateAsc(productId);
+        Product product = getProductById(productId);
+        if(product.isThirdParty())
+            return product.getPrice();
+        List<Batch> batches = batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(productId, 0);
         return batches.isEmpty() ? 0.0 : batches.get(0).getPurchasePrice();
+    }
+
+    public double processPurchase(Long productId, int quantity) {
+        Product product = getProductById(productId);
+        if(product.isThirdParty()){
+            return product.getPrice()*quantity;
+        }
+
+        List<Batch> batches = batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(productId, 0);
+        int remaining = quantity;
+        double totalPrice = 0.0;
+        for (Batch batch : batches) {
+            int used = Math.min(remaining, batch.getQuantity());
+            totalPrice += used * batch.getPurchasePrice();
+            batch.setQuantity(batch.getQuantity() - used);
+            remaining -= used;
+            if (remaining == 0) break;
+        }
+        if (remaining > 0) {
+            throw new IllegalArgumentException("Not enough stock available. Requested: " + quantity + ", Available: " + (quantity - remaining));
+        }
+        batchRepository.saveAll(batches);
+        return totalPrice;
+    }
+
+    public double getPrice(Long productId, int quantity) {
+        Product product = getProductById(productId);
+        if(product.isThirdParty()){
+            return product.getPrice()*quantity;
+        }
+
+        List<Batch> batches = batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(productId, 0);
+        int remaining = quantity;
+        double totalPrice = 0.0;
+        for (Batch batch : batches) {
+            int used = Math.min(remaining, batch.getQuantity());
+            totalPrice += used * batch.getPurchasePrice();
+            batch.setQuantity(batch.getQuantity() - used);
+            remaining -= used;
+            if (remaining == 0) break;
+        }
+        if (remaining > 0) {
+            throw new IllegalArgumentException("Not enough stock available. Requested: " + quantity + ", Available: " + (quantity - remaining));
+        }
+        return totalPrice;
     }
 
     private void resolveTags(Product product) {
@@ -74,5 +128,16 @@ public class ProductService {
             }
             product.setTags(resolvedTags);
         }
+        else{
+            product.setTags(new HashSet<Tag>());
+        }
+    }
+
+    public void deleteEmptyBatches(Long productId) {
+        List<Batch> batches = batchRepository.findByProductId(productId);
+        List<Batch> emptyBatches = batches.stream()
+                .filter(batch -> batch.getQuantity() == 0)
+                .toList();
+        batchRepository.deleteAll(emptyBatches);
     }
 }

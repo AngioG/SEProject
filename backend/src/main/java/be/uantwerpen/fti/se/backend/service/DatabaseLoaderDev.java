@@ -28,36 +28,26 @@ import java.util.Set;
 public class DatabaseLoaderDev {
     @Autowired
     private PasswordEncoder passwordEncoder;
-
     @Autowired
     public UserRepository userRepository;
-
     @Autowired
     private PermissionRepository permissionRepository;
-
     @Autowired
     private GroupRepository groupRepository;
-
     @Autowired
     private EventRepository eventRepository;
-
     @Autowired
     private ProductRepository productRepository;
-
-    @Autowired
-    private BatchRepository batchRepository;
-
     @Autowired
     private ProjectService projectService;
-
     @Autowired
     private TagRepository tagRepository;
 
-    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository) {
+    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository, PermissionRepository permissionRepository) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
-        this.batchRepository = batchRepository;
         this.tagRepository = tagRepository;
+        this.permissionRepository = permissionRepository;
     }
 
     @PostConstruct
@@ -65,6 +55,8 @@ public class DatabaseLoaderDev {
         List<Permission> defaultPermissions = Arrays.asList(
                 new Permission("see_permissions", ""),
                 new Permission("manage_permissions", ""),
+                new Permission("see_products", ""),
+                new Permission("buy_products", ""),
                 new Permission("manage_products", ""),
                 new Permission("manage_batches", ""),
                 new Permission("see_users", ""),
@@ -73,8 +65,14 @@ public class DatabaseLoaderDev {
                 new Permission("manage_wallet", ""),
                 new Permission("see_groups", ""),
                 new Permission("manage_groups", ""),
+                new Permission("see_projects", ""),
+                new Permission("join_projects", ""),
                 new Permission("manage_projects", ""),
+                new Permission("see_events", ""),
+                new Permission("join_events", ""),
                 new Permission("manage_events", ""),
+                new Permission("email_verified", ""),
+                new Permission("manage_shopping_list", ""),
                 new Permission("add_money_paypal", "")
         );
         permissionRepository.saveAll(defaultPermissions);
@@ -83,8 +81,27 @@ public class DatabaseLoaderDev {
         gr1.setPermissions((List<Permission>) permissionRepository.findAll());
         groupRepository.save(gr1);
         Group gr2 = new Group("Users");
-        gr2.setPermissions(Arrays.asList(permissionRepository.findByName("add_money_paypal").get()));
+        List<Permission> usersPermissions = Arrays.asList(
+                permissionRepository.findByName("buy_products").get(),
+                permissionRepository.findByName("see_products").get(),
+                permissionRepository.findByName("see_projects").get(),
+                permissionRepository.findByName("join_projects").get(),
+                permissionRepository.findByName("see_events").get(),
+                permissionRepository.findByName("join_events").get(),
+                permissionRepository.findByName("email_verified").get(),
+                permissionRepository.findByName("add_money_paypal").get()
+        );
+        gr2.setPermissions(usersPermissions);
         groupRepository.save(gr2);
+        Group gr3 = new Group("Pending");
+        List<Permission> pendingPermissions = Arrays.asList(
+                permissionRepository.findByName("email_verified").get(),
+                permissionRepository.findByName("see_products").get(),
+                permissionRepository.findByName("see_projects").get(),
+                permissionRepository.findByName("see_events").get()
+        );
+        gr3.setPermissions(pendingPermissions);
+        groupRepository.save(gr3);
 
 
         User u1 = new User("john.doe@uantwerpen.be", passwordEncoder.encode("password"), "John", "Doe");
@@ -97,9 +114,13 @@ public class DatabaseLoaderDev {
         admin.setImagineCoinBalance(2000.00);
         userRepository.save(admin);
 
-        Product p1 = new Product("Laptop", "Powerful gaming laptop", 1299.99);
-        Product p2 = new Product("Smartphone", "Latest model with AMOLED display", 899.99);
-        Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones", 199.99);
+        User pending = new User("pending@gmail.com", passwordEncoder.encode("password"), "Pending", "User");
+        pending.addGroup(gr3);
+        userRepository.save(pending);
+
+        Product p1 = new Product("Laptop", "Powerful gaming laptop");
+        Product p2 = new Product("Smartphone", "Latest model with AMOLED display");
+        Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones");
         productRepository.save(p1);
         productRepository.save(p2);
         productRepository.save(p3);
@@ -107,9 +128,14 @@ public class DatabaseLoaderDev {
         Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10));
         Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5));
         Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2));
-        batchRepository.save(b1);
-        batchRepository.save(b2);
-        batchRepository.save(b3);
+
+        p1.setBatches(List.of(b1));
+        p2.setBatches(List.of(b2));
+        p3.setBatches(List.of(b3));
+
+        productRepository.save(p1);
+        productRepository.save(p2);
+        productRepository.save(p3);
 
         Set<User> participants = new HashSet<>();
         participants.add(u1);
@@ -145,9 +171,9 @@ public class DatabaseLoaderDev {
                 Status.Completed, contributors);
         projectService.createProject(johnAdminProject);
 
-        Tag t1 = new Tag("Electronics", "#FF5733");
-        Tag t2 = new Tag("Wearable", "#3498DB");
-        Tag t3 = new Tag("Computing", "#2ECC71");
+        Tag t1 = new Tag("Electronics");
+        Tag t2 = new Tag("Wearable");
+        Tag t3 = new Tag("Computing");
         tagRepository.save(t1);
         tagRepository.save(t2);
         tagRepository.save(t3);

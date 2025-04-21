@@ -1,12 +1,15 @@
 package be.uantwerpen.fti.se.backend.controller;
 
 import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
+import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.*;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
+
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
+import be.uantwerpen.fti.se.backend.service.AuthService;
 import be.uantwerpen.fti.se.backend.service.PermissionService;
 import be.uantwerpen.fti.se.backend.service.UserService;
 import org.modelmapper.ModelMapper;
@@ -23,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -32,9 +36,6 @@ import java.util.stream.Collectors;
 public class UserController {
     @Autowired
     UserRepository userRepository;
-
-    @Autowired
-    EventRepository eventRepository;
 
     @Autowired
     UserService userService;
@@ -47,13 +48,27 @@ public class UserController {
     Logger logger = LoggerFactory.getLogger(UserController.class);
     @Autowired
     private GroupRepository groupRepository;
+    @Autowired
+    private AuthService authService;
 
 
     @GetMapping
     @PreAuthorize("hasAnyAuthority('see_users', 'see_users_project')")
     public Iterable<UserGetDto> getUsers() {
         logger.info("GET: /users");
-        return ((List<User>)userRepository.findAll())
+        Group usersGroup = groupRepository.findByName("Users").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User group does not exist"));
+        return usersGroup.getUsers()
+                .stream()
+                .map(user -> modelmapper.map(user, UserGetDto.class))
+                .toList();
+    }
+
+    @GetMapping("/pending")
+    @PreAuthorize("hasAuthority('see_users')")
+    public Iterable<UserGetDto> getPendingUsers() {
+        logger.info("GET: /users/pending");
+        Group usersGroup = groupRepository.findByName("Pending").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pending group does not exist"));
+        return usersGroup.getUsers()
                 .stream()
                 .map(user -> modelmapper.map(user, UserGetDto.class))
                 .toList();
@@ -66,6 +81,13 @@ public class UserController {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         return modelmapper.map(user, UserGetDto.class);
+    }
+
+    @PostMapping("/{id}/accept")
+    @PreAuthorize("hasAuthority('manage_users')")
+    public void acceptPendingUser(@PathVariable Long id) {
+        logger.info("Post: /{}/accept", id);
+        userService.acceptUser(id);
     }
 
     @PostMapping("/edit_with_password/{id}")
@@ -127,6 +149,14 @@ public class UserController {
         User currentUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
+        if(!email.equals(userData.getEmail()) && currentUser.isVerified()) {
+            currentUser.setVerified(false);
+            currentUser.setPreviousGroups(currentUser.getGroups().stream()
+                    .map(Group::getId).collect(Collectors.toSet()));
+            currentUser.setGroups(new HashSet<>());
+            authService.newValidationEmail(currentUser);
+        }
+
         userRepository.save(userService.updateUserInformation(currentUser, userData ));
     }
 
@@ -159,6 +189,7 @@ public class UserController {
     }
 
     @PostMapping("removeCoins/{amount}")
+    @PreAuthorize("hasAuthority('buy_products')")
     public void removeCoins(@PathVariable Double amount) {
         logger.info("POST: /users/removeCoins/{}", amount);
 

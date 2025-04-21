@@ -5,6 +5,7 @@ import {useAuthStore} from "@/stores/AuthStore";
 import api from "@/axios"
 import {PermissionStore} from "@/stores/PermissionStore";
 
+const permissionStore = PermissionStore()
 // Access authentication store for authorization headers
 const authStore = useAuthStore();
 // Reactive reference to store event data
@@ -167,7 +168,10 @@ const prevPage = () => {
 };
 
 // Fetch events when the component is mounted
-onMounted(fetchEvents);
+onMounted(()=>{
+  permissionStore.isAllowed("manage_events");
+  fetchEvents;
+});
 </script>
 
 <template>

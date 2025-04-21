@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -39,8 +40,18 @@ public class User {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private ShoppingList shoppingList;
 
+    @JsonIgnore
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private SecureToken token;
+
     @Column
     private String lastName;
+
+    @Column
+    private LocalDateTime registeredOn;
+
+    @Column
+    private boolean verified;
 
     @Column
     private double imagineCoinBalance;
@@ -51,6 +62,10 @@ public class User {
     @Column
     private boolean isVisibleInEvents;
 
+    @ElementCollection
+    //It is now necessary to save groups a user were in before modifying its email address
+    private Set<Long> previousGroups;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "USER_GROUP",
@@ -59,12 +74,19 @@ public class User {
     )
     private Set<Group> groups;
 
-    public User(String email, String password, String firstName, String lastName) {
+    public User(String email, String password, String firstName, String lastName){
+        this(email, password, firstName, lastName, true);
+    }
+
+    public User(String email, String password, String firstName, String lastName, boolean verified) {
         this.email = email;
         this.password = password;
         this.firstName = firstName;
         this.lastName = lastName;
         this.groups = new HashSet<Group>();
+        this.verified = verified;
+        this.registeredOn = LocalDateTime.now();
+        this.previousGroups = new HashSet<Long>();
         this.imagineCoinBalance = 0; //A user always starts with an imagine coin balance of 0
         this.isVisibleInProjects = true;
         this.isVisibleInEvents = true;

@@ -28,18 +28,21 @@ public class ProjectController
     }
 
     @GetMapping()
+    @PreAuthorize("hasAuthority('see_projects')")
     public Iterable<Project> getAllProjects()
     {
         return projectRepository.findAll();
     }
 
     @GetMapping("/user/{id}")
+    @PreAuthorize("hasAuthority('see_projects')")
     public Iterable<Project> getMyProjects(@PathVariable long id)
     {
         return projectService.getMyProjects(id);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('see_projects')")
     public Project getProject(@PathVariable long id)
     {
         return projectRepository.findById(id)

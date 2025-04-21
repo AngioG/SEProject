@@ -51,6 +51,24 @@
           to="/events/admin"
       ></v-card>
     </v-col>
+    <v-col cols="12" md="4" v-if="permissionStore.hasPermission('manage_users')">
+      <v-card
+          prepend-icon="mdi-check"
+          title="Pending users"
+          text="Approve or delete newly registered users' accounts"
+          hover
+          to="/admin/pending"
+      ></v-card>
+    </v-col>
+    <v-col cols="12" md="4" v-if="permissionStore.hasPermission('manage_shopping_list')">
+      <v-card
+          prepend-icon="mdi-cart-outline"
+          title="Manage Shopping Cart"
+          text="Edit user's shopping lists"
+          hover
+          to="/admin/shoppingList"
+      ></v-card>
+    </v-col>
   </v-row>
 </template>
 

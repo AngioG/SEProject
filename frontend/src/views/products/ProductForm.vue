@@ -8,8 +8,28 @@
           Back
         </v-btn>
 
-        <v-text-field v-model="product.name" label="Product Name" :rules="[rules.required]" outlined class="mb-3"></v-text-field>
-        <v-text-field v-model="product.description" label="Description" :rules="[rules.required]" outlined class="mb-3"></v-text-field>
+        <v-text-field
+            v-model="product.name"
+            label="Product Name"
+            :rules="[rules.required]"
+            outlined
+            class="mb-3"
+        />
+
+        <v-text-field
+            v-model="product.description"
+            label="Description"
+            :rules="[rules.required]"
+            outlined
+            class="mb-3"
+        />
+
+        <v-text-field
+            v-model="product.imageUrl"
+            label="Image URL"
+            outlined
+            class="mb-3"
+        />
 
         <v-select
             v-model="product.tags"
@@ -44,15 +64,14 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue';
-import {useRoute, useRouter} from 'vue-router';
+import { onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import api from '@/axios';
-import {useAuthStore} from '@/stores/AuthStore';
-import {PermissionStore} from '@/stores/PermissionStore';
+import { useAuthStore } from '@/stores/AuthStore';
+import { PermissionStore } from '@/stores/PermissionStore';
 
 const authStore = useAuthStore();
 const permissionStore = PermissionStore();
-permissionStore.isAllowed("manage_products");
 
 const route = useRoute();
 const router = useRouter();
@@ -63,6 +82,7 @@ const isEditing = ref(!!productId);
 const product = ref({
   name: '',
   description: '',
+  imageUrl: '',
   tags: [] as number[],
 });
 
@@ -76,6 +96,7 @@ const rules = {
 };
 
 onMounted(async () => {
+  permissionStore.isAllowed("manage_products");
   try {
     const tagResponse = await api.get('tags', { headers: authStore.authHeader() });
     tags.value = tagResponse.data;
@@ -85,7 +106,7 @@ onMounted(async () => {
       const productData = response.data;
       product.value = {
         ...productData,
-        tags: productData.tags || []
+        tags: productData.tags || [],
       };
     }
   } catch (error) {
