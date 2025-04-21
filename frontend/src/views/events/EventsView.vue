@@ -24,7 +24,6 @@ const loggedInUser = ref(User)
 const successMessage = ref(''); // For holding error messages
 const isLoading = ref(true)
 
-const permissionStore = PermissionStore()
 function getParticipants(event)
 {
   return event.participants.filter(
