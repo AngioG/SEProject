@@ -20,7 +20,6 @@ const successMessage = ref('');
 const errorMessage = ref(''); // For holding error messages
 const snackbarError = ref(false); // To show the snackbar
 const isLoading = ref(true);
-const permissionStore = PermissionStore()
 function getParticipants(event)
 {
   return event.participants.filter(
