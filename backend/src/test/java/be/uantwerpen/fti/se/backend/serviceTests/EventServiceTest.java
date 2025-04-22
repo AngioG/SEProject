@@ -37,8 +37,8 @@ class EventServiceTest {
         sampleEvent = new Event(
                 "Test Event",
                 "Test Description",
-                LocalDateTime.now(),
-                120,
+                LocalDateTime.of(2025, 3, 16, 10, 30),
+                LocalDateTime.of(2025, 3, 16, 12, 30),
                 "Test Location",
                 "cover.jpg",
                 new HashSet<>()
@@ -96,8 +96,8 @@ class EventServiceTest {
     void testUpdateEventInformation() {
         EventEditDto editDto = new EventEditDto();
         editDto.setName("Updated Event");
-        editDto.setDuration(180);
-        editDto.setDate(LocalDateTime.now());
+        editDto.setStartTime(LocalDateTime.of(2025, 3, 16, 10, 30));
+        editDto.setEndTime(LocalDateTime.of(2025, 3, 16, 10, 30));
         editDto.setLocation("location");
         editDto.setDescription("test");
 
@@ -106,7 +106,7 @@ class EventServiceTest {
         Event updatedEvent = eventService.updateEventInformation(sampleEvent, editDto);
 
         assertEquals("Updated Event", updatedEvent.getTitle());
-        assertEquals(180, updatedEvent.getDuration());
+        assertEquals(LocalDateTime.of(2025, 3, 16, 12, 30), updatedEvent.getEndTime());
         verify(eventRepository, times(1)).save(sampleEvent);
     }
 

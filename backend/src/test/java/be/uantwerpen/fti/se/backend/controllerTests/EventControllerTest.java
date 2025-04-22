@@ -69,8 +69,8 @@ public class EventControllerTest {
         event = new Event();
         event.setId(1L);
         event.setTitle("Test Event");
-        event.setDuration(3);
-        event.setDate(LocalDateTime.now());
+        event.setStartTime(LocalDateTime.of(2025, 3, 16, 10, 30));
+        event.setEndTime(LocalDateTime.of(2025, 3, 16, 12, 30));
         event.setDescription("test");
 
         eventRepository.deleteAll();
@@ -100,8 +100,8 @@ public class EventControllerTest {
         EventEditDto eventEditDto = new EventEditDto();
         eventEditDto.setId(2L);
         eventEditDto.setName("Edit Event");
-        eventEditDto.setDuration(2);
-        eventEditDto.setDate(LocalDateTime.now());
+        eventEditDto.setStartTime(LocalDateTime.of(2025, 3, 16, 10, 30));
+        eventEditDto.setEndTime(LocalDateTime.of(2025, 3, 16, 12, 30));
         eventEditDto.setDescription("Edit");
         eventEditDto.setLocation("location");
         when(eventRepository.findById(1L)).thenReturn(Optional.ofNullable(event));
@@ -119,8 +119,8 @@ public class EventControllerTest {
         EventEditDto eventEditDto = new EventEditDto();
         eventEditDto.setId(2L);
         eventEditDto.setName("Edit Event");
-        eventEditDto.setDuration(2);
-        eventEditDto.setDate(LocalDateTime.now());
+        eventEditDto.setStartTime(LocalDateTime.of(2025, 3, 16, 10, 30));
+        eventEditDto.setEndTime(LocalDateTime.of(2025, 3, 16, 10, 30));
         eventEditDto.setDescription("Edit");
         eventEditDto.setLocation("location");
         when(eventService.updateEventInformation(any(Event.class), any(EventEditDto.class))).thenReturn(event);
