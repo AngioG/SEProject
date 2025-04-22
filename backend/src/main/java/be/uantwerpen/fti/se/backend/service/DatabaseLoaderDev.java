@@ -9,6 +9,7 @@ import be.uantwerpen.fti.se.backend.model.products.Tag;
 import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.projects.Status;
 import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.model.website.Website;
 import be.uantwerpen.fti.se.backend.repository.*;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,12 +43,15 @@ public class DatabaseLoaderDev {
     private ProjectService projectService;
     @Autowired
     private TagRepository tagRepository;
+    @Autowired
+    private WebsiteRepository websiteRepository;
 
-    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository, PermissionRepository permissionRepository) {
+    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository, PermissionRepository permissionRepository, WebsiteRepository websiteRepository) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.tagRepository = tagRepository;
         this.permissionRepository = permissionRepository;
+        this.websiteRepository = websiteRepository;
     }
 
     @PostConstruct
@@ -185,5 +189,18 @@ public class DatabaseLoaderDev {
         p2.setTags(Set.of(t1, t2));
         p3.setTags(Set.of(t2));
         productRepository.saveAll(List.of(p1, p2, p3));
+
+        Website w1 = new Website();
+        w1.setLink("https://www.facebook.com");
+        w1.setName("Facebook");
+        w1.setDescription("Connect to us via Facebook");
+
+        Website w2 = new Website();
+        w2.setLink("https://www.linkedin.com");
+        w2.setName("LinkedIn");
+        w2.setDescription("Network with us on LinkedIn");
+
+        websiteRepository.save(w1);
+        websiteRepository.save(w2);
     }
 }
