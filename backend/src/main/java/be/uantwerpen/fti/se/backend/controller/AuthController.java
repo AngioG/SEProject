@@ -38,15 +38,19 @@ public class AuthController {
         try {
             UsernamePasswordAuthenticationToken authInputToken =
                     new UsernamePasswordAuthenticationToken(body.getEmail(), body.getPassword());
-
+            logger.info("A");
             authManager.authenticate(authInputToken);
+            logger.info("AA");
             var user = userRepository.findByEmail(body.getEmail());
+            logger.info("AAA");
             if(user.isEmpty())
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Wrong email or password");
+            logger.info("AAAA");
             String token = jwtUtil.generateToken(user.get());
-
+            logger.info("AAAAA");
             return Collections.singletonMap("jwt-token", token);
         } catch (NoSuchElementException e){
+            logger.info("B");
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Wrong email or password");
         }
     }
