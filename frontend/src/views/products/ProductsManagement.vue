@@ -25,7 +25,6 @@
 </template>
 
 <script lang="ts" setup>
-import axios from "axios";
 import { useRouter } from 'vue-router';
 import ProductTable from '@/views/products/ProductsTable.vue';
 import { PermissionStore } from "@/stores/PermissionStore";
@@ -61,14 +60,4 @@ const deleteEmptyBatches = async () => {
     console.error('Error deleting empty batches:', error);
   }
 };
-
-async function getConversionRate() {
-  try {
-    const response = await axios.get(config["API_URL"] + '/paypal/conversion_rate', {headers: authStore.authHeader()});
-    conversion_rate.value = response.data
-    console.log("Conversion rate: ", response.data)
-  } catch (error) {
-    console.error("Error fetching conversion rate: " + error);
-  }
-}
 </script>
