@@ -3,6 +3,7 @@ package be.uantwerpen.fti.se.backend.model.products;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -20,14 +21,16 @@ public class Batch {
     private int quantity;
     private double purchasePrice;
     private LocalDateTime purchaseDate;
+    private LocalDate expirationDate;
 
     public Batch() {}
 
-    public Batch(Product product, int quantity, double purchasePrice, LocalDateTime purchaseDate) {
+    public Batch(Product product, int quantity, double purchasePrice, LocalDateTime purchaseDate, LocalDate expirationDate) {
         this.product = product;
         this.quantity = quantity;
         this.purchasePrice = purchasePrice;
         this.purchaseDate = purchaseDate;
+        this.expirationDate = expirationDate;
     }
 
     public Long getId() { return id; }
@@ -44,4 +47,7 @@ public class Batch {
 
     public LocalDateTime getPurchaseDate() { return purchaseDate; }
     public void setPurchaseDate(LocalDateTime purchaseDate) { this.purchaseDate = purchaseDate; }
+
+    public LocalDate getExpirationDate() { return expirationDate; }
+    public void setExpirationDate(LocalDate expirationDate) { this.expirationDate = expirationDate; }
 }
