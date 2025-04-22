@@ -13,8 +13,11 @@ import be.uantwerpen.fti.se.backend.service.MailService.MailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -129,42 +132,42 @@ public class ShoppingListService {
      *
      * If any step fails, the transaction is rolled back to ensure consistency.
      */
-//    @Transactional
-//    public void checkout(Long userId) {
-//        User user = userRepository.findById(userId)
-//                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-//
-//        ShoppingListDTO dto = getOrCreateShoppingList(userId);
-//        ShoppingList shoppingList = shoppingListRepository.findById(dto.getId())
-//                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shopping list not found"));
-//        double totalAmount = 0;
-//        for (ShoppingListProduct product : shoppingList.getProducts()) {
-//            totalAmount += productService.getPrice(product.getProduct().getId(), product.getQuantity());
-//        }
-//        totalAmount = totalAmount * payPalService.getConversionRate();
-//
-//        if (user.getImagineCoinBalance() < totalAmount) {
-//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient balance");
-//        }
-//
-//        List<ShoppingListProduct> bought = new ArrayList<>();
-//        for (ShoppingListProduct product : shoppingList.getProducts()) {
-//            bought.add(product);
-//            shoppingListProductRepository.delete(product);
-//            if(product.getProduct().isThirdParty())
-//                productRepository.delete(product.getProduct());
-//        }
-//
-//        user.setImagineCoinBalance(user.getImagineCoinBalance() - totalAmount);
-//        shoppingList.getProducts().clear();
-//        userRepository.save(user);
-//        shoppingListRepository.save(shoppingList);
-//
-//        try{
-//            mailService.sendOrderEmail(user, bought, totalAmount);
-//        }
-//        catch(Exception e){
-//
-//        }
-//    }
+    @Transactional
+    public void checkout(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        ShoppingListDTO dto = getOrCreateShoppingList(userId);
+        ShoppingList shoppingList = shoppingListRepository.findById(dto.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shopping list not found"));
+        double totalAmount = 0;
+        for (ShoppingListProduct product : shoppingList.getProducts()) {
+            totalAmount += productService.getPrice(product.getProduct().getId(), product.getQuantity());
+        }
+        totalAmount = totalAmount * payPalService.getConversionRate();
+
+        if (user.getImagineCoinBalance() < totalAmount) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient balance");
+        }
+
+        List<ShoppingListProduct> bought = new ArrayList<>();
+        for (ShoppingListProduct product : shoppingList.getProducts()) {
+            bought.add(product);
+            shoppingListProductRepository.delete(product);
+            if(product.getProduct().isThirdParty())
+                productRepository.delete(product.getProduct());
+        }
+
+        user.setImagineCoinBalance(user.getImagineCoinBalance() - totalAmount);
+        shoppingList.getProducts().clear();
+        userRepository.save(user);
+        shoppingListRepository.save(shoppingList);
+
+        try{
+            mailService.sendOrderEmail(user, bought, totalAmount);
+        }
+        catch(Exception e){
+
+        }
+    }
 }
