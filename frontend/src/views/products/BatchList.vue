@@ -14,8 +14,28 @@
     </v-btn>
 
     <v-card class="mt-4">
-      <v-card-title>Batches for {{ productName }}</v-card-title>
-      <v-data-table :items="batches" :headers="headers">
+      <v-card-title>Valid Batches for {{ productName }}</v-card-title>
+      <v-data-table :items="validBatches" :headers="headers">
+        <template v-slot:item.expirationDate="{ item }">
+          <span>{{ item.expirationDate ? new Date(item.expirationDate).toLocaleDateString() : '–' }}</span>
+        </template>
+        <template v-slot:item.actions="{ item }">
+          <v-btn color="blue" icon @click="openEditDialog(item)">
+            <v-icon>mdi-pencil</v-icon>
+          </v-btn>
+          <v-btn color="red" icon @click="deleteBatch(item.id)">
+            <v-icon>mdi-delete</v-icon>
+          </v-btn>
+        </template>
+      </v-data-table>
+    </v-card>
+
+    <v-card class="mt-4">
+      <v-card-title>Expired Batches</v-card-title>
+      <v-data-table :items="expiredBatches" :headers="headers">
+        <template v-slot:item.expirationDate="{ item }">
+          <span class="text-red">{{ item.expirationDate ? new Date(item.expirationDate).toLocaleDateString() : '–' }}</span>
+        </template>
         <template v-slot:item.actions="{ item }">
           <v-btn color="blue" icon @click="openEditDialog(item)">
             <v-icon>mdi-pencil</v-icon>
@@ -30,8 +50,9 @@
     <v-card class="mt-4 pa-4">
       <v-card-title>Add New Batch</v-card-title>
       <v-form ref="form" @submit.prevent="submitBatch">
-        <v-text-field v-model="newBatch.quantity" label="Quantity" type="number" outlined class="mb-3"></v-text-field>
-        <v-text-field v-model="newBatch.purchasePrice" label="Purchase Price" type="number" step="0.01" outlined class="mb-3"></v-text-field>
+        <v-text-field v-model="newBatch.quantity" label="Quantity" type="number" outlined class="mb-3" />
+        <v-text-field v-model="newBatch.purchasePrice" label="Purchase Price" type="number" step="0.01" outlined class="mb-3" />
+        <v-text-field v-model="newBatch.expirationDate" label="Expiration Date" type="date" outlined class="mb-3" />
         <v-btn type="submit" color="green">Add Batch</v-btn>
       </v-form>
     </v-card>
@@ -41,8 +62,9 @@
         <v-card-title>Edit Batch</v-card-title>
         <v-card-text>
           <v-form ref="editForm" @submit.prevent="updateBatch">
-            <v-text-field v-model="editedBatch.quantity" label="Quantity" type="number" outlined class="mb-3"></v-text-field>
-            <v-text-field v-model="editedBatch.purchasePrice" label="Purchase Price" type="number" step="0.01" outlined class="mb-3"></v-text-field>
+            <v-text-field v-model="editedBatch.quantity" label="Quantity" type="number" outlined class="mb-3" />
+            <v-text-field v-model="editedBatch.purchasePrice" label="Purchase Price" type="number" step="0.01" outlined class="mb-3" />
+            <v-text-field v-model="editedBatch.expirationDate" label="Expiration Date" type="date" outlined class="mb-3" />
             <v-btn type="submit" color="primary">Update Batch</v-btn>
           </v-form>
         </v-card-text>
@@ -51,13 +73,12 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-
   </v-container>
 </template>
 
 <script>
 import { useRoute, useRouter } from 'vue-router';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import api from '@/axios';
 import { useAuthStore } from '@/stores/AuthStore';
 
@@ -70,7 +91,7 @@ export default {
     const productId = route.params.productId;
     const productName = ref('');
     const batches = ref([]);
-    const newBatch = ref({ quantity: 0, purchasePrice: 0.0 });
+    const newBatch = ref({ quantity: 0, purchasePrice: 0.0, expirationDate: '' });
     const editedBatch = ref({});
     const editDialog = ref(false);
 
@@ -78,8 +99,21 @@ export default {
       { text: 'Quantity', value: 'quantity' },
       { text: 'Purchase Price', value: 'purchasePrice' },
       { text: 'Purchase Date', value: 'purchaseDate' },
+      { text: 'Expiration Date', value: 'expirationDate' },
       { text: 'Actions', value: 'actions', sortable: false },
     ];
+
+    const validBatches = computed(() =>
+        batches.value.filter(batch =>
+            !batch.expirationDate || new Date(batch.expirationDate) >= new Date()
+        )
+    );
+
+    const expiredBatches = computed(() =>
+        batches.value.filter(batch =>
+            batch.expirationDate && new Date(batch.expirationDate) < new Date()
+        )
+    );
 
     const fetchBatches = async () => {
       try {
@@ -120,12 +154,13 @@ export default {
         await api.post('/api/batches', {
           productId: productId,
           quantity: newBatch.value.quantity,
-          purchasePrice: newBatch.value.purchasePrice
+          purchasePrice: newBatch.value.purchasePrice,
+          expirationDate: newBatch.value.expirationDate || null
         }, {
           headers: authStore.authHeader()
         });
 
-        newBatch.value = { quantity: 0, purchasePrice: 0.0 };
+        newBatch.value = { quantity: 0, purchasePrice: 0.0, expirationDate: '' };
         await fetchBatches();
       } catch (error) {
         console.error('Error adding batch:', error);
@@ -146,7 +181,10 @@ export default {
     };
 
     const openEditDialog = (batch) => {
-      editedBatch.value = { ...batch };
+      editedBatch.value = {
+        ...batch,
+        expirationDate: batch.expirationDate ? batch.expirationDate.split('T')[0] : ''
+      };
       editDialog.value = true;
     };
 
@@ -159,7 +197,8 @@ export default {
         await api.put(`/api/batches/${editedBatch.value.id}`, {
           productId: productId,
           quantity: editedBatch.value.quantity,
-          purchasePrice: editedBatch.value.purchasePrice
+          purchasePrice: editedBatch.value.purchasePrice,
+          expirationDate: editedBatch.value.expirationDate || null
         }, {
           headers: authStore.authHeader()
         });
@@ -181,6 +220,8 @@ export default {
       productId,
       productName,
       batches,
+      validBatches,
+      expiredBatches,
       newBatch,
       editedBatch,
       editDialog,
