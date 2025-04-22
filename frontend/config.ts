@@ -1,7 +1,6 @@
 const config = {
     API_URL : import.meta.env.VITE_API_URL,
-    //FRONT_END_URL : import.meta.env.VITE_EF_URL,
-    FRONT_END_URL : "http://localhost:3000",
+    FRONT_END_URL : import.meta.env.VITE_FE_URL,
     NAVIGATION: [ // Describes the links in the navigation bar
         {
             name: 'Home',
