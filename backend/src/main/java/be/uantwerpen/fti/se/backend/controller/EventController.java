@@ -82,7 +82,7 @@ public class EventController {
         }
     }
 
-    // POST: Update an existing event by ID using EventEditDTO
+    // PUT: Update an existing event by ID using EventEditDTO
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_events')")
     public ResponseEntity<String> updateEvent(@PathVariable Long id, @RequestPart("event") EventEditDto eventEditDTO, @RequestPart(value = "image", required = false) MultipartFile imageFile) throws IOException {

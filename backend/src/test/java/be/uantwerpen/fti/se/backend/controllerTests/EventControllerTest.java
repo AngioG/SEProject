@@ -17,6 +17,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -104,9 +105,17 @@ public class EventControllerTest {
         when(eventRepository.findById(1L)).thenReturn(Optional.ofNullable(event));
         when(eventService.updateEventInformation(any(Event.class), any(EventEditDto.class))).thenReturn(event);
 
-        mockMvc.perform(put("/events/1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(eventEditDto)))
+        MockMultipartFile eventJson = new MockMultipartFile(
+                "event",
+                "",
+                "application/json",
+                objectMapper.writeValueAsBytes(eventEditDto)
+        );
+
+        mockMvc.perform(multipart("/events/1")
+                        .file(eventJson)
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .with(request -> {request.setMethod("PUT"); return request;}))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Event updated successfully"));
     }
@@ -122,9 +131,16 @@ public class EventControllerTest {
         eventEditDto.setLocation("location");
         when(eventService.updateEventInformation(any(Event.class), any(EventEditDto.class))).thenReturn(event);
 
-        mockMvc.perform(post("/events")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(eventEditDto)))
+        MockMultipartFile eventJson = new MockMultipartFile(
+                "event",
+                "",
+                "application/json",
+                objectMapper.writeValueAsBytes(eventEditDto)
+        );
+
+        mockMvc.perform(multipart("/events")
+                        .file(eventJson)
+                        .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isCreated())
                 .andExpect(content().string("Event created successfully"));
     }
@@ -153,9 +169,17 @@ public class EventControllerTest {
     void testUpdateEvent_NotFound() throws Exception {
         when(eventService.getEventById(99L)).thenThrow(new NoSuchElementException());
 
-        mockMvc.perform(put("/events/99")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new EventEditDto())))
+        MockMultipartFile eventJson = new MockMultipartFile(
+                "event",
+                "",
+                "application/json",
+                objectMapper.writeValueAsBytes(new EventEditDto())
+        );
+
+        mockMvc.perform(multipart("/events/99")
+                        .file(eventJson)
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .with(request -> {request.setMethod("PUT"); return request;}))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string("Event not found"));
     }
@@ -202,9 +226,16 @@ public class EventControllerTest {
         when(eventService.updateEventInformation(any(Event.class), any(EventEditDto.class)))
                 .thenThrow(new RuntimeException("Failed to create"));
 
-        mockMvc.perform(post("/events")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new EventEditDto())))
+        MockMultipartFile eventJson = new MockMultipartFile(
+                "event",
+                "",
+                "application/json",
+                objectMapper.writeValueAsBytes(new EventEditDto())
+        );
+
+        mockMvc.perform(multipart("/events")
+                        .file(eventJson)
+                        .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string("Failed to create event"));
     }
