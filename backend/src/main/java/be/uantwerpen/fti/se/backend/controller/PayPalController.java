@@ -31,10 +31,12 @@ public class PayPalController {
     @Autowired
     public UserRepository userRepository;
 
+    private double conversionRate = 1.0;
+
     Logger logger = LoggerFactory.getLogger(PayPalController.class);
 
     @PostMapping("/create")
-    @PreAuthorize("hasAuthority('add_money_papal')")
+    @PreAuthorize("hasAuthority('add_money_paypal')")
     public ResponseEntity<?> createPayment(@RequestBody PayPalPayment payPalPayment) {
         logger.info("POST: /paypal/create");
         try {
@@ -60,7 +62,7 @@ public class PayPalController {
 
 
     @PostMapping("/payment/success/{paymentId}/{payerId}")
-    @PreAuthorize("hasAuthority('add_money_papal')")
+    @PreAuthorize("hasAuthority('add_money_paypal')")
     public String paymentSuccess(@PathVariable String paymentId, @PathVariable String payerId) {
         logger.info("POST: /paypal/payment/success/{}/{}", paymentId, payerId);
 
@@ -78,7 +80,7 @@ public class PayPalController {
             Payment payment = payPalService.executePayment(paymentId, payerId);
             if (payment.getState().equals("approved")) {
                 String amount = payment.getTransactions().get(0).getAmount().getTotal();
-                payPalService.addCoinsById(userId, (int) Double.parseDouble(amount));
+                payPalService.addCoinsById(userId, Double.parseDouble(amount) * conversionRate);
                 return "paymentSuccess";
             }
         } catch (PayPalRESTException e) {
@@ -86,5 +88,19 @@ public class PayPalController {
             return "error";
         }
         return "paymentSuccess";
+    }
+
+    @GetMapping("/conversion_rate")
+    @PreAuthorize("hasAuthority('see_conversion_rate')")
+    public double getConversionRate() {
+        logger.info("GET: /paypal/conversion_rate");
+        return conversionRate;
+    }
+
+    @PostMapping("/conversion_rate/{newRate}")
+    @PreAuthorize("hasAuthority('edit_conversion_rate')")
+    public void setConversionRate(@PathVariable double newRate) {
+        logger.info("POST: /paypal/conversion_rate/{}", newRate);
+        conversionRate = newRate;
     }
 }

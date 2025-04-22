@@ -151,6 +151,11 @@ const routes: RouteRecordRaw[] = [
                 name: 'Pending',
                 component: () => import('@/views/admin/ApproveUsers.vue'),
             },
+            {
+                path: 'settings',
+                name: 'Admin settings',
+                component: () => import('@/views/admin/Settings.vue'),
+            },
         ],
     },
     // Products (public)

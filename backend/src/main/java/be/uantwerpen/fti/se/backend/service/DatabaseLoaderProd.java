@@ -67,7 +67,9 @@ public class DatabaseLoaderProd {
                     new Permission("manage_events", ""),
                     new Permission("email_verified", ""),
                     new Permission("manage_shopping_list", ""),
-                    new Permission("add_money_paypal", "")
+                    new Permission("add_money_paypal", ""),
+                    new Permission("see_conversion_rate", ""),
+                    new Permission("edit_conversion_rate", "")
             );
             permissionRepository.saveAll(defaultPermissions);
         }
@@ -85,7 +87,8 @@ public class DatabaseLoaderProd {
                     permissionRepository.findByName("see_events").get(),
                     permissionRepository.findByName("join_events").get(),
                     permissionRepository.findByName("email_verified").get(),
-                    permissionRepository.findByName("add_money_paypal").get()
+                    permissionRepository.findByName("add_money_paypal").get(),
+                    permissionRepository.findByName("see_conversion_rate").get()
             );
             gr2.setPermissions(usersPermissions);
             groupRepository.save(gr2);
