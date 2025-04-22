@@ -169,7 +169,7 @@ const prevPage = () => {
 // Fetch events when the component is mounted
 onMounted(()=>{
   permissionStore.isAllowed("manage_events");
-  fetchEvents;
+  fetchEvents();
 });
 </script>
 
