@@ -26,10 +26,20 @@ public class BatchController {
     private ProductService productService;
 
     @GetMapping("/product/{productId}")
-    @PreAuthorize("hasAuthority('see_products')")
-    public ResponseEntity<List<Batch>> getBatchesByProduct(@PathVariable Long productId) {
-        List<Batch> batches = batchService.getBatchesByProductId(productId);
-        return batches.isEmpty() ? ResponseEntity.status(HttpStatus.NOT_FOUND).build() : ResponseEntity.ok(batches);
+    public ResponseEntity<?> getBatchesByProduct(@PathVariable Long productId) {
+        try {
+            List<Batch> batches = batchService.getBatchesByProductId(productId);
+            System.out.println("Product ID: " + productId + " → " + batches.size() + " batches found");
+
+            if (batches.isEmpty()) {
+                return ResponseEntity.ok(List.of()); // 👈 evita 404
+            }
+
+            return ResponseEntity.ok(batches);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error: " + e.getMessage());
+        }
     }
 
     @PostMapping
@@ -42,7 +52,13 @@ public class BatchController {
         if (batchRequest.getQuantity() <= 0 || batchRequest.getPurchasePrice() < 0) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid quantity or purchase price");
         }
-        Batch batch = new Batch(product, batchRequest.getQuantity(), batchRequest.getPurchasePrice(), LocalDateTime.now());
+        Batch batch = new Batch(
+                product,
+                batchRequest.getQuantity(),
+                batchRequest.getPurchasePrice(),
+                LocalDateTime.now(),
+                batchRequest.getExpirationDate()
+        );
         return ResponseEntity.status(HttpStatus.CREATED).body(batchService.createBatch(batch));
     }
 
@@ -75,6 +91,7 @@ public class BatchController {
             Batch batch = batchService.getBatchById(id);
             batch.setQuantity(batchRequest.getQuantity());
             batch.setPurchasePrice(batchRequest.getPurchasePrice());
+            batch.setExpirationDate(batchRequest.getExpirationDate());
             batchService.createBatch(batch);
             return ResponseEntity.ok(batch);
         } catch (IllegalArgumentException e) {
