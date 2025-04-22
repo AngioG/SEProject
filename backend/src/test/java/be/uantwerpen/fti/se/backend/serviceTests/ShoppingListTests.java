@@ -4,6 +4,7 @@ import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.model.products.ShoppingList;
 import be.uantwerpen.fti.se.backend.model.products.ShoppingListProduct;
 import be.uantwerpen.fti.se.backend.model.products.dto.ShoppingListDTO;
+import be.uantwerpen.fti.se.backend.model.products.dto.ThirdPartyProductDTO;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.ProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListProductRepository;
@@ -119,10 +120,7 @@ public class ShoppingListTests {
 
     @Test
     void testRemoveProduct() {
-        ShoppingListProduct shoppingListProduct = new ShoppingListProduct(testShoppingList, testProduct);
-        shoppingListProduct.setId(10L);
-        shoppingListProduct.setQuantity(2);
-        testShoppingList.getProducts().add(shoppingListProduct);
+        ShoppingListProduct shoppingListProduct = addProduct(testProduct, 2);
 
         when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
         when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
@@ -135,11 +133,37 @@ public class ShoppingListTests {
     }
 
     @Test
+    void testDeleteProduct() {
+        ShoppingListProduct shoppingListProduct = addProduct(testProduct, 2);
+
+        when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
+        when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
+        when(shoppingListProductRepository.save(any())).thenReturn(shoppingListProduct);
+
+        shoppingListService.deleteProductFromShoppingList(1L, 10L);
+
+        assertEquals(0, testShoppingList.getProducts().size());
+        verify(shoppingListProductRepository, times(1)).delete(any());
+    }
+
+    @Test
+    void testDeleteThirdPartyProduct() {
+        ShoppingListProduct shoppingListProduct = addProduct(new Product(new ThirdPartyProductDTO("Name", "Anything", 10.00f)), 15);
+
+        when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
+        when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
+        when(shoppingListProductRepository.save(any())).thenReturn(shoppingListProduct);
+
+        shoppingListService.deleteProductFromShoppingList(1L, 10L);
+
+        assertEquals(0, testShoppingList.getProducts().size());
+        verify(productRepository, times(1)).delete(any());
+        verify(shoppingListProductRepository, times(1)).delete(any());
+    }
+
+    @Test
     void testRemoveLastProduct() {
-        ShoppingListProduct shoppingListProduct = new ShoppingListProduct(testShoppingList, testProduct);
-        shoppingListProduct.setId(10L);
-        shoppingListProduct.setQuantity(1);
-        testShoppingList.getProducts().add(shoppingListProduct);
+        ShoppingListProduct shoppingListProduct = addProduct(testProduct, 1);
 
         when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
         when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
@@ -151,23 +175,49 @@ public class ShoppingListTests {
     }
 
     @Test
-    void testCheckout() {
-        // Setup: list with one product, user with enough balance
-        int quantity = 2;
-        ShoppingListProduct item = new ShoppingListProduct(testShoppingList, testProduct);
-        item.setQuantity(quantity);
-        testShoppingList.getProducts().add(item);
+    void testRemoveLastThirdPartyProduct() {
+        ShoppingListProduct shoppingListProduct = addProduct(new Product(new ThirdPartyProductDTO("Name", "Anything", 10.00f)), 1);
 
         when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
         when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
+
+        shoppingListService.removeProductFromShoppingList(1L, 10L);
+
+        assertFalse(testShoppingList.getProducts().contains(shoppingListProduct));
+        verify(productRepository, times(1)).delete(any());
+        verify(shoppingListProductRepository, times(1)).delete(any());
+    }
+
+    @Test
+    void testCheckout() {
+        // Setup: list with one product, user with enough balance
+        int quantity = 2;
+        ShoppingListProduct item = addProduct(testProduct, quantity);
+        Product thirdParty = new Product(new ThirdPartyProductDTO("Name", "Anything", 10.00f));
+        ShoppingListProduct item2 = addProduct(thirdParty, quantity);
+
+
+        when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
+        when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
+        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
         when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
 
         testUser.setImagineCoinBalance(50.0);
 
         shoppingListService.checkout(1L);
 
-        assertEquals(20.0, testUser.getImagineCoinBalance(), 0.01);
+        assertEquals(0.0, testUser.getImagineCoinBalance(), 0.01);
         verify(shoppingListProductRepository, times(1)).delete(item);
         verify(shoppingListRepository, times(1)).save(testShoppingList);
+        verify(productRepository, times(1)).delete(any());
+    }
+
+    private ShoppingListProduct addProduct(Product product, int quantity) {
+        ShoppingListProduct shoppingListProduct = new ShoppingListProduct(testShoppingList, product);
+        shoppingListProduct.setId(10L);
+        shoppingListProduct.setQuantity(quantity);
+        testShoppingList.getProducts().add(shoppingListProduct);
+
+        return shoppingListProduct;
     }
 }
