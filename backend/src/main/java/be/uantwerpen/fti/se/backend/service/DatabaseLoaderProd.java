@@ -72,7 +72,8 @@ public class DatabaseLoaderProd {
                     new Permission("manage_shopping_list", ""),
                     new Permission("add_money_paypal", ""),
                     new Permission("see_conversion_rate", ""),
-                    new Permission("edit_conversion_rate", "")
+                    new Permission("edit_conversion_rate", ""),
+                    new Permission("manage_access_portal", "")
             );
             permissionRepository.saveAll(defaultPermissions);
         }
