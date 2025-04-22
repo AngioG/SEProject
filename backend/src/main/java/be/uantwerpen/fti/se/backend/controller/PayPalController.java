@@ -31,8 +31,6 @@ public class PayPalController {
     @Autowired
     public UserRepository userRepository;
 
-    private double conversionRate = 1.0;
-
     Logger logger = LoggerFactory.getLogger(PayPalController.class);
 
     @PostMapping("/create")
@@ -80,7 +78,7 @@ public class PayPalController {
             Payment payment = payPalService.executePayment(paymentId, payerId);
             if (payment.getState().equals("approved")) {
                 String amount = payment.getTransactions().get(0).getAmount().getTotal();
-                payPalService.addCoinsById(userId, Double.parseDouble(amount) * conversionRate);
+                payPalService.addCoinsById(userId, Double.parseDouble(amount) * payPalService.getConversionRate());
                 return "paymentSuccess";
             }
         } catch (PayPalRESTException e) {
@@ -94,13 +92,13 @@ public class PayPalController {
     @PreAuthorize("hasAuthority('see_conversion_rate')")
     public double getConversionRate() {
         logger.info("GET: /paypal/conversion_rate");
-        return conversionRate;
+        return payPalService.getConversionRate();
     }
 
     @PostMapping("/conversion_rate/{newRate}")
     @PreAuthorize("hasAuthority('edit_conversion_rate')")
     public void setConversionRate(@PathVariable double newRate) {
         logger.info("POST: /paypal/conversion_rate/{}", newRate);
-        conversionRate = newRate;
+        payPalService.setConversionRate(newRate);
     }
 }
