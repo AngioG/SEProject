@@ -154,6 +154,9 @@ public class DatabaseLoaderDev {
         p.setImage(image);
         productRepository.save(p);
 
+        Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10), java.time.LocalDate.now().plusMonths(6));
+        Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5), java.time.LocalDate.now().plusMonths(3));
+        Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2), java.time.LocalDate.now().plusMonths(1));
         File imagineLabLogo = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/imaginelab_logo.png");
         byte[] imagineLabBytes = Files.readAllBytes(imagineLabLogo.toPath());
         imageService.uploadImage(imagineLabLogo.getName(), "image/png", imagineLabBytes);
