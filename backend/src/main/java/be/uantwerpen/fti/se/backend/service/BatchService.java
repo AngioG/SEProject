@@ -65,6 +65,7 @@ public class BatchService {
 
         throw new IllegalArgumentException("Not enough valid stock available for product ID: " + productId);
         throw new IllegalArgumentException("Not enough valid stock available for product ID: " + productId);
+        throw new IllegalArgumentException("Not enough valid stock available for product ID: " + productId);
     }
 
     public List<Batch> getBatchesExpiringWithin(int daysAhead) {
