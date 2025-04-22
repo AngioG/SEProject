@@ -2,6 +2,8 @@ package be.uantwerpen.fti.se.backend.serviceTests;
 
 import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
+import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.UserService;
 import jakarta.transaction.Transactional;
@@ -13,9 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import static org.junit.Assert.fail;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -28,11 +30,22 @@ public class UserServiceTests {
 
     @Autowired
     private UserService userService;
+    @Autowired
+    private GroupRepository groupRepository;
 
+    private static String pw = "Password1";
 
     @BeforeAll
     public void setUpRepository() {
-        //Initialize the data here
+    }
+
+    @Test
+    @Transactional
+    public void createUser() {
+        User newUser = userService.createUser(getUserDTO());
+
+        assertEquals(Set.of(groupRepository.findByName("Users").get()), newUser.getGroups());
+        assertEquals(passwordEncoder.encode(pw), newUser.getPassword());
     }
 
 
@@ -46,14 +59,7 @@ public class UserServiceTests {
         assertFalse(userRepository.existsById(userId));
     }
 
-    @Test
-    @Transactional
-    public void addUser() {
-        User user = new User("test2@test2.be", passwordEncoder.encode("test2"), "test2", "test2");
-        user = userRepository.save(user);
-        Long userId = user.getId();
-        assertTrue(userRepository.existsById(userId));
-    }
+
 
     @Test
     @Transactional
@@ -68,5 +74,9 @@ public class UserServiceTests {
         } catch (InsufficientCoinsException e) {
             assertTrue(true);
         }
+    }
+
+    private UserEditDto getUserDTO() {
+        return new UserEditDto("John", "Doe", "j.d@gmail.com", pw, pw,0 );
     }
 }
