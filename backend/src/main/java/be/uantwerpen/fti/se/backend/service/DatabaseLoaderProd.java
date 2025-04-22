@@ -2,6 +2,7 @@ package be.uantwerpen.fti.se.backend.service;
 
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
@@ -16,7 +17,9 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -34,6 +37,7 @@ public class DatabaseLoaderProd {
     @Autowired private BatchRepository batchRepository;
     @Autowired private TagRepository tagRepository;
     @Autowired private ProjectService projectService;
+    @Autowired private ImageService imageService;
 
     public DatabaseLoaderProd(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository) {
         this.userRepository = userRepository;
@@ -80,15 +84,36 @@ public class DatabaseLoaderProd {
             admin.setGroups(StreamSupport.stream(groupRepository.findAll().spliterator(), false).collect(Collectors.toSet()));
             userRepository.save(admin);
 
+            File eventImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Event_test_picture.jpg");
+            byte[] eventImageByte = Files.readAllBytes(eventImage.toPath());
+            ImageData eventImageData = imageService.uploadImage(eventImage.getName(), "image/jpg", eventImageByte);
             Set<User> participants = new HashSet<>();
             participants.add(u1);
             participants.add(admin);
             Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30), 60, "Antwerp", null, participants);
-            eventRepository.save(test_event);
+            Event e = eventRepository.save(test_event);
+            e.setCoverPicture(eventImageData);
+            eventRepository.save(e);
 
+            File projectImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Project_Counterfeit.jpg");
+            byte[] projectImageByte = Files.readAllBytes(projectImage.toPath());
             Set<User> contributors = new HashSet<>(Arrays.asList(u1, admin));
             Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
-            projectService.createProject(testProject, null);
+            projectService.createProject(testProject, projectImage.getName(), "image/jpg", projectImageByte);
+
+            projectImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Project_Solar.jpg");
+            projectImageByte = Files.readAllBytes(projectImage.toPath());
+            contributors = new HashSet<>(List.of(u1));
+            Project draftProject = new Project("Smart Solar Inverter",
+                    "Designing a smart inverter system for solar energy applications with real-time monitoring and fault detection.",
+                    Status.Draft, contributors);
+            projectService.createProject(draftProject, projectImage.getName(), "image/jpg", projectImageByte);
+
+            contributors = new HashSet<>(List.of(admin));
+            Project completedProject = new Project("Wireless Power Transfer for Medical Devices",
+                    "Researching and developing wireless power transfer systems for implantable medical devices to improve patient care.",
+                    Status.On_hold, contributors);
+            projectService.createProject(completedProject, null);
         }
 
         if(productRepository.count() == 0) {
