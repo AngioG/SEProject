@@ -23,13 +23,11 @@ const event = ref({
   duration: 0,
   location: '',
   participants: new Set<{ User }>(), // Set of selected participants
-  coverPictureURL: '',
+  coverPictureName: '',
 });
 
 // Track whether the user is editing an existing event
 const isEditing = ref(false);
-// Store selected file for upload
-const selectedFile = ref<File | null>(null);
 // Store list of users for participant selection
 const users = ref<Array<User>>();
 // Loading indicator state
@@ -37,6 +35,9 @@ const isLoading = ref(false); // Prevent multiple submissions
 // Error message state
 const errorMessage = ref(''); // For holding error messages
 const snackbarVisible = ref(false); // To show the snackbar
+
+const imageFile = ref<File | null>(null);
+
 
 // Fetch event details and users on component mount
 onMounted(async () => {
@@ -66,22 +67,6 @@ onMounted(async () => {
   }
 });
 
-// Handle file selection for image upload
-const handleFileUpload = (e: Event) => {
-  const input = e.target as HTMLInputElement;
-  if (input.files && input.files.length > 0) {
-    const file = input.files[0];
-    // Check if the file is an image (JPEG, PNG, GIF, etc.)
-    const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-    if (validImageTypes.includes(file.type)) {
-      selectedFile.value = file;
-    } else {
-      // Show an error if the file is not an image
-      showError('Please upload a valid image file (JPEG, PNG, GIF, WEBP).');
-      selectedFile.value = null; // Clear the selected file if it's invalid
-    }
-  }
-};
 
 // Show error in a Snackbar
 const showError = (message: string) => {
@@ -110,20 +95,6 @@ const saveEvent = async () => {
 
   isLoading.value = true; // Set loading state to true
   try {
-    if (selectedFile.value) {
-      // Upload the image first
-      const formData = new FormData();
-      formData.append("file", selectedFile.value);
-
-      const imageResponse = await api.post('/images/uploadPicture', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          ...authStore.authHeader()  // Include auth header
-        }
-      });
-      event.value.coverPictureURL = imageResponse.data; // Store uploaded image filename
-    }
-
     // Create event object with formatted date
     const eventDTO = new Event(
         event.value.name,
@@ -131,25 +102,30 @@ const saveEvent = async () => {
         new Date(event.value.date).toISOString(),  // Convert date to ISO format
         event.value.duration,
         event.value.location,
-        event.value.coverPictureURL,  // Use stored image filename
+        event.value.coverPictureName,  // Use stored image filename
         event.value.participants,
     );
 
     let eventResponse;
 
+    const formData = new FormData();
+    formData.append("event", new Blob([JSON.stringify((eventDTO))], {type: "application/json"}))
+    if(imageFile.value)
+      formData.append("image", imageFile.value);
+
     if (isEditing.value) {
       // Update existing event using PUT
-      eventResponse = await api.put(`/events/${event.value.id}`, eventDTO, {
+      eventResponse = await api.put(config["API_URL"] +`/events/${event.value.id}`, formData, {
         headers: {
-          'Content-Type': 'application/json',  // Ensure JSON format
+          'Content-Type': 'multipart/form-data',  // Ensure JSON format
           ...authStore.authHeader()  // Include auth header
         }
       });
     } else {
       // Create new event using POST
-      eventResponse = await api.post('/events', eventDTO, {
+      eventResponse = await api.post(config["API_URL"] +'/events', formData, {
         headers: {
-          'Content-Type': 'application/json',  // Ensure JSON format
+          'Content-Type': 'multipart/form-data',  // Ensure JSON format
           ...authStore.authHeader()  // Include auth header
         }
       });
@@ -187,7 +163,8 @@ const saveEvent = async () => {
         <v-text-field v-model="event.location" label="Location" required></v-text-field>
 
         <!-- Image Upload -->
-        <v-file-input label="Cover Image" @change="handleFileUpload" :disabled="isLoading"></v-file-input>
+        <v-file-input v-model="imageFile" label="Cover Image" accept="image/*" :disabled="isLoading"></v-file-input>
+
 
         <!-- Participant selection -->
         <v-select

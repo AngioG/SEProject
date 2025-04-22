@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.service;
 
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.model.products.Tag;
@@ -9,8 +10,10 @@ import be.uantwerpen.fti.se.backend.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +29,9 @@ public class ProductService {
     @Autowired
     private TagRepository tagRepository;
 
+    @Autowired
+    private ImageService imageService;
+
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
@@ -35,12 +41,17 @@ public class ProductService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found with ID: " + id));
     }
 
-    public Product createProduct(Product product) {
+    public Product createProduct(Product product, MultipartFile imageFile) throws IOException {
         resolveTags(product);
+        if (imageFile != null && !imageFile.isEmpty())
+        {
+            ImageData image = imageService.uploadImage(imageFile);
+            product.setImage(image);
+        }
         return productRepository.save(product);
     }
 
-    public Product updateProduct(Long id, Product newProduct) {
+    public Product updateProduct(Long id, Product newProduct, MultipartFile imageFile) throws IOException {
         Product existingProduct = getProductById(id);
         if(existingProduct.isThirdParty())
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found with ID: " + id);
@@ -50,6 +61,17 @@ public class ProductService {
         if (newProduct.getTags() != null) {
             resolveTags(newProduct);
             existingProduct.setTags(newProduct.getTags());
+        }
+
+        if (imageFile != null && !imageFile.isEmpty())
+        {
+            ImageData oldImage = null;
+            if (existingProduct.getImage() != null) oldImage = existingProduct.getImage();
+
+            ImageData image = imageService.uploadImage(imageFile);
+            existingProduct.setImage(image);
+
+            if (oldImage != null) imageService.deleteImage(oldImage);
         }
 
         return productRepository.save(existingProduct);

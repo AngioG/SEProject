@@ -11,14 +11,14 @@ class EventTest {
     @Test
     void testEventConstructorAndGetters() {
         LocalDateTime dateTime = LocalDateTime.now();
-        Event event = new Event("Sample Event", "Description", dateTime, 60, "Location", "cover.png", null);
+        Event event = new Event("Sample Event", "Description", dateTime, 60, "Location", null, null);
 
         assertEquals("Sample Event", event.getName());
         assertEquals("Description", event.getDescription());
         assertEquals(dateTime, event.getDate());
         assertEquals(60, event.getDuration());
         assertEquals("Location", event.getLocation());
-        assertEquals("cover.png", event.getCoverPictureURL());
+        assertNull(event.getCoverPicture());
     }
 
     @Test
@@ -41,7 +41,7 @@ class EventTest {
         assertNull( event.getDescription());
         assertNull(event.getLocation());
         assertNull(event.getDate());
-        assertNull(event.getCoverPictureURL());
+        assertNull(event.getCoverPicture());
         assertNotNull(event.getParticipants());
     }
 }
