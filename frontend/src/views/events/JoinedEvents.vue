@@ -104,7 +104,7 @@ const formatDate = (dateString: string) => {
 
 onMounted(() => {
   permissionStore.isAllowed("join_events");
-  fetchJoinedEvents;});
+  fetchJoinedEvents();});
 </script>
 
 <template>
