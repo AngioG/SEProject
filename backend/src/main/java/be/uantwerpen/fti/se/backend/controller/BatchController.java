@@ -100,7 +100,7 @@ public class BatchController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed to update batch");
         }
     }
-
+    //
     @GetMapping("/expiring-soon")
     @PreAuthorize("hasAuthority('manage_batches')")
     public ResponseEntity<List<Batch>> getExpiringBatches(@RequestParam(defaultValue = "7") int daysAhead) {
