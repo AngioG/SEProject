@@ -68,7 +68,7 @@ public class EventControllerTest {
         // Create event
         event = new Event();
         event.setId(1L);
-        event.setName("Test Event");
+        event.setTitle("Test Event");
         event.setDuration(3);
         event.setDate(LocalDateTime.now());
         event.setDescription("test");

@@ -113,4 +113,5 @@ public class User {
         }
         this.imagineCoinBalance -= amount;
     }
+
 }

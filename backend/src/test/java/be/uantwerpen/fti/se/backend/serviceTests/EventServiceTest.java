@@ -62,7 +62,7 @@ class EventServiceTest {
 
         Event event = eventService.getEventById(1L);
 
-        assertEquals("Test Event", event.getName());
+        assertEquals("Test Event", event.getTitle());
     }
 
     @Test
@@ -105,7 +105,7 @@ class EventServiceTest {
 
         Event updatedEvent = eventService.updateEventInformation(sampleEvent, editDto);
 
-        assertEquals("Updated Event", updatedEvent.getName());
+        assertEquals("Updated Event", updatedEvent.getTitle());
         assertEquals(180, updatedEvent.getDuration());
         verify(eventRepository, times(1)).save(sampleEvent);
     }

@@ -27,6 +27,9 @@ public class Event {
     private static final String DEFAULT_LOCATION = null;  // Default location for the event
     private static final String DEFAULT_COVERPICTURE = null;  // Default URL for cover picture (empty by default)
     private static final Set<User> DEFAULT_PARTICIPANTS = new HashSet<User>();  // Default empty set of participants
+    private static final String DEFAULT_TIMEZONE = null;
+    private static final String DEFAULT_ORGANIZER = null;
+    private static final EventStatus DEFAULT_STATUS = null;
 
     @jakarta.persistence.Id  // JPA annotation specifying this field as the primary key
     @Id  // Spring Data annotation to mark this field as the entity's ID
@@ -34,16 +37,16 @@ public class Event {
     private long id;  // The event's unique identifier (primary key)
 
     @Column  // Specifies the column for the event name in the database
-    private String name;
+    private String title;
 
     @Column  // Specifies the column for the event description in the database
     private String description;
 
     @Column  // Specifies the column for the event date in the database
-    private LocalDateTime date;
+    private LocalDateTime startTime; // Start time of the event
 
     @Column  // Specifies the column for the event duration in the database
-    private long duration;  // Duration of the event in minutes
+    private LocalDateTime endTime;  // End time of the event
 
     @Column  // Specifies the column for the event location in the database
     private String location;
@@ -56,23 +59,36 @@ public class Event {
     @ManyToMany  // Specifies a many-to-many relationship with the User entity (users participating in the event)
     private Set<User> participants;  // A set of users participating in the event
 
+    @Column
+    private String organizer; // The organizer of the event
+
+    @Column
+    private String timezone; // The timezone of the event
+
+    @Column
+    @Enumerated(EnumType.STRING)
+    private EventStatus status;
+
     // Default constructor for creating an Event object with default values
     public Event() {
-        this.name = DEFAULT_NAME;  // Set default name
+        this.title = DEFAULT_NAME;  // Set default name
         this.description = DEFAULT_DESCRIPTION;  // Set default description
-        this.date = DEFAULT_DATE;  // Set default date
-        this.duration = DEFAULT_DURATION;  // Set default duration
+        this.startTime = DEFAULT_DATE;  // Set default start time
+        this.endTime = DEFAULT_DATE;  // Set default end time
         this.location = DEFAULT_LOCATION;  // Set default location
         this.coverPictureURL = DEFAULT_COVERPICTURE;  // Set default cover picture URL
         this.participants = DEFAULT_PARTICIPANTS;  // Set default empty participants set
+        this.organizer = DEFAULT_ORGANIZER;
+        this.timezone = DEFAULT_TIMEZONE;
+        this.status = DEFAULT_STATUS;
     }
 
     // Constructor to initialize an event with specific values
-    public Event(String name, String description, LocalDateTime date, long duration, String location, String coverPictureURL, Set<User> participants) {
-        this.name = name;  // Set the event name
+    public Event(String title, String description, LocalDateTime startTime, LocalDateTime endTime, String location, String coverPictureURL, Set<User> participants) {
+        this.title = title;  // Set the event name
         this.description = description;  // Set the event description
-        this.date = date;  // Set the event date
-        this.duration = duration;  // Set the event duration
+        this.startTime = startTime;  // Set the event start time
+        this.endTime = endTime;  // Set the event end time
         this.location = location;  // Set the event location
         this.coverPictureURL = coverPictureURL;  // Set the event's cover picture URL
         this.participants = participants;  // Set the set of participants for the event

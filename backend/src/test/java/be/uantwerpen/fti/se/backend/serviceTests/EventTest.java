@@ -13,7 +13,7 @@ class EventTest {
         LocalDateTime dateTime = LocalDateTime.now();
         Event event = new Event("Sample Event", "Description", dateTime, 60, "Location", "cover.png", null);
 
-        assertEquals("Sample Event", event.getName());
+        assertEquals("Sample Event", event.getTitle());
         assertEquals("Description", event.getDescription());
         assertEquals(dateTime, event.getDate());
         assertEquals(60, event.getDuration());
@@ -37,7 +37,7 @@ class EventTest {
     @Test
     void testDefaultConstructor() {
         Event event = new Event();
-        assertNull(event.getName());
+        assertNull(event.getTitle());
         assertNull( event.getDescription());
         assertNull(event.getLocation());
         assertNull(event.getDate());
