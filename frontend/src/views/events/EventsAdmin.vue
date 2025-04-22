@@ -5,7 +5,7 @@ import {useAuthStore} from "@/stores/AuthStore";
 import api from "@/axios"
 import {PermissionStore} from "@/stores/PermissionStore";
 
-const permissionStore = PermissionStore()
+const permissionStore = PermissionStore();
 // Access authentication store for authorization headers
 const authStore = useAuthStore();
 // Reactive reference to store event data
