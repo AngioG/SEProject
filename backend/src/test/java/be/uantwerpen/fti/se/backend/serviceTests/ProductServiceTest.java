@@ -88,7 +88,7 @@ class ProductServiceTest {
     }
 
     @Test
-    void testUpdateProduct() {
+    void testUpdateProduct() throws IOException {
         existing.setName("Old");
 
         Product updated = new Product();

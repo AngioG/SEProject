@@ -11,7 +11,7 @@ const route = useRoute();
 const project = ref<Project>(new Project(0, '', '', Status.Draft, [], ""))
 const authStore = useAuthStore();
 const router = useRouter();
-const permissionStore = PermissionStore()
+const permissionStore = PermissionStore();
 const imageUrl = ref<string | null>(null);
 const isAdmin = ref<boolean>(false);
 
