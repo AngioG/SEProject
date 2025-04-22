@@ -38,7 +38,7 @@ public class AuthController {
         try {
             UsernamePasswordAuthenticationToken authInputToken =
                     new UsernamePasswordAuthenticationToken(body.getEmail(), body.getPassword());
-            logger.info("A");
+            logger.info(body.getEmail() + body.getPassword());
             authManager.authenticate(authInputToken);
             logger.info("AA");
             var user = userRepository.findByEmail(body.getEmail());
