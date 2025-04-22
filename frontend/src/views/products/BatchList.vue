@@ -81,12 +81,14 @@ import { useRoute, useRouter } from 'vue-router';
 import { onMounted, ref, computed } from 'vue';
 import api from '@/axios';
 import { useAuthStore } from '@/stores/AuthStore';
+import { PermissionStore } from "@/stores/PermissionStore";
 
 export default {
   setup() {
     const authStore = useAuthStore();
     const route = useRoute();
     const router = useRouter();
+    const permissionStore = PermissionStore();
 
     const productId = route.params.productId;
     const productName = ref('');
@@ -213,7 +215,7 @@ export default {
 
     onMounted(() => {
       permissionStore.isAllowed("manage_products");
-      fetchBatches;
+      fetchBatches();
     });
 
     return {
