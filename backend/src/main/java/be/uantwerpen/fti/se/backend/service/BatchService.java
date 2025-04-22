@@ -5,6 +5,7 @@ import be.uantwerpen.fti.se.backend.repository.BatchRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -63,5 +64,10 @@ public class BatchService {
         }
 
         throw new IllegalArgumentException("Not enough valid stock available for product ID: " + productId);
+    }
+
+    public List<Batch> getBatchesExpiringWithin(int daysAhead) {
+        LocalDate threshold = LocalDate.now().plusDays(daysAhead);
+        return batchRepository.findByExpirationDateBefore(threshold);
     }
 }
