@@ -90,7 +90,7 @@ const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<ShoppingLis
 
 async function init()
 {
-  await axios.get(config["API_URL"] + '/shopping-list/' + permissionStore.UserID,{headers: authStore.authHeader()})
+  await axios.get(config["API_URL"] + '/shopping-list/' + route.params.id,{headers: authStore.authHeader()})
       .then(res => {
         shoppingList.value = res.data;
       })
