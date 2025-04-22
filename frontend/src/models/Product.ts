@@ -24,3 +24,19 @@ export class Product {
         this.imageUrl = imageUrl;
     }
 }
+
+export class Batch {
+    id: number;
+    quantity: number;
+    purchasePrice: number;
+    purchaseDate: string;
+    expirationDate: string;
+
+    constructor(id: number, quantity: number, purchasePrice: number, purchaseDate: string, expirationDate: string) {
+        this.id = id;
+        this.quantity = quantity;
+        this.purchasePrice = purchasePrice;
+        this.purchaseDate = purchaseDate;
+        this.expirationDate = expirationDate;
+    }
+}

@@ -104,9 +104,9 @@ public class DatabaseLoaderDev {
         productRepository.save(p2);
         productRepository.save(p3);
 
-        Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10));
-        Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5));
-        Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2));
+        Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10), java.time.LocalDate.now().plusMonths(6));
+        Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5), java.time.LocalDate.now().plusMonths(3));
+        Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2), java.time.LocalDate.now().plusMonths(1));
 
         p1.setBatches(List.of(b1));
         p2.setBatches(List.of(b2));
