@@ -156,6 +156,11 @@ const routes: RouteRecordRaw[] = [
                 name: 'Admin settings',
                 component: () => import('@/views/admin/Settings.vue'),
             },
+            {
+                path: 'accessPortal',
+                name: 'Access portal',
+                component: () => import('@/views/admin/Access Portal/AccessPortalManagement.vue'),
+            },
         ],
     },
     // Products (public)
