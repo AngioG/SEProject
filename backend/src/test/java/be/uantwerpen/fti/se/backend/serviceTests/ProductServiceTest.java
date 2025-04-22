@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.*;
@@ -33,9 +34,15 @@ class ProductServiceTest {
     @InjectMocks
     private ProductService productService;
 
+    private Product existing;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+        existing = new Product();
+        existing.setId(1L);
+        existing.setName("Product");
+        when(productRepository.findById(1L)).thenReturn(Optional.of(existing));
     }
 
     @Test
@@ -59,7 +66,7 @@ class ProductServiceTest {
     @Test
     void testGetProductById_InvalidId() {
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> productService.getProductById(99L));
+        assertThrows(ResponseStatusException.class, () -> productService.getProductById(99L));
     }
 
     @Test
@@ -81,9 +88,7 @@ class ProductServiceTest {
     }
 
     @Test
-    void testUpdateProduct() throws IOException {
-        Product existing = new Product();
-        existing.setId(1L);
+    void testUpdateProduct() {
         existing.setName("Old");
 
         Product updated = new Product();
@@ -98,12 +103,12 @@ class ProductServiceTest {
 
     @Test
     void testDeleteProduct_Existing() {
-        when(productRepository.existsById(1L)).thenReturn(true);
+        when(productRepository.findById(1L)).thenReturn(Optional.of(existing));
 
         boolean result = productService.deleteProduct(1L);
 
         assertTrue(result);
-        verify(productRepository).deleteById(1L);
+        verify(productRepository).delete(existing);
     }
 
     @Test

@@ -27,11 +27,14 @@
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 import ProductTable from '@/views/products/ProductsTable.vue';
+import { PermissionStore } from "@/stores/PermissionStore";
 import api from '@/axios';
 import config from "@/../config";
 import { useAuthStore } from '@/stores/AuthStore';
 
 const router = useRouter();
+const permissionStore = PermissionStore();
+permissionStore.isAllowed("manage_products");
 const authStore = useAuthStore();
 
 const addProduct = () => {

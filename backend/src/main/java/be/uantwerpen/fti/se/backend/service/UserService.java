@@ -13,7 +13,6 @@ import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -25,7 +24,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-
 
 @Service
 public class UserService {
@@ -45,9 +43,6 @@ public class UserService {
     private PasswordEncoder passwordEncoder;
 
     @Autowired private AuthenticationManager authManager;
-
-
-    private final ModelMapper modelmapper = new ModelMapper();
 
     public User createUser(UserEditDto userEditDto) {
         User newUser = updateUserInformation(new User(), userEditDto);
@@ -176,9 +171,56 @@ public class UserService {
         }
     }
 
-    private boolean validatePassword(String password)
+    public void acceptUser(Long id)
     {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User does not exist"));
 
+        Group pending = groupRepository.findByName("Pending")
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pending group does not exist"));
+        Group users = groupRepository.findByName("Users")
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pending group does not exist"));
+        if(!user.getGroups().contains(pending))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User was already accepted");
+        if(user.getGroups().contains(users))
+        {
+            user.removeGroup(pending);
+            pending.removeUser(user);
+            userRepository.save(user);
+            groupRepository.save(pending);
+
+            return;
+        }
+
+        user.removeGroup(pending);
+        pending.removeUser(user);
+        groupRepository.save(pending);
+
+        user.addGroup(users);
+        users.addUser(user);
+        userRepository.save(user);
+        groupRepository.save(users);
+    }
+
+    public boolean validatePassword(String password)
+    {
+        if(password == null)
+            return false;
+
+        if(password.length() < 8)
+            return false;
+
+        if(password.length() > 14)
+            return false;
+
+        if(!password.matches(".*\\d.*"))
+            return false;
+
+        if(!password.matches(".*[a-z].*"))
+            return false;
+
+        if(!password.matches(".*[A-Z].*"))
+            return false;
 
         return true;
     }

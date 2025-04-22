@@ -6,7 +6,9 @@ import config from "../../../config";
 import {useAuthStore} from "@/stores/AuthStore";
 import {useRouter} from 'vue-router';
 import {User} from "@/models/User";
+import {PermissionStore} from "@/stores/PermissionStore";
 
+const permissionStore = PermissionStore()
 const authStore = useAuthStore();
 const events = ref([]);
 const loggedInUser = ref(User);
@@ -18,6 +20,12 @@ const successMessage = ref('');
 const errorMessage = ref(''); // For holding error messages
 const snackbarError = ref(false); // To show the snackbar
 const isLoading = ref(true);
+function getParticipants(event)
+{
+  return event.participants.filter(
+      (user) => !user.visibleInEvents
+  ).length;
+}
 
 const fetchJoinedEvents = async () => {
   try {
@@ -94,7 +102,9 @@ const formatDate = (dateString: string) => {
   }).format(new Date(dateString));
 };
 
-onMounted(fetchJoinedEvents);
+onMounted(() => {
+  permissionStore.isAllowed("join_events");
+  fetchJoinedEvents;});
 </script>
 
 <template>
@@ -134,10 +144,19 @@ onMounted(fetchJoinedEvents);
                 <p><strong>Date:</strong> {{ formatDate(event.date) }}</p>
                 <p><strong>Location:</strong> {{ event.location }}</p>
                 <p><strong>Participants:</strong>
-                  <span v-if="event.participants.length">
-                    {{ event.participants.map(p => ' '+ p.firstName + ' ' + p.lastName).join(', ') }}
+                  <span class="ma-1" v-if="event.participants.length">
+                    <span v-for="user in event.participants" :key="user.id" class="mr-1">
+                      <v-chip size="small" color="black lighten-2" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
+                        {{ user.firstName }} {{ user.lastName }}
+                      </v-chip>
+                    </span>
+                    <v-chip size="small" color="black lighten-2" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
+                      +{{getParticipants(event)}} others
+                    </v-chip>
                   </span>
-                  <span v-else>No Participants</span>
+                  <span v-else>
+                    &nbsp;No Participants
+                  </span>
                 </p>
               </v-col>
               <!-- Join Button or Delete Button based on user participation -->

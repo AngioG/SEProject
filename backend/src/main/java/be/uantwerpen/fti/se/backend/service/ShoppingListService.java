@@ -9,12 +9,15 @@ import be.uantwerpen.fti.se.backend.repository.ProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
+import be.uantwerpen.fti.se.backend.service.MailService.MailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -31,6 +34,15 @@ public class ShoppingListService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ProductService productService;
+
+    @Autowired
+    private MailService mailService;
+
+    @Autowired
+    private PayPalService payPalService;
 
     public ShoppingListDTO getOrCreateShoppingList(Long userId) {
         User user = userRepository.findById(userId)
@@ -85,7 +97,29 @@ public class ShoppingListService {
             } else {
                 shoppingList.getProducts().remove(shoppingListProduct);
                 shoppingListProductRepository.delete(shoppingListProduct);
+                if(shoppingListProduct.getProduct().isThirdParty())
+                    productRepository.delete(shoppingListProduct.getProduct());
             }
+        } else {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found in shopping list");
+        }
+    }
+
+    public void deleteProductFromShoppingList(Long userId, Long productId) {
+        ShoppingListDTO dto = getOrCreateShoppingList(userId);
+        ShoppingList shoppingList = shoppingListRepository.findById(dto.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shopping list not found"));
+
+        Optional<ShoppingListProduct> existingProduct = shoppingList.getProducts().stream()
+                .filter(p -> p.getId().equals(productId))
+                .findFirst();
+
+        if (existingProduct.isPresent()) {
+            ShoppingListProduct shoppingListProduct = existingProduct.get();
+            shoppingList.getProducts().remove(shoppingListProduct);
+            shoppingListProductRepository.delete(shoppingListProduct);
+            if(shoppingListProduct.getProduct().isThirdParty())
+                productRepository.delete(shoppingListProduct.getProduct());
         } else {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found in shopping list");
         }
@@ -99,26 +133,41 @@ public class ShoppingListService {
      * If any step fails, the transaction is rolled back to ensure consistency.
      */
     @Transactional
-    public void checkout(Long userId, double totalAmount) {
+    public void checkout(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        ShoppingListDTO dto = getOrCreateShoppingList(userId);
+        ShoppingList shoppingList = shoppingListRepository.findById(dto.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shopping list not found"));
+        double totalAmount = 0;
+        for (ShoppingListProduct product : shoppingList.getProducts()) {
+            totalAmount += productService.getPrice(product.getProduct().getId(), product.getQuantity());
+        }
+        totalAmount = totalAmount * payPalService.getConversionRate();
 
         if (user.getImagineCoinBalance() < totalAmount) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient balance");
         }
 
-        ShoppingListDTO dto = getOrCreateShoppingList(userId);
-        ShoppingList shoppingList = shoppingListRepository.findById(dto.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shopping list not found"));
-
-        user.setImagineCoinBalance(user.getImagineCoinBalance() - totalAmount);
-        userRepository.save(user);
-
+        List<ShoppingListProduct> bought = new ArrayList<>();
         for (ShoppingListProduct product : shoppingList.getProducts()) {
+            bought.add(product);
             shoppingListProductRepository.delete(product);
+            if(product.getProduct().isThirdParty())
+                productRepository.delete(product.getProduct());
         }
 
+        user.setImagineCoinBalance(user.getImagineCoinBalance() - totalAmount);
         shoppingList.getProducts().clear();
+        userRepository.save(user);
         shoppingListRepository.save(shoppingList);
+
+        try{
+            mailService.sendOrderEmail(user, bought, totalAmount);
+        }
+        catch(Exception e){
+
+        }
     }
 }

@@ -172,7 +172,10 @@ export default {
       }
     };
 
-    onMounted(fetchBatches);
+    onMounted(() => {
+      permissionStore.isAllowed("manage_products");
+      fetchBatches;
+    });
 
     return {
       productId,

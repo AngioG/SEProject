@@ -34,6 +34,7 @@ public class ProjectController
     }
 
     @GetMapping()
+    @PreAuthorize("hasAuthority('see_projects')")
     public Iterable<ProjectDTO> getAllProjects()
     {
         List<ProjectDTO> projects = new ArrayList<>();
@@ -42,6 +43,7 @@ public class ProjectController
     }
 
     @GetMapping("/user/{id}")
+    @PreAuthorize("hasAuthority('see_projects')")
     public Iterable<ProjectDTO> getMyProjects(@PathVariable long id)
     {
         List<ProjectDTO> projects = new ArrayList<>();
@@ -50,6 +52,7 @@ public class ProjectController
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('see_projects')")
     public ProjectDTO getProject(@PathVariable long id)
     {
         Project project = projectRepository.findById(id)

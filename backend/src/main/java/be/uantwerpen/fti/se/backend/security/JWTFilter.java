@@ -34,7 +34,6 @@ public class JWTFilter extends OncePerRequestFilter {
         if (authHeader != null && !authHeader.isBlank() && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
         } else {
-            // Cerca il token nei cookie
             if (request.getCookies() != null) {
                 for (Cookie cookie : request.getCookies()) {
                     if ("jwt-token".equals(cookie.getName())) {

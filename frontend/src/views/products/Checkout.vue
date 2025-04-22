@@ -5,7 +5,7 @@
         <v-icon icon="mdi-currency-eur" style="margin-left:2%"></v-icon>
         <v-toolbar-title>CHECKOUT</v-toolbar-title>
         <v-chip variant="tonal" rounded="0" class="mx-4">
-          Your Balance: €{{ currentUser.imagineCoinBalance }}
+          Your Balance: {{ currentUser.imagineCoinBalance }}
         </v-chip>
       </v-toolbar>
 
@@ -21,13 +21,14 @@
                 <v-chip variant="outlined" size="x-small" class="ml-2">x{{ shoppingProduct.quantity }}</v-chip>
               </div>
               <v-chip class="pl-0" variant="plain" size="small">
-                Price/Unit €{{ (productPrices[shoppingProduct.product.id] ?? 0).toFixed(2) }}
+                Price/Unit {{ ((productPrices[shoppingProduct.product.id] ?? 0) * conversion_rate).toFixed(2)}} (€{{ (productPrices[shoppingProduct.product.id] ?? 0).toFixed(2) }})
               </v-chip>
             </div>
 
             <div>
               <v-chip variant="text">
-                €{{ (shoppingProduct.quantity * (productPrices[shoppingProduct.product.id] ?? 0)).toFixed(2) }}
+                {{ (shoppingProduct.quantity * conversion_rate * (productPrices[shoppingProduct.product.id] ?? 0)).toFixed(2) }}
+                (€{{ (shoppingProduct.quantity * (productPrices[shoppingProduct.product.id] ?? 0)).toFixed(2) }})
               </v-chip>
               <v-btn icon="mdi-delete" rounded="0" variant="tonal" size="small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2"></v-btn>
             </div>
@@ -39,7 +40,7 @@
       <v-card class="pa-4 ma-2" elevation="2">
         <div class="d-flex justify-space-between w-100">
           <div>Total: </div>
-          <div>€{{ totalShoppingListPrice.toFixed(2) }}</div>
+          <div>{{ parseFloat(totalShoppingListPrice.toFixed(2)) * conversion_rate }} (€{{ totalShoppingListPrice.toFixed(2) }})</div>
         </div>
       </v-card>
 
@@ -72,13 +73,15 @@ import { ShoppingList } from "@/models/ShoppingList";
 import { ShoppingListProduct } from "@/models/ShoppingListProduct";
 
 const authStore = useAuthStore();
-const permissionStore = PermissionStore();
 const shoppingList = ref<ShoppingList>(new ShoppingList(0, new Array<ShoppingListProduct>()));
 const alertType = ref<"error" | "success" | "info" | "warning" | "">("");
 const message = ref<string>("");
 const currentUser = ref<User>(new User(0, "", "", "", 0));
 const paymentCompleted = ref<boolean>(false);
 const productPrices = ref<Record<number, number>>({});
+const permissionStore = PermissionStore();
+const conversion_rate = ref<number>();
+permissionStore.isAllowed("buy_products");
 
 const totalShoppingListPrice = computed(() => {
   return shoppingList.value.products.reduce((total, item) => {
@@ -88,12 +91,14 @@ const totalShoppingListPrice = computed(() => {
 });
 
 onMounted(() => {
+  permissionStore.isAllowed("buy_products");
   refresh();
 });
 
 async function refresh() {
   await fetchShoppingList();
   await getUser();
+  await getConversionRate();
 }
 
 async function getUser() {
@@ -107,7 +112,7 @@ async function getUser() {
 async function finishCheckout() {
   try {
     await axios.post(
-        config["API_URL"] + `/shopping-list/checkout/${permissionStore.UserID}?total=${totalShoppingListPrice.value}`,
+        config["API_URL"] + `/shopping-list/checkout/${permissionStore.UserID}?total=${totalShoppingListPrice.value * conversion_rate.value}`,
         {},
         { headers: authStore.authHeader() }
     );
@@ -169,5 +174,15 @@ async function removeFromShoppingList(product: ShoppingListProduct) {
 
 function goToProducts() {
   window.location.href = "/products";
+}
+
+async function getConversionRate() {
+  try {
+    const response = await axios.get(config["API_URL"] + '/paypal/conversion_rate', {headers: authStore.authHeader()});
+    conversion_rate.value = response.data
+    console.log("Conversion rate: ", response.data)
+  } catch (error) {
+    console.error("Error fetching conversion rate: " + error);
+  }
 }
 </script>

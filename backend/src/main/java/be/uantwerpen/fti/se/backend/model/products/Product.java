@@ -1,6 +1,7 @@
 package be.uantwerpen.fti.se.backend.model.products;
 
 import be.uantwerpen.fti.se.backend.model.images.ImageData;
+import be.uantwerpen.fti.se.backend.model.products.dto.ThirdPartyProductDTO;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -18,8 +19,12 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String name;
+
+    private boolean thirdParty;
+
+    private float price;
 
     private String description;
 
@@ -44,5 +49,14 @@ public class Product {
     public Product(String name, String description) {
         this.name = name;
         this.description = description;
+        this.price = 0.0f;
+        this.thirdParty = false;
+    }
+
+    public Product(ThirdPartyProductDTO product) {
+        this.name = product.getName();
+        this.description = product.getDescription();
+        this.price = product.getPrice();
+        this.thirdParty = true;
     }
 }

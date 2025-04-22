@@ -6,7 +6,9 @@ import {useAuthStore} from "@/stores/AuthStore";
 import config from "../../../config";
 import api from "@/axios"
 import {User} from "@/models/User";
+import {PermissionStore} from "@/stores/PermissionStore";
 
+const permissionStore = PermissionStore()
 const authStore = useAuthStore();
 const events = ref([]);
 const searchQuery = ref('');
@@ -21,6 +23,14 @@ const snackbarSuccess = ref(false); // To show the snackbar
 const loggedInUser = ref(User)
 const successMessage = ref(''); // For holding error messages
 const isLoading = ref(true)
+
+function getParticipants(event)
+{
+  return event.participants.filter(
+      (user) => !user.visibleInEvents
+  ).length;
+}
+
 const formatDate = (dateString: string) => {
   if (!dateString) return "No Date";
   return new Intl.DateTimeFormat("en-GB", {
@@ -31,6 +41,8 @@ const formatDate = (dateString: string) => {
     minute: "2-digit",
   }).format(new Date(dateString));
 };
+
+
 
 const fetchEvents = async () => {
   try {
@@ -170,7 +182,9 @@ const isUserParticipant = (event) => {
   return event.participants.some(p => p.id === loggedInUser.value.id);
 };
 
-onMounted(fetchEvents);
+onMounted(() => {
+  permissionStore.isAllowed("see_events");
+  fetchEvents();});
 </script>
 
 <template>
@@ -194,6 +208,7 @@ onMounted(fetchEvents);
           <v-container>
             <v-row justify="end" class="mb-5">
               <v-btn
+                  v-if="permissionStore.hasPermission('join_events')"
                   color="secondary"
                   prepend-icon="mdi-account-check"
                   class="text-white"
@@ -245,14 +260,25 @@ onMounted(fetchEvents);
                 <p><strong>Location:</strong> {{ event.location }}</p>
                 <p><strong>Duration:</strong> {{ event.duration + ' ' + 'minutes'}}</p>
                 <p><strong>Participants:</strong>
-                  <span v-if="event.participants.length">
-                    {{ event.participants.map(p => ' '+ p.firstName + ' ' + p.lastName).join(', ') }}
+                  <span class="ma-1" v-if="event.participants.length">
+                    <span v-for="user in event.participants" :key="user.id" class="mr-1">
+                      <v-chip size="small" color="black lighten-2" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
+                        {{ user.firstName }} {{ user.lastName }}
+                      </v-chip>
+                    </span>
+                    <v-chip size="small" color="black lighten-2" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
+                      +{{getParticipants(event)}} others
+                    </v-chip>
                   </span>
-                  <span v-else>&nbsp;No Participants</span>
+                  <span v-else>
+                    &nbsp;No Participants
+                  </span>
                 </p>
               </v-col>
               <!-- Join Button or Delete Button based on user participation -->
-              <v-col cols="4" class="d-flex justify-end actions-col">
+              <v-col cols="4"
+                     class="d-flex justify-end actions-col"
+                      v-if="permissionStore.hasPermission('manage_products')">
                 <v-btn
                     v-if="!isUserParticipant(event)"
                     color="primary"

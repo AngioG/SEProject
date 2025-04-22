@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/products")
@@ -23,16 +24,17 @@ public class ProductController {
     private ProductService productService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('see_products')")
     public List<Product> getAllProducts() {
-        return productService.getAllProducts();
+        return productService.getAllProducts().stream()
+                .filter(product -> !product.isThirdParty()).collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('manage_products')")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable Long id) {
         Product product = productService.getProductById(id);
-        ProductDTO productDTO = new ProductDTO(product);
-        return ResponseEntity.ok(productDTO);
+        return product != null && !product.isThirdParty() ? ResponseEntity.ok(new ProductDTO(product)) : ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
     @PostMapping

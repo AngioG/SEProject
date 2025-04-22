@@ -67,7 +67,6 @@ import { PermissionStore } from '@/stores/PermissionStore';
 
 const authStore = useAuthStore();
 const permissionStore = PermissionStore();
-permissionStore.isAllowed("manage_products");
 
 const route = useRoute();
 const router = useRouter();
@@ -94,6 +93,7 @@ const rules = {
 };
 
 onMounted(async () => {
+  permissionStore.isAllowed("manage_products");
   try {
     const tagResponse = await api.get('tags', { headers: authStore.authHeader() });
     tags.value = tagResponse.data;

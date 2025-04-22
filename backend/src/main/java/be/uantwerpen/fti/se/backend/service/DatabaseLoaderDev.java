@@ -36,25 +36,16 @@ import java.util.Set;
 public class DatabaseLoaderDev {
     @Autowired
     private PasswordEncoder passwordEncoder;
-
     @Autowired
     public UserRepository userRepository;
-
     @Autowired
     private PermissionRepository permissionRepository;
-
     @Autowired
     private GroupRepository groupRepository;
-
     @Autowired
     private EventRepository eventRepository;
-
     @Autowired
     private ProductRepository productRepository;
-
-    @Autowired
-    private BatchRepository batchRepository;
-
     @Autowired
     private ProjectService projectService;
 
@@ -66,11 +57,11 @@ public class DatabaseLoaderDev {
     @Autowired
     private ImageService imageService;
 
-    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository) {
+    public DatabaseLoaderDev(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, TagRepository tagRepository, PermissionRepository permissionRepository) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
-        this.batchRepository = batchRepository;
         this.tagRepository = tagRepository;
+        this.permissionRepository = permissionRepository;
     }
 
     @PostConstruct
@@ -78,6 +69,8 @@ public class DatabaseLoaderDev {
         List<Permission> defaultPermissions = Arrays.asList(
                 new Permission("see_permissions", ""),
                 new Permission("manage_permissions", ""),
+                new Permission("see_products", ""),
+                new Permission("buy_products", ""),
                 new Permission("manage_products", ""),
                 new Permission("manage_batches", ""),
                 new Permission("see_users", ""),
@@ -86,9 +79,17 @@ public class DatabaseLoaderDev {
                 new Permission("manage_wallet", ""),
                 new Permission("see_groups", ""),
                 new Permission("manage_groups", ""),
+                new Permission("see_projects", ""),
+                new Permission("join_projects", ""),
                 new Permission("manage_projects", ""),
+                new Permission("see_events", ""),
+                new Permission("join_events", ""),
                 new Permission("manage_events", ""),
-                new Permission("add_money_paypal", "")
+                new Permission("email_verified", ""),
+                new Permission("manage_shopping_list", ""),
+                new Permission("add_money_paypal", ""),
+                new Permission("see_conversion_rate", ""),
+                new Permission("edit_conversion_rate", "")
         );
         permissionRepository.saveAll(defaultPermissions);
 
@@ -96,8 +97,28 @@ public class DatabaseLoaderDev {
         gr1.setPermissions((List<Permission>) permissionRepository.findAll());
         groupRepository.save(gr1);
         Group gr2 = new Group("Users");
-        gr2.setPermissions(Arrays.asList(permissionRepository.findByName("add_money_paypal").get()));
+        List<Permission> usersPermissions = Arrays.asList(
+                permissionRepository.findByName("buy_products").get(),
+                permissionRepository.findByName("see_products").get(),
+                permissionRepository.findByName("see_projects").get(),
+                permissionRepository.findByName("join_projects").get(),
+                permissionRepository.findByName("see_events").get(),
+                permissionRepository.findByName("join_events").get(),
+                permissionRepository.findByName("email_verified").get(),
+                permissionRepository.findByName("add_money_paypal").get(),
+                permissionRepository.findByName("see_conversion_rate").get()
+        );
+        gr2.setPermissions(usersPermissions);
         groupRepository.save(gr2);
+        Group gr3 = new Group("Pending");
+        List<Permission> pendingPermissions = Arrays.asList(
+                permissionRepository.findByName("email_verified").get(),
+                permissionRepository.findByName("see_products").get(),
+                permissionRepository.findByName("see_projects").get(),
+                permissionRepository.findByName("see_events").get()
+        );
+        gr3.setPermissions(pendingPermissions);
+        groupRepository.save(gr3);
 
 
         User u1 = new User("john.doe@uantwerpen.be", passwordEncoder.encode("password"), "John", "Doe");
@@ -109,6 +130,10 @@ public class DatabaseLoaderDev {
         admin.addGroup(gr2);
         admin.setImagineCoinBalance(2000.00);
         userRepository.save(admin);
+
+        User pending = new User("pending@gmail.com", passwordEncoder.encode("password"), "Pending", "User");
+        pending.addGroup(gr3);
+        userRepository.save(pending);
 
         File productImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Product_Laptop.jpg");
         byte[] productImageByte = Files.readAllBytes(productImage.toPath());

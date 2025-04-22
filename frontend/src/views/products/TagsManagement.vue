@@ -51,7 +51,10 @@
 import { onMounted, ref } from 'vue';
 import api from '@/axios';
 import { useAuthStore } from '@/stores/AuthStore';
+import { PermissionStore } from "@/stores/PermissionStore";
 
+const permissionStore = PermissionStore();
+permissionStore.isAllowed('manage_products')
 const authStore = useAuthStore();
 
 const headers = [

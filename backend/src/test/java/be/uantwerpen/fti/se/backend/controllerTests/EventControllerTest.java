@@ -78,7 +78,10 @@ public class EventControllerTest {
         userRepository.deleteAll();
 
         // Manually set authentication
-        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("manage_events"));
+        List<GrantedAuthority> authorities = List.of(
+                new SimpleGrantedAuthority("see_events"),
+                new SimpleGrantedAuthority("join_events"),
+                new SimpleGrantedAuthority("manage_events"));
         Authentication authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(authentication);
 

@@ -33,7 +33,7 @@
 
       <v-data-table :items="filteredProducts" :headers="headers">
         <template v-slot:item.price="{ item }">
-          <span>{{ productPrices[item.id] !== 0 ? `€${productPrices[item.id].toFixed(2)}` : 'Out of stock' }}</span>
+          <span>{{ productPrices[item.id] !== 0 ? `${(productPrices[item.id] * conversion_rate).toFixed(2)} (€${productPrices[item.id].toFixed(2)})` : 'Out of stock' }}</span>
         </template>
         <template v-slot:item.actions="{ item }">
           <v-btn icon variant="text" class="mx-1" @click="editProduct(item.id)">
@@ -52,6 +52,8 @@
 </template>
 
 <script lang="ts" setup>
+import axios from "axios";
+import config from "../../../config";
 import { computed, defineEmits, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '@/axios';
@@ -69,6 +71,8 @@ const allTags = ref([]);
 const selectedTags = ref<number[]>([]);
 const searchName = ref('');
 const loading = ref(true);
+
+const conversion_rate = ref<number>(1)
 
 const headers = [
   { text: 'Name', value: 'name' },
@@ -136,8 +140,19 @@ const deleteProduct = async (productId: number) => {
   }
 };
 
+async function getConversionRate() {
+  try {
+    const response = await axios.get(config["API_URL"] + '/paypal/conversion_rate', {headers: authStore.authHeader()});
+    conversion_rate.value = response.data
+    console.log("Conversion rate: ", response.data)
+  } catch (error) {
+    console.error("Error fetching conversion rate: " + error);
+  }
+}
+
 onMounted(() => {
   fetchProducts();
   fetchTags();
+  getConversionRate();
 });
 </script>

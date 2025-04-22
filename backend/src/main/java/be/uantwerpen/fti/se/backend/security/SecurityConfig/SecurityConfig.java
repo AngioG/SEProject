@@ -1,5 +1,7 @@
-package be.uantwerpen.fti.se.backend.security;
+package be.uantwerpen.fti.se.backend.security.SecurityConfig;
 
+import be.uantwerpen.fti.se.backend.security.IFUserDetailsService;
+import be.uantwerpen.fti.se.backend.security.JWTFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;

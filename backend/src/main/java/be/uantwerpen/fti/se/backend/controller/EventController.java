@@ -50,6 +50,7 @@ public class EventController {
 
     // GET all events with appropriate security roles
     @GetMapping
+    @PreAuthorize("hasAuthority('see_events')")
     public ResponseEntity<List<EventGetDto>> getEvents() {
         try {
             logger.info("GET: /events");
@@ -67,6 +68,7 @@ public class EventController {
 
     // GET an event by ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('see_events')")
     public ResponseEntity<EventGetDto> getEventById(@PathVariable Long id) {
         try {
             logger.info("GET: /events/" + id);
@@ -110,6 +112,7 @@ public class EventController {
         }
     }
     @PutMapping("/join/{id}")
+    @PreAuthorize("hasAuthority('join_events')")
     public ResponseEntity<String> joinEvent(@PathVariable Long id, @RequestBody UserGetDto userGetDto) {
         try {
             // Log the update request
@@ -138,6 +141,7 @@ public class EventController {
     }
 
     @PutMapping("/leave/{id}")
+    @PreAuthorize("hasAuthority('join_events')")
     public ResponseEntity<String> leaveEvent(@PathVariable Long id, @RequestBody UserGetDto userGetDto) {
         try {
             // Log the update request
