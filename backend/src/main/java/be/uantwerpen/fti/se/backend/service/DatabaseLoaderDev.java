@@ -14,12 +14,12 @@ import be.uantwerpen.fti.se.backend.repository.*;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StreamUtils;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -130,33 +130,33 @@ public class DatabaseLoaderDev {
         pending.addGroup(gr3);
         userRepository.save(pending);
 
-        File productImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Product_Laptop.jpg");
-        byte[] productImageByte = Files.readAllBytes(productImage.toPath());
-        ImageData image = imageService.uploadImage(productImage.getName(), "image/jpg", productImageByte);
+        ClassPathResource productImage = new ClassPathResource("images/Product_Laptop.jpg");
+        byte[] productImageByte = StreamUtils.copyToByteArray(productImage.getInputStream());
+        ImageData image = imageService.uploadImage(productImage.getFilename(), "image/jpg", productImageByte);
         Product p1 = new Product("Laptop", "Powerful gaming laptop");
-        Product p = productRepository.save(p1);
-        p.setImage(image);
-        productRepository.save(p);
+        p1 = productRepository.save(p1);
+        p1.setImage(image);
+        p1 = productRepository.save(p1);
 
-        productImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Product_Smartphone.jpg");
-        productImageByte = Files.readAllBytes(productImage.toPath());
-        image = imageService.uploadImage(productImage.getName(), "image/jpg", productImageByte);
+        productImage = new ClassPathResource("images/Product_Smartphone.jpg");
+        productImageByte = StreamUtils.copyToByteArray(productImage.getInputStream());
+        image = imageService.uploadImage(productImage.getFilename(), "image/jpg", productImageByte);
         Product p2 = new Product("Smartphone", "Latest model with AMOLED display");
-        p = productRepository.save(p2);
-        p.setImage(image);
-        productRepository.save(p);
+        p2 = productRepository.save(p2);
+        p2.setImage(image);
+        p2 = productRepository.save(p2);
 
-        productImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Product_WirelessHeadphones.jpg");
-        productImageByte = Files.readAllBytes(productImage.toPath());
-        image = imageService.uploadImage(productImage.getName(), "image/jpg", productImageByte);
+        productImage = new ClassPathResource("images/Product_WirelessHeadphones.jpg");
+        productImageByte = StreamUtils.copyToByteArray(productImage.getInputStream());
+        image = imageService.uploadImage(productImage.getFilename(), "image/jpg", productImageByte);
         Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones");
-        p = productRepository.save(p3);
-        p.setImage(image);
-        productRepository.save(p);
+        p3 = productRepository.save(p3);
+        p3.setImage(image);
+        p3 = productRepository.save(p3);
 
-        File imagineLabLogo = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/imaginelab_logo.png");
-        byte[] imagineLabBytes = Files.readAllBytes(imagineLabLogo.toPath());
-        imageService.uploadImage(imagineLabLogo.getName(), "image/png", imagineLabBytes);
+        ClassPathResource imagineLabLogo = new ClassPathResource("images/imaginelab_logo.png");
+        byte[] imagineLabBytes = StreamUtils.copyToByteArray(imagineLabLogo.getInputStream());
+        imageService.uploadImage(imagineLabLogo.getFilename(), "image/png", imagineLabBytes);
 
         Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10));
         Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5));
@@ -170,9 +170,9 @@ public class DatabaseLoaderDev {
         productRepository.save(p2);
         productRepository.save(p3);
 
-        File eventImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Event_test_picture.jpg");
-        byte[] eventImageByte = Files.readAllBytes(eventImage.toPath());
-        ImageData eventImageData = imageService.uploadImage(eventImage.getName(), "image/jpg", eventImageByte);
+        ClassPathResource eventImage = new ClassPathResource("images/Event_test_picture.jpg");
+        byte[] eventImageByte = StreamUtils.copyToByteArray(eventImage.getInputStream());
+        ImageData eventImageData = imageService.uploadImage(eventImage.getFilename(), "image/jpg", eventImageByte);
         Set<User> participants = new HashSet<>();
         participants.add(u1);
         participants.add(admin);
@@ -181,19 +181,19 @@ public class DatabaseLoaderDev {
         e.setCoverPicture(eventImageData);
         eventRepository.save(e);
 
-        File projectImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Project_Counterfeit.jpg");
-        byte[] projectImageByte = Files.readAllBytes(projectImage.toPath());
+        ClassPathResource projectImage = new ClassPathResource("images/Project_Counterfeit.jpg");
+        byte[] projectImageByte = StreamUtils.copyToByteArray(projectImage.getInputStream());
         Set<User> contributors = new HashSet<>(Arrays.asList(u1, admin));
         Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
-        projectService.createProject(testProject, projectImage.getName(), "image/jpg", projectImageByte);
+        projectService.createProject(testProject, projectImage.getFilename(), "image/jpg", projectImageByte);
 
-        projectImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Project_Solar.jpg");
-        projectImageByte = Files.readAllBytes(projectImage.toPath());
+        projectImage = new ClassPathResource("images/Project_Solar.jpg");
+        projectImageByte = StreamUtils.copyToByteArray(projectImage.getInputStream());
         contributors = new HashSet<>(List.of(u1));
         Project draftProject = new Project("Smart Solar Inverter",
                 "Designing a smart inverter system for solar energy applications with real-time monitoring and fault detection.",
                 Status.Draft, contributors);
-        projectService.createProject(draftProject, projectImage.getName(), "image/jpg", projectImageByte);
+        projectService.createProject(draftProject, projectImage.getFilename(), "image/jpg", projectImageByte);
 
         contributors = new HashSet<>(List.of(admin));
         Project completedProject = new Project("Wireless Power Transfer for Medical Devices",
@@ -207,13 +207,13 @@ public class DatabaseLoaderDev {
                 Status.Canceled, contributors);
         projectService.createProject(canceledProject, null);
 
-        projectImage = new File("src/main/java/be/uantwerpen/fti/se/backend/uploads/Project_Battery.jpg");
-        projectImageByte = Files.readAllBytes(projectImage.toPath());
+        projectImage = new ClassPathResource("images/Project_Battery.jpg");
+        projectImageByte = StreamUtils.copyToByteArray(projectImage.getInputStream());
         contributors = new HashSet<>(List.of(u1, admin));
         Project johnAdminProject = new Project("Next-Generation Battery Technology",
                 "Developing high-performance, long-lasting battery technology for electric vehicles and renewable energy storage.",
                 Status.Completed, contributors);
-        projectService.createProject(johnAdminProject, projectImage.getName(), "image/jpg", projectImageByte);
+        projectService.createProject(johnAdminProject, projectImage.getFilename(), "image/jpg", projectImageByte);
 
         Tag t1 = new Tag("Electronics");
         Tag t2 = new Tag("Wearable");
