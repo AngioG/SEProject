@@ -18,6 +18,6 @@ public class ImageData
     private String type;
 
     @Lob
-    @Column(name = "imageData")
+    @Column(name = "imageData", columnDefinition = "LONGBLOB")
     private byte[] imageData;
 }
