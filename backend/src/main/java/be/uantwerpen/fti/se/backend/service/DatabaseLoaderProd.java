@@ -166,6 +166,10 @@ public class DatabaseLoaderProd {
                     "Developing high-performance, long-lasting battery technology for electric vehicles and renewable energy storage.",
                     Status.Completed, contributors);
             projectService.createProject(johnAdminProject, projectImage.getFilename(), "image/jpg", projectImageByte);
+
+            ClassPathResource imagineLabLogo = new ClassPathResource("images/imaginelab_logo.png");
+            byte[] imagineLabBytes = StreamUtils.copyToByteArray(imagineLabLogo.getInputStream());
+            imageService.uploadImage(imagineLabLogo.getFilename(), "image/png", imagineLabBytes);
         }
 
         if(productRepository.count() == 0) {
