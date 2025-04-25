@@ -7,12 +7,14 @@
     <div class="d-flex flex-column mt-4 mr-4">
       <v-btn class="mb-2"
              color="primary"
+             :disabled="route.name=='Profile'"
              href="/profile">
         <v-icon icon="mdi-account" style="margin-right: 5%"></v-icon>
         Profile
       </v-btn>
       <v-btn class="mb-2"
              color="primary"
+             :disabled="route.name=='ChangePassword'"
              href="/profile/password">
         <v-icon icon="mdi-lock" style="margin-right: 5%"></v-icon>
         Change Password
@@ -20,6 +22,7 @@
       <v-btn class="mb-2"
              color="primary"
              href="/profile/addCoins"
+             :disabled="route.name=='add imaginecoins'"
              v-if="permissionStore.hasPermission('add_money_paypal')">
         <v-icon icon="mdi-currency-eur" style="margin-right: 5%"></v-icon>
         Add Imaginecoins
@@ -34,7 +37,10 @@
 </style>
 <script setup lang="ts">
 import {PermissionStore} from "@/stores/PermissionStore";
+import {useRoute} from "vue-router";
 
+const route = useRoute();
+console.log(route.name);
 const permissionStore = PermissionStore()
 
 </script>
