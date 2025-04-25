@@ -23,7 +23,7 @@
       </v-col>
     </v-row>
 
-    <v-alert type="info" v-if="batches.length === 0" class="mt-4">
+    <v-alert type="info" v-if="hasFetched && batches.length === 0" class="mt-4">
       No batches expiring within the next {{ daysAhead }} days.
     </v-alert>
 
@@ -59,6 +59,8 @@ const headers = [
   { text: 'Expiration Date', value: 'expirationDate' }
 ];
 
+const hasFetched = ref(false);
+
 const fetchExpiringBatches = async () => {
   try {
     const response = await api.get(config["API_URL"] + `/api/batches/expiring-soon?daysAhead=${daysAhead.value}`, {
@@ -68,6 +70,8 @@ const fetchExpiringBatches = async () => {
   } catch (error) {
     console.error('Error fetching expiring batches:', error);
     batches.value = [];
+  } finally {
+    hasFetched.value = true;
   }
 };
 
