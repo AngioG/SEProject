@@ -23,6 +23,11 @@
         </div>
 
         <div class="mb-2">
+          <strong>Next Expiration:</strong>
+          <span>{{ formattedExpirationDate }}</span>
+        </div>
+
+        <div class="mb-2">
           <strong>Tags:</strong>
           <v-chip-group>
             <v-chip
@@ -67,14 +72,19 @@ const product = ref({
   tags: [],
 });
 
-const price = ref<number | null | undefined>(null);
+const price = ref<number | null>(null);
+const expirationDate = ref<string | null>(null);
 
-const canEdit = permissionStore.isAllowed('manage_products');
+const canEdit = computed(() => permissionStore.isAllowed('manage_products'));
 
 const formattedPrice = computed(() => {
   return typeof price.value === 'number' && price.value > 0
       ? `€${price.value.toFixed(2)}`
       : 'Out of stock';
+});
+
+const formattedExpirationDate = computed(() => {
+  return expirationDate.value ?? '–';
 });
 
 const goToEdit = () => {
@@ -113,8 +123,28 @@ const fetchPrice = async () => {
   }
 };
 
+const fetchExpirationDate = async () => {
+  try {
+    const response = await api.get(`/api/batches/product/${productId}`, {
+      headers: authStore.authHeader()
+    });
+    const batches = response.data;
+    const validBatches = batches
+        .filter((batch: any) => !batch.expirationDate || new Date(batch.expirationDate) > new Date())
+        .sort((a: any, b: any) => new Date(a.expirationDate).getTime() - new Date(b.expirationDate).getTime());
+
+    expirationDate.value = validBatches.length > 0
+        ? new Date(validBatches[0].expirationDate).toLocaleDateString()
+        : null;
+  } catch (error) {
+    console.error('Error fetching expiration date:', error);
+    expirationDate.value = null;
+  }
+};
+
 onMounted(() => {
   fetchProduct();
   fetchPrice();
+  fetchExpirationDate();
 });
 </script>

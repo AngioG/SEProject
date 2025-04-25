@@ -78,9 +78,19 @@ export const PermissionStore = defineStore('permission', () => {
         }
         return false
     }
-    function isAllowed(required: string) {
-        if(userID === null || userID.value === -1 || !authStore.isLoggedIn || !hasPermission(required))
+    function isAllowed(required: string): boolean {
+        const allowed =
+            userID.value !== -1 &&
+            authStore.isLoggedIn &&
+            hasPermission(required);
+
+        if (!allowed) {
+            // returns back
             router.back();
+        }
+
+        // returns true or false
+        return allowed;
     }
 
     return {permissionLogout, getPermissions, hasPermission, UserID, isAdmin, isAllowed};

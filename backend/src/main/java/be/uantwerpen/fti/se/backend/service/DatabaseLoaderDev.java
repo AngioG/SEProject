@@ -20,11 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StreamUtils;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @Profile("DEV")
@@ -43,10 +41,8 @@ public class DatabaseLoaderDev {
     private ProductRepository productRepository;
     @Autowired
     private ProjectService projectService;
-
     @Autowired
     private ProjectRepository projectRepository;
-
     @Autowired
     private TagRepository tagRepository;
     @Autowired
@@ -115,7 +111,6 @@ public class DatabaseLoaderDev {
         gr3.setPermissions(pendingPermissions);
         groupRepository.save(gr3);
 
-
         User u1 = new User("john.doe@uantwerpen.be", passwordEncoder.encode("password"), "John", "Doe");
         u1.addGroup(gr2);
         userRepository.save(u1);
@@ -158,9 +153,9 @@ public class DatabaseLoaderDev {
         byte[] imagineLabBytes = StreamUtils.copyToByteArray(imagineLabLogo.getInputStream());
         imageService.uploadImage(imagineLabLogo.getFilename(), "image/png", imagineLabBytes);
 
-        Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10));
-        Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5));
-        Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2));
+        Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10), LocalDate.now().plusMonths(6));
+        Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5), LocalDate.now().plusMonths(3));
+        Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2), LocalDate.now().plusMonths(1));
 
         p1.setBatches(List.of(b1));
         p2.setBatches(List.of(b2));
@@ -173,9 +168,7 @@ public class DatabaseLoaderDev {
         ClassPathResource eventImage = new ClassPathResource("images/Event_test_picture.jpg");
         byte[] eventImageByte = StreamUtils.copyToByteArray(eventImage.getInputStream());
         ImageData eventImageData = imageService.uploadImage(eventImage.getFilename(), "image/jpg", eventImageByte);
-        Set<User> participants = new HashSet<>();
-        participants.add(u1);
-        participants.add(admin);
+        Set<User> participants = new HashSet<>(Arrays.asList(u1, admin));
         Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30), 60, "Antwerp", null, participants);
         Event e = eventRepository.save(test_event);
         e.setCoverPicture(eventImageData);
@@ -190,37 +183,27 @@ public class DatabaseLoaderDev {
         projectImage = new ClassPathResource("images/Project_Solar.jpg");
         projectImageByte = StreamUtils.copyToByteArray(projectImage.getInputStream());
         contributors = new HashSet<>(List.of(u1));
-        Project draftProject = new Project("Smart Solar Inverter",
-                "Designing a smart inverter system for solar energy applications with real-time monitoring and fault detection.",
-                Status.Draft, contributors);
+        Project draftProject = new Project("Smart Solar Inverter", "Designing a smart inverter system for solar energy applications with real-time monitoring and fault detection.", Status.Draft, contributors);
         projectService.createProject(draftProject, projectImage.getFilename(), "image/jpg", projectImageByte);
 
         contributors = new HashSet<>(List.of(admin));
-        Project completedProject = new Project("Wireless Power Transfer for Medical Devices",
-                "Researching and developing wireless power transfer systems for implantable medical devices to improve patient care.",
-                Status.On_hold, contributors);
+        Project completedProject = new Project("Wireless Power Transfer for Medical Devices", "Researching and developing wireless power transfer systems for implantable medical devices to improve patient care.", Status.On_hold, contributors);
         projectService.createProject(completedProject, null);
 
         contributors = new HashSet<>(List.of(u1));
-        Project canceledProject = new Project("Smart Home Automation with IoT",
-                "Designing a smart home system using IoT sensors for energy efficiency, security, and automation.",
-                Status.Canceled, contributors);
+        Project canceledProject = new Project("Smart Home Automation with IoT", "Designing a smart home system using IoT sensors for energy efficiency, security, and automation.", Status.Canceled, contributors);
         projectService.createProject(canceledProject, null);
 
         projectImage = new ClassPathResource("images/Project_Battery.jpg");
         projectImageByte = StreamUtils.copyToByteArray(projectImage.getInputStream());
         contributors = new HashSet<>(List.of(u1, admin));
-        Project johnAdminProject = new Project("Next-Generation Battery Technology",
-                "Developing high-performance, long-lasting battery technology for electric vehicles and renewable energy storage.",
-                Status.Completed, contributors);
+        Project johnAdminProject = new Project("Next-Generation Battery Technology", "Developing high-performance, long-lasting battery technology for electric vehicles and renewable energy storage.", Status.Completed, contributors);
         projectService.createProject(johnAdminProject, projectImage.getFilename(), "image/jpg", projectImageByte);
 
         Tag t1 = new Tag("Electronics");
         Tag t2 = new Tag("Wearable");
         Tag t3 = new Tag("Computing");
-        tagRepository.save(t1);
-        tagRepository.save(t2);
-        tagRepository.save(t3);
+        tagRepository.saveAll(List.of(t1, t2, t3));
 
         p1.setTags(Set.of(t1, t3));
         p2.setTags(Set.of(t1, t2));

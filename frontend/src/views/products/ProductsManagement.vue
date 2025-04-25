@@ -14,6 +14,10 @@
         <v-icon left>mdi-plus</v-icon>
         Add Product
       </v-btn>
+      <v-btn color="orange" class="mr-2" @click="goToExpiringBatches" elevation="2">
+        <v-icon left>mdi-calendar-alert</v-icon>
+        Expiring Batches
+      </v-btn>
       <v-btn color="red" @click="deleteEmptyBatches" elevation="2">
         <v-icon left>mdi-trash-can-outline</v-icon>
         Delete Empty Batches
@@ -43,6 +47,10 @@ const addProduct = () => {
 
 const goToTagManagement = () => {
   router.push({ name: 'AdminTagsManagement' });
+};
+
+const goToExpiringBatches = () => {
+  router.push({ name: 'AdminExpiringBatches' });
 };
 
 const manageBatches = (productId: number) => {
