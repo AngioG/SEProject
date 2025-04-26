@@ -97,7 +97,7 @@ class EventServiceTest {
         EventEditDto editDto = new EventEditDto();
         editDto.setName("Updated Event");
         editDto.setStartTime(LocalDateTime.of(2025, 3, 16, 10, 30));
-        editDto.setEndTime(LocalDateTime.of(2025, 3, 16, 10, 30));
+        editDto.setEndTime(LocalDateTime.of(2025, 3, 16, 12, 30));
         editDto.setLocation("location");
         editDto.setDescription("test");
 
