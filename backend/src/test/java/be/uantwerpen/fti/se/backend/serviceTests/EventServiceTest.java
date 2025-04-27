@@ -40,7 +40,7 @@ class EventServiceTest {
                 LocalDateTime.of(2025, 3, 16, 10, 30),
                 LocalDateTime.of(2025, 3, 16, 12, 30),
                 "Test Location",
-                "cover.jpg",
+                null,
                 new HashSet<>()
         );
         sampleEvent.setId(1L);

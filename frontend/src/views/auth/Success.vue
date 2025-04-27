@@ -6,7 +6,7 @@
   >
     <v-card class="elevation-12 w-50" min-width="300">
       <v-toolbar color="primary">
-        <v-toolbar-title>Email Reset</v-toolbar-title>
+        <v-toolbar-title>Verify Email</v-toolbar-title>
       </v-toolbar>
       <v-card-text>
         <v-alert

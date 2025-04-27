@@ -5,7 +5,9 @@ import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import com.paypal.api.payments.*;
 import com.paypal.base.rest.APIContext;
 import com.paypal.base.rest.PayPalRESTException;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +16,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+@Getter
+@Setter
 @Service
 @RequiredArgsConstructor
 public class PayPalService {
@@ -22,6 +26,8 @@ public class PayPalService {
 
     @Autowired
     private final APIContext apiContext;
+
+    private double conversionRate = 1.0;
 
     public Payment createPayment(Double total,
                                  String currency,
@@ -68,7 +74,7 @@ public class PayPalService {
         return payment.execute(apiContext, paymentExecution);
     }
 
-    public void addCoinsById(Long id, int amount) {
+    public void addCoinsById(Long id, double amount) {
         Optional<User> userOptional = userRepository.findById(id);
         if (userOptional.isPresent()) {
             User user = userOptional.get();

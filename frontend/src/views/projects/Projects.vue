@@ -14,8 +14,6 @@ const deleteProjectId = ref<number>();
 const deleteDialog = ref<boolean>(false);
 const showError = ref<boolean>(false);
 const errorMessage = ref<string>("");
-
-const route = useRoute();
 const isAdmin = ref<boolean>(false);
 const permissionStore = PermissionStore()
 
@@ -136,9 +134,14 @@ function deleteProject(id: number | undefined) {
               class="pa-2 d-flex flex-column justify-space-between elevation-2 hover:elevation-4"
               :style="{ backgroundColor: '#f9f9f9', borderRadius: '10px' }"
           >
+            <v-img class="elevation-2" cover v-if="project.imageName" height="170" :src='config["API_URL"]+"/image/"+project.imageName'  alt="Project Image"></v-img>
+            <v-img class="elevation-2" cover v-if="!project.imageName" height="170" :src='config["API_URL"]+"/image/imaginelab_logo.png"'  alt="Project Image"></v-img>
+
             <v-card-title class="text-h6 font-weight-bold">
               {{ project.name }}
             </v-card-title>
+
+
 
             <v-card-subtitle class="d-flex justify-space-between align-center">
               <v-chip
@@ -181,10 +184,6 @@ function deleteProject(id: number | undefined) {
         </v-col>
       </v-row>
     </v-container>
-
-
-
-
 
     <v-dialog
         v-model="deleteDialog"

@@ -13,10 +13,8 @@ import be.uantwerpen.fti.se.backend.service.ShoppingListService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,7 +37,7 @@ public class ShoppingListController {
     @Autowired
     private ProductRepository productRepository;
 
-    @GetMapping("{id}")
+    @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('buy_products')")
     public ShoppingListDTO getShoppingList(@PathVariable Long id) {
         return shoppingListService.getOrCreateShoppingList(id);
@@ -70,6 +68,7 @@ public class ShoppingListController {
      */
     @PostMapping("/checkout/{userId}")
     public ResponseEntity<?> checkout(@PathVariable Long userId) {
+        logger.info("POST: /checkout/{userId}");
         try {
             shoppingListService.checkout(userId);
             return ResponseEntity.ok("Checkout completed successfully");

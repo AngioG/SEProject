@@ -112,6 +112,11 @@ const routes: RouteRecordRaw[] = [
                         name: 'NewThirdPartyProduct',
                         component: () => import('@/views/admin/Shopping List/ThirdPartyProduct.vue'),
                     },
+                    {
+                        path: 'expiring-batches',
+                        name: 'AdminExpiringBatches',
+                        component: () => import('@/views/products/AdminExpiringBatches.vue'),
+                    }
                 ],
             },
             {
@@ -150,6 +155,11 @@ const routes: RouteRecordRaw[] = [
                 path: 'pending',
                 name: 'Pending',
                 component: () => import('@/views/admin/ApproveUsers.vue'),
+            },
+            {
+                path: 'settings',
+                name: 'Admin settings',
+                component: () => import('@/views/admin/Settings.vue'),
             },
         ],
     },

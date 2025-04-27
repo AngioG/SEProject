@@ -34,10 +34,15 @@ public class ShoppingListService {
 
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private ProductService productService;
+
     @Autowired
     private MailService mailService;
+
+    @Autowired
+    private PayPalService payPalService;
 
     public ShoppingListDTO getOrCreateShoppingList(Long userId) {
         User user = userRepository.findById(userId)
@@ -139,6 +144,7 @@ public class ShoppingListService {
         for (ShoppingListProduct product : shoppingList.getProducts()) {
             totalAmount += productService.getPrice(product.getProduct().getId(), product.getQuantity());
         }
+        totalAmount = totalAmount * payPalService.getConversionRate();
 
         if (user.getImagineCoinBalance() < totalAmount) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient balance");

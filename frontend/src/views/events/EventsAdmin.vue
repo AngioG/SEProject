@@ -3,9 +3,10 @@ import {computed, onMounted, ref} from 'vue';
 import {useRouter} from 'vue-router';
 import {useAuthStore} from "@/stores/AuthStore";
 import api from "@/axios"
+import config from "../../../config";
 import {PermissionStore} from "@/stores/PermissionStore";
 
-const permissionStore = PermissionStore()
+const permissionStore = PermissionStore();
 // Access authentication store for authorization headers
 const authStore = useAuthStore();
 // Reactive reference to store event data
@@ -48,26 +49,6 @@ const fetchEvents = async () => {
     const response = await api.get('/events', { headers: authStore.authHeader() });
     events.value = response.data;
 
-    // Loop through events and fetch corresponding images if available
-    for (let event of events.value) {
-      if (event.coverPictureURL) {
-        try {
-          const imageResponse = await api.get(
-              `/images/${event.coverPictureURL}`,
-              {
-                headers: authStore.authHeader(), // Include authorization header
-                responseType: "blob", // Fetch image as a blob
-              }
-          );
-          // Convert blob to object URL and set it as the new coverPictureURL
-          event.coverPictureURL = URL.createObjectURL(imageResponse.data);
-        } catch (imgError) {
-          console.error(`Error loading image for event ${event.id}:`, imgError);
-          errorMessage.value = 'Error loading event images.';
-          snackbarVisible.value = true;
-        }
-      }
-    }
   } catch (error) {
     console.error('Error fetching events:', error);
     errorMessage.value = 'Failed to fetch events. Please try again later.';
@@ -169,7 +150,7 @@ const prevPage = () => {
 // Fetch events when the component is mounted
 onMounted(()=>{
   permissionStore.isAllowed("manage_events");
-  fetchEvents;
+  fetchEvents();
 });
 </script>
 
@@ -261,12 +242,7 @@ onMounted(()=>{
 
               <!-- Second row: Event Image Display -->
               <v-col cols="12" class="d-flex justify-center">
-                <img
-                    v-if="event.coverPictureURL"
-                    :src="event.coverPictureURL"
-                    class="cover-image"
-                    alt="Event Cover"
-                />
+                <v-img class="elevation-2" cover v-if="event.coverPictureName" height="200" :src='config["API_URL"]+"/image/"+event.coverPictureName'  alt="Cover Image"></v-img>
                 <p v-else class="no-image">No Image Available</p>
               </v-col>
               <!-- Divider between events -->

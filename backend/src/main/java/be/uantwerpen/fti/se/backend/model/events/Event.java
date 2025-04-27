@@ -1,7 +1,7 @@
 package be.uantwerpen.fti.se.backend.model.events;
 
 // Import necessary classes for JPA, Lombok, and other dependencies
-
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -9,8 +9,7 @@ import lombok.Setter;
 import org.springframework.data.annotation.Id;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 // Marks this class as a JPA entity to be mapped to a database table
 @Entity
@@ -20,16 +19,16 @@ import java.util.Set;
 public class Event {
 
     // Default constant values for an event
-    private static final String DEFAULT_NAME = null;  // Default name for the event
-    private static final String DEFAULT_DESCRIPTION = null;  // Default description for the event
-    private static final LocalDateTime DEFAULT_DATE = null; // Default date for the event (an arbitrary past date)
-    private static final long DEFAULT_DURATION = 0;  // Default duration (in minutes)
-    private static final String DEFAULT_LOCATION = null;  // Default location for the event
-    private static final String DEFAULT_COVERPICTURE = null;  // Default URL for cover picture (empty by default)
+    private static final String DEFAULT_NAME = "default";  // Default name for the event
+    private static final String DEFAULT_DESCRIPTION = "default";  // Default description for the event
+    private static final LocalDateTime DEFAULT_STARTTIME = null; // Default date for the event (an arbitrary past date)
+    private static final LocalDateTime DEFAULT_ENDTIME = null;  // Default date for the event (an arbitrary past date)
+    private static final String DEFAULT_LOCATION = "default";  // Default location for the event
+    private static final ImageData DEFAULT_COVERPICTURE = null;  // Default URL for cover picture (empty by default)
     private static final Set<User> DEFAULT_PARTICIPANTS = new HashSet<User>();  // Default empty set of participants
-    private static final String DEFAULT_TIMEZONE = null;
-    private static final String DEFAULT_ORGANIZER = null;
-    private static final EventStatus DEFAULT_STATUS = null;
+    private static final String DEFAULT_TIMEZONE = "UTC";
+    private static final String DEFAULT_ORGANIZER = "default";
+    private static final EventStatus DEFAULT_STATUS = EventStatus.planned;
 
     @jakarta.persistence.Id  // JPA annotation specifying this field as the primary key
     @Id  // Spring Data annotation to mark this field as the entity's ID
@@ -51,9 +50,9 @@ public class Event {
     @Column  // Specifies the column for the event location in the database
     private String location;
 
-    @Column  // Specifies the column for the cover picture URL in the database
-    @Lob  // Marks this field as a large object (for storing large text like URLs or descriptions)
-    private String coverPictureURL;  // The URL for the event's cover picture (image)
+    @OneToOne(cascade = CascadeType.ALL) // Image gets deleted if project is deleted
+    @JoinColumn(name = "image_id", referencedColumnName = "id")
+    private ImageData coverPicture;
 
     @Column  // Specifies the column for the event participants in the database
     @ManyToMany  // Specifies a many-to-many relationship with the User entity (users participating in the event)
@@ -63,34 +62,35 @@ public class Event {
     private String organizer; // The organizer of the event
 
     @Column
-    private String timezone; // The timezone of the event
+    private String timeZone; // The timezone of the event
 
+    @Setter
+    @Getter
     @Column
-    @Enumerated(EnumType.STRING)
     private EventStatus status;
 
     // Default constructor for creating an Event object with default values
     public Event() {
         this.title = DEFAULT_NAME;  // Set default name
         this.description = DEFAULT_DESCRIPTION;  // Set default description
-        this.startTime = DEFAULT_DATE;  // Set default start time
-        this.endTime = DEFAULT_DATE;  // Set default end time
+        this.startTime = DEFAULT_STARTTIME;  // Set default start time
+        this.endTime = DEFAULT_ENDTIME;  // Set default end time
         this.location = DEFAULT_LOCATION;  // Set default location
-        this.coverPictureURL = DEFAULT_COVERPICTURE;  // Set default cover picture URL
+        this.coverPicture = DEFAULT_COVERPICTURE;  // Set default cover picture URL
         this.participants = DEFAULT_PARTICIPANTS;  // Set default empty participants set
         this.organizer = DEFAULT_ORGANIZER;
-        this.timezone = DEFAULT_TIMEZONE;
+        this.timeZone = DEFAULT_TIMEZONE;
         this.status = DEFAULT_STATUS;
     }
 
     // Constructor to initialize an event with specific values
-    public Event(String title, String description, LocalDateTime startTime, LocalDateTime endTime, String location, String coverPictureURL, Set<User> participants) {
+    public Event(String title, String description, LocalDateTime startTime, LocalDateTime endTime, String location, ImageData coverPicture, Set<User> participants) {
         this.title = title;  // Set the event name
         this.description = description;  // Set the event description
         this.startTime = startTime;  // Set the event start time
         this.endTime = endTime;  // Set the event end time
         this.location = location;  // Set the event location
-        this.coverPictureURL = coverPictureURL;  // Set the event's cover picture URL
+        this.coverPicture = coverPicture;  // Set the event's cover picture URL
         this.participants = participants;  // Set the set of participants for the event
     }
 
@@ -105,4 +105,5 @@ public class Event {
     }
     public void addParticipant(User user) {this.participants.add(user);}
     public void removeParticipant(User user) {this.participants.remove(user);}
+
 }

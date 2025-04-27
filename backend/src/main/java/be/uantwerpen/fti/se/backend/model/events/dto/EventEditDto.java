@@ -1,14 +1,13 @@
 package be.uantwerpen.fti.se.backend.model.events.dto;
 
 // Import necessary validation annotations for constraints
-
-import be.uantwerpen.fti.se.backend.model.events.EventStatus;
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.cglib.core.Local;
 
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -21,7 +20,7 @@ public class EventEditDto {
     private long id;
 
     // URL of the cover picture for the event
-    private String coverPictureURL;
+    private ImageData coverPicture;
 
     // Event name, must not be blank (validation)
     @NotNull(message = "Event name is required")

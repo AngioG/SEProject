@@ -1,6 +1,7 @@
 package be.uantwerpen.fti.se.backend.model.events.dto;
 
 // Importing necessary classes, including the User class and Lombok annotations
+import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,19 +25,26 @@ public class EventGetDto {
     // Event location (e.g., venue, address)
     private String location;
 
-    // Event duration in milliseconds (e.g., how long the event lasts)
-    private long duration;
+    // Event date and time using LocalDateTime (date and time of the event)
+    private LocalDateTime endTime;
 
     // Event date and time using LocalDateTime (date and time of the event)
-    private LocalDateTime date;
+    private LocalDateTime startTime;
 
     // Set of participants (users) attending the event
     private Set<User> participants;
 
     // URL for the event's cover picture (image associated with the event)
-    private String coverPictureURL;
+    private String coverPictureName;
 
-    // Default constructor to create an instance of EventGetDto
-    public EventGetDto() {
+    public EventGetDto(Event event) {
+        this.id = event.getId();
+        this.name = event.getTitle();
+        this.description = event.getDescription();
+        this.location = event.getLocation();
+        this.endTime = event.getEndTime();
+        this.startTime = event.getStartTime();
+        this.participants = event.getParticipants();
+        this.coverPictureName = (event.getCoverPicture() != null) ? event.getCoverPicture().getName() : null;
     }
 }

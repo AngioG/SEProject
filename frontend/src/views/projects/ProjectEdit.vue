@@ -10,7 +10,7 @@ import {PermissionStore} from "@/stores/PermissionStore";
 
 const route = useRoute();
 const action = ref("edit")
-const project = ref<Project>(new Project(0, '', '', Status.Draft, new Array<User>()))
+const project = ref<Project>(new Project(0, '', '', Status.Draft, new Array<User>(), ""))
 const authStore = useAuthStore();
 
 const errorMessage = ref<string>("");
@@ -25,6 +25,8 @@ const users = ref<User[]>([]);
 
 const statusOptions = Object.values(Status);
 const permissionStore = PermissionStore()
+
+const imageFile = ref<File | null>(null);
 
 async function getUsers()
 {
@@ -82,9 +84,16 @@ async function save()
     return;
   }
 
+  const formData = new FormData();
+  formData.append("project", new Blob([JSON.stringify(project.value)], { type: "application/json" })); // JSON so it can append the form data, BLOB so spring can read it
+
+  if (imageFile.value)
+  {
+    formData.append("image", imageFile.value);
+  }
 
   if (action.value === "new") {
-    await axios.put(config["API_URL"] + "/projects/new", project.value, {headers: authStore.authHeader()})
+    await axios.put(config["API_URL"] + "/projects/new", formData, {headers: {...authStore.authHeader(), 'Content-Type': 'multipart/form-data'}})
         .then(async () => {
           saveMessage.value = "Project saved successfully"
           snackbarSuccess.value = true;
@@ -103,10 +112,11 @@ async function save()
           }
         })
   } else {
-    await axios.post(config["API_URL"] + "/projects/" + route.params.id, project.value, {headers: authStore.authHeader()})
+    await axios.post(config["API_URL"] + "/projects/" + route.params.id, formData, {headers: {...authStore.authHeader(), 'Content-Type': 'multipart/form-data'}})
         .then(async () => {
           saveMessage.value = "Project updated successfully"
           snackbarSuccess.value = true;
+          permissionStore.getPermissions();
           await new Promise(resolve => setTimeout(resolve, 1500));
           router.push("/projects")
         })
@@ -150,6 +160,8 @@ async function save()
         label="Project description"
         required
     ></v-textarea>
+
+    <v-file-input v-model="imageFile" label="Project Image" accept="image/*"></v-file-input>
 
     <v-select
         v-model="project.status"

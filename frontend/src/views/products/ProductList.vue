@@ -54,7 +54,7 @@
         </v-col>
       </v-row>
       <div class="text-right mx-4 mb-2" v-if="!admin">
-        <v-chip variant="tonal" rounded="0">Your Balance: €{{ currentUser.imagineCoinBalance }}</v-chip>
+        <v-chip variant="tonal" rounded="0">Your Balance: {{ currentUser.imagineCoinBalance }}</v-chip>
       </div>
       <v-table>
         <thead>
@@ -75,9 +75,12 @@
           </td>
           <td>{{ product.description }}</td>
           <td>
-            {{ (productPrices[product.id] ?? 0) > 0
-              ? `€${(productPrices[product.id] ?? 0).toFixed(2)}`
-              : 'Out of stock' }}
+            <span v-if="(productPrices[product.id] ?? 0) > 0">
+              {{ ((productPrices[product.id] ?? 0) * conversion_rate).toFixed(2) }} (€{{ productPrices[product.id] }})
+            </span>
+            <span v-else>
+              Out of stock
+            </span>
           </td>
           <td class="text-right" v-if="(productPrices[product.id] ?? 0) > 0 && permissionStore.hasPermission('buy_products')">
             <v-btn
@@ -113,7 +116,7 @@
             <v-chip variant="outlined" size="x-small" class="ml-2">x{{ shoppingProduct.quantity }}</v-chip>
           </div>
           <div class="d-flex justify-space-between mb-2">
-            <v-list-item-subtitle>€{{ (productPrices[shoppingProduct.product.id] ?? 0).toFixed(2) }}</v-list-item-subtitle>
+            <v-list-item-subtitle>{{ ((productPrices[shoppingProduct.product.id] ?? 0)*conversion_rate).toFixed(2) }} (€{{ productPrices[shoppingProduct.product.id] }})</v-list-item-subtitle>
             <v-btn variant="tonal" size="x-small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2">
               Remove
             </v-btn>
@@ -126,7 +129,7 @@
         <div class="d-flex justify-space-between mt-4 mb-1">
           <p class="body-1 font-weight-bold">Total:</p>
           <v-chip label color="green" text-color="white" class="body-1 font-weight-bold">
-            €{{ totalShoppingListPrice }}
+            {{ parseFloat(totalShoppingListPrice) * conversion_rate }} (€{{ totalShoppingListPrice }})
           </v-chip>
         </div>
         <div class="pb-4">
@@ -171,6 +174,7 @@ const snackbarSuccess = ref<boolean>(false);
 const selectedTags = ref<number[]>([]);
 const currentUser = ref<User>(new User(0, "", "", "", 0));
 const admin = ref<boolean>(false);
+const conversion_rate = ref<number>(1);
 
 const filteredProducts = computed(() => {
   return products.value.filter((product) => {
@@ -205,6 +209,7 @@ onMounted(() => {
   fetchTags();
   fetchShoppingList();
   getUser();
+  getConversionRate();
 });
 
 async function fetchProducts() {
@@ -293,6 +298,16 @@ async function fetchShoppingList() {
         });
       })
       .catch((error) => console.error('Error fetching shopping list:', error));
+}
+
+async function getConversionRate() {
+  try {
+    const response = await axios.get(config["API_URL"] + '/paypal/conversion_rate', {headers: authStore.authHeader()});
+    conversion_rate.value = response.data
+    console.log("Conversion rate: ", response.data)
+  } catch (error) {
+    console.error("Error fetching conversion rate: " + error);
+  }
 }
 </script>
 

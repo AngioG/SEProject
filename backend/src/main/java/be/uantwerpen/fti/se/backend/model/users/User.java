@@ -103,7 +103,7 @@ public class User {
         groups.add(group);
     }
 
-    public void addCoins(int amount) {
+    public void addCoins(double amount) {
         this.imagineCoinBalance += amount;
     }
 

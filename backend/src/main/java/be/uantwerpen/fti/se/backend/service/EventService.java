@@ -64,9 +64,6 @@ public class EventService {
         oldEvent.setStartTime(newEvent.getStartTime());
         oldEvent.setEndTime(newEvent.getEndTime());
         oldEvent.setLocation(newEvent.getLocation());
-        if (newEvent.getCoverPictureURL() != null) {
-            oldEvent.setCoverPictureURL(newEvent.getCoverPictureURL());
-        }
         if (newEvent.getParticipants() != null) {
             oldEvent.setParticipants(newEvent.getParticipants());
         }
@@ -167,7 +164,7 @@ public class EventService {
         } catch (DateTimeParseException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid date format. Expected ISO 8601.");
         }
-        return eventRepository.findByDateBetween(startDate,endDate);
+        return eventRepository.findEventsOverlapping(startDate,endDate);
     }
     public Set<User> mapAttendeeStringsToUsers(List<String> attendeeStrings) {
         Set<User> users = new HashSet<>();
@@ -204,16 +201,19 @@ public class EventService {
         ZonedDateTime zonedEndTime = ZonedDateTime.parse(eventCreateDto.getEndTime());
         LocalDateTime localStartTime;
         LocalDateTime localEndTime;
-        if(eventCreateDto.getTimezone() == null || eventCreateDto.getTimezone().isEmpty()){
+        if(eventCreateDto.getTimeZone() == null || eventCreateDto.getTimeZone().isEmpty()){
             localStartTime = zonedStartTime.withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
             localEndTime = zonedEndTime.withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         }else{
-            newEvent.setTimezone(eventCreateDto.getTimezone());
-            localStartTime = zonedStartTime.withZoneSameInstant(ZoneId.of(eventCreateDto.getTimezone())).toLocalDateTime();
-            localEndTime = zonedEndTime.withZoneSameInstant(ZoneId.of(eventCreateDto.getTimezone())).toLocalDateTime();
+            newEvent.setTimeZone(eventCreateDto.getTimeZone());
+            localStartTime = zonedStartTime.withZoneSameInstant(ZoneId.of(eventCreateDto.getTimeZone())).toLocalDateTime();
+            localEndTime = zonedEndTime.withZoneSameInstant(ZoneId.of(eventCreateDto.getTimeZone())).toLocalDateTime();
+        }
+        if (localEndTime.isBefore(localStartTime)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "End time cannot be before start time.");
         }
         newEvent.setStartTime(localStartTime);
-        newEvent.setStartTime(localEndTime);
+        newEvent.setEndTime(localEndTime);
         newEvent.setLocation(eventCreateDto.getLocation());
         if(eventCreateDto.getOrganizer() != null){
             newEvent.setOrganizer(eventCreateDto.getOrganizer());
@@ -236,8 +236,8 @@ public class EventService {
         String endTimeIso = updateAPIDto.getEndTime();
         ZonedDateTime zonedStartTime = ZonedDateTime.parse(startTimeIso);
         ZonedDateTime zonedEndTime = ZonedDateTime.parse(endTimeIso);
-        LocalDateTime localStartTime = zonedStartTime.withZoneSameInstant(ZoneId.of(event.getTimezone())).toLocalDateTime();
-        LocalDateTime localEndTime = zonedEndTime.withZoneSameInstant(ZoneId.of(event.getTimezone())).toLocalDateTime();
+        LocalDateTime localStartTime = zonedStartTime.withZoneSameInstant(ZoneId.of(event.getTimeZone())).toLocalDateTime();
+        LocalDateTime localEndTime = zonedEndTime.withZoneSameInstant(ZoneId.of(event.getTimeZone())).toLocalDateTime();
         event.setStartTime(localStartTime);
         event.setStartTime(localEndTime);
         eventRepository.save(event);

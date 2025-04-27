@@ -8,15 +8,21 @@ import {useAuthStore} from "@/stores/AuthStore";
 import {PermissionStore} from "@/stores/PermissionStore";
 
 const route = useRoute();
-const project = ref<Project>(new Project(0, '', '', Status.Draft, []))
+const project = ref<Project>(new Project(0, '', '', Status.Draft, [], ""))
 const authStore = useAuthStore();
 const router = useRouter();
-const permissionStore = PermissionStore()
+const permissionStore = PermissionStore();
+const imageUrl = ref<string | null>(null);
+const isAdmin = ref<boolean>(false);
+
 
 const otherContributors = ref<number>(0);
 
 async function init()
 {
+  if(permissionStore.hasPermission('manage_projects'))
+    isAdmin.value = true
+
   permissionStore.isAllowed("see_projects")
 
   await axios.get(config["API_URL"] + "/projects/" + route.params.id, {headers: authStore.authHeader()})
@@ -25,7 +31,11 @@ async function init()
         otherContributors.value = project.value.contributors.filter(
             (user) => !user.visibleInProjects
         ).length;
-      }).catch((error) => {
+        if (project.value.imageName)
+        {
+          imageUrl.value = `${config["API_URL"]}/image/${project.value.imageName}`;
+        }
+      }).catch(() => {
         router.back()
       })
 
@@ -55,9 +65,9 @@ function getStatusColor(status: Status): string
 <template>
   <v-container>
     <v-card class="pa-5">
-      <v-card-title class="d-flex justify-space-between align-center">
-        <span class="text-h3">{{ project.name }}</span>
-        <v-btn color="secondary" :to="'/projects/edit/' + project.id" v-if="permissionStore.hasPermission('project_' + project.name)">
+      <v-card-title class="d-flex justify-space-between">
+        <span class="pb-2 text-truncate text-h3">{{ project.name }}</span>
+        <v-btn color="secondary" :to="'/projects/edit/' + project.id" v-if="permissionStore.hasPermission('project_' + project.name) || isAdmin">
           Edit Project
         </v-btn>
       </v-card-title>
@@ -74,7 +84,11 @@ function getStatusColor(status: Status): string
           <p>{{ project.description }}</p>
         </v-sheet>
 
-        <v-sheet class="pa-3" elevation="2">
+        <v-sheet v-if="imageUrl" elevation="2" class="pa-3">
+          <v-img v-if="imageUrl" :src="imageUrl" alt="Project Image" max-height="300" contain></v-img>
+        </v-sheet>
+
+        <v-sheet class="pa-3 mt-4" elevation="2">
           <h3 class="text-h6">Contributors</h3>
           <div class="d-flex ma-1">
             <div v-for="user in project.contributors" :key="user.id" class="mr-1">
