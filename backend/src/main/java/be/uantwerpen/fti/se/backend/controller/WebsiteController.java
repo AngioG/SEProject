@@ -39,14 +39,14 @@ public class WebsiteController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot find user with id: " + id);
         }
     }
-    @PostMapping("/new")
+    @PutMapping("/new")
     @PreAuthorize("hasAuthority('manage_access_portal')")
     public void createWebsite(@RequestBody Website website) {
         logger.info("POST: /websites/new");
         websiteRepository.save(website);
     }
 
-    @PutMapping("/edit/{id}")
+    @PostMapping("/edit/{id}")
     @PreAuthorize("hasAuthority('manage_access_portal')")
     public void editWebsite(@PathVariable Long id, @RequestBody Website website_edit) {
         logger.info("PUT: /websites/edit/{}", id);
