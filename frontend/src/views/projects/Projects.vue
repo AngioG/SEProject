@@ -132,7 +132,7 @@ function deleteProject(id: number | undefined) {
           <v-card
               outlined
               class="pa-2 d-flex flex-column justify-space-between elevation-2 hover:elevation-4"
-              :style="{ backgroundColor: '#f9f9f9', borderRadius: '10px' }"
+              :style="{ borderRadius: '10px' }"
           >
             <v-img class="elevation-2" cover v-if="project.imageName" height="170" :src='config["API_URL"]+"/image/"+project.imageName'  alt="Project Image"></v-img>
             <v-img class="elevation-2" cover v-if="!project.imageName" height="170" :src='config["API_URL"]+"/image/imaginelab_logo.png"'  alt="Project Image"></v-img>

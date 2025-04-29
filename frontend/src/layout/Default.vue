@@ -39,9 +39,9 @@
           <v-speed-dial v-model="user" :location="'bottom'"
                         activator="parent">
             <v-card key="1" class="d-flex flex-column mt-4 pa-2">
-              <v-btn prepend-icon="mdi-account" to="/profile" class="mb-2">Profile</v-btn>
-              <v-btn prepend-icon="mdi-lock" to="/profile/password" class="mb-2">Change Password</v-btn>
-              <v-btn prepend-icon="mdi-currency-eur" to="/profile/addCoins" class="mb-2">Add ImagineCoins</v-btn>
+              <v-btn color="primary" prepend-icon="mdi-account" to="/profile" class="mb-2">Profile</v-btn>
+              <v-btn color="primary" prepend-icon="mdi-lock" to="/profile/password" class="mb-2">Change Password</v-btn>
+              <v-btn color="primary" prepend-icon="mdi-currency-eur" to="/profile/addCoins" class="mb-2">Add ImagineCoins</v-btn>
               <v-btn color="#a22106" prepend-icon="mdi-logout" @click="authStore.logout()">Logout</v-btn>
             </v-card>
           </v-speed-dial>

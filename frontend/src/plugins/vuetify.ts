@@ -13,12 +13,13 @@ import {createVuetify} from 'vuetify'
 // https://vuetifyjs.com/en/introduction/why-vuetify/#feature-guides
 export default createVuetify({
   theme: {
-    defaultTheme: 'light',
+    defaultTheme: 'dark',
     themes: {
       dark: {
         colors:{
           primary: '#4d93e3',
-          secondary: '#5CBBF6',
+          secondary: '#1976D2',
+          tertiary: '#90CAF9',
         }
       },
       light: {
