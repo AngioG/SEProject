@@ -233,4 +233,21 @@ public class UserController {
         else return;
         userRepository.save(currentUser);
     }
+
+    @PutMapping("/accept-gdpr")
+    public void acceptGdpr() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+        }
+
+        String email = authentication.getName();
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        currentUser.setGdprAccepted(true);
+        currentUser.setGdprAcceptedAt(java.time.LocalDateTime.now());
+        userRepository.save(currentUser);
+    }
 }
