@@ -29,7 +29,8 @@
             <v-btn
                 v-if="this.permissionStore.hasPermission('manage_access_portal')"
                 type="submit" color="primary"
-                class="mt-3">Save changes
+                class="mt-3"
+                :disabled="!isFormValid">Save changes
             </v-btn>
         </v-form>
 
@@ -66,6 +67,11 @@ export default {
       this.authStore = useAuthStore()
       this.websiteId = this.$route.params.id.trim()
       this.getWebsite()
+    },
+    computed: {
+      isFormValid() {
+        return this.rules.required(this.website["name"]) === true && this.rules.required(this.website["description"]) === true && this.rules.required(this.website["link"]) === true;
+      }
     },
     methods: {
       async getWebsite() {

@@ -191,13 +191,13 @@ public class DatabaseLoaderProd {
         }
 
         Website w1 = new Website();
-        w1.setLink("https://www.facebook.com");
+        w1.setLink("https://www.facebook.com/imaginelab.be");
         w1.setName("Facebook");
         w1.setDescription("Connect to us via Facebook");
 
         Website w2 = new Website();
-        w2.setLink("https://www.linkedin.com");
         w2.setName("LinkedIn");
+        w2.setLink("https://www.linkedin.com/company/imaginelab-be/posts/?feedView=all");
         w2.setDescription("Network with us on LinkedIn");
 
         websiteRepository.save(w1);

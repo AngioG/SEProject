@@ -26,7 +26,7 @@
                 :rules="[rules.required]"
             ></v-text-field>
          
-            <v-btn type="submit" color="primary" class="mt-3">Add Website</v-btn>
+            <v-btn type="submit" color="primary" class="mt-3" :disabled="!isFormValid">Add Website</v-btn>
         </v-form>
 
         <v-alert v-if="message" :type="alertType" class="mt-3">
@@ -63,6 +63,11 @@ export default {
       this.authStore = useAuthStore();
       this.permissionStore = PermissionStore()
       this.permissionStore.isAllowed("manage_access_portal")
+    },
+    computed: {
+      isFormValid() {
+        return this.rules.required(this.website["name"]) === true && this.rules.required(this.website["description"]) === true && this.rules.required(this.website["link"]) === true;
+      }
     },
     methods: {
       async addWebsite() {
