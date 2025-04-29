@@ -24,12 +24,7 @@
             class="mb-3"
         />
 
-        <v-text-field
-            v-model="product.imageUrl"
-            label="Image URL"
-            outlined
-            class="mb-3"
-        />
+        <v-file-input v-model="imageFile" label="Project Image" accept="image/*"></v-file-input>
 
         <v-select
             v-model="product.tags"
@@ -79,6 +74,8 @@ const router = useRouter();
 const productId = route.params.id as string | undefined;
 const isEditing = ref(!!productId);
 
+const imageFile = ref<File | null>(null);
+
 const product = ref({
   name: '',
   description: '',
@@ -116,10 +113,18 @@ onMounted(async () => {
 
 const submitForm = async () => {
   try {
+    const formData = new FormData();
+    formData.append("product", new Blob([JSON.stringify(product.value)], { type: "application/json" })); // JSON so it can append the form data, BLOB so spring can read it
+
+    if (imageFile.value)
+    {
+      formData.append("image", imageFile.value);
+    }
+
     if (isEditing.value) {
-      await api.put(`products/${productId}`, product.value, { headers: authStore.authHeader() });
+      await api.put(`products/${productId}`, formData, {headers: {...authStore.authHeader(), 'Content-Type': 'multipart/form-data'}});
     } else {
-      await api.post('products', product.value, { headers: authStore.authHeader() });
+      await api.post('products', formData, {headers: {...authStore.authHeader(), 'Content-Type': 'multipart/form-data'}});
     }
     message.value = 'Product saved successfully!';
     alertType.value = 'success';

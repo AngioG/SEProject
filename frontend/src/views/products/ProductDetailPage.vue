@@ -8,12 +8,9 @@
 
       <v-card-title>{{ product.name }}</v-card-title>
 
-      <v-img
-          :src="product.imageUrl || '/No_Image_Available.jpg'"
-          max-height="300"
-          contain
-          class="mb-4"
-      ></v-img>
+      <v-sheet v-if="imageUrl" elevation="2" class="pa-4 ml-4 mr-4">
+        <v-img v-if="imageUrl" :src="imageUrl" alt="Product Image" max-height="300" contain></v-img>
+      </v-sheet>
 
       <v-card-text>
         <div class="mb-2">
@@ -23,6 +20,11 @@
         <div class="mb-2">
           <strong>Price:</strong>
           <span>{{ formattedPrice }}</span>
+        </div>
+
+        <div class="mb-2">
+          <strong>Next Expiration:</strong>
+          <span>{{ formattedExpirationDate }}</span>
         </div>
 
         <div class="mb-2">
@@ -53,11 +55,13 @@ import { useRoute, useRouter } from 'vue-router';
 import api from '@/axios';
 import { useAuthStore } from '@/stores/AuthStore';
 import { PermissionStore } from '@/stores/PermissionStore';
+import config from "../../../config";
 
 const authStore = useAuthStore();
 const permissionStore = PermissionStore();
 const route = useRoute();
 const router = useRouter();
+const imageUrl = ref<string | null>(null);
 
 const productId = route.params.id as string;
 
@@ -68,14 +72,19 @@ const product = ref({
   tags: [],
 });
 
-const price = ref<number | null | undefined>(null);
+const price = ref<number | null>(null);
+const expirationDate = ref<string | null>(null);
 
-const canEdit = permissionStore.isAllowed('manage_products');
+const canEdit = computed(() => permissionStore.isAllowed('manage_products'));
 
 const formattedPrice = computed(() => {
   return typeof price.value === 'number' && price.value > 0
       ? `€${price.value.toFixed(2)}`
       : 'Out of stock';
+});
+
+const formattedExpirationDate = computed(() => {
+  return expirationDate.value ?? '–';
 });
 
 const goToEdit = () => {
@@ -92,6 +101,11 @@ const fetchProduct = async () => {
       headers: authStore.authHeader(),
     });
     product.value = response.data;
+    console.log(product.value)
+    if (product.value.imageUrl)
+    {
+      imageUrl.value = `${config["API_URL"]}/image/${product.value.imageUrl}`;
+    }
   } catch (error) {
     console.error('Error loading product:', error);
   }
@@ -109,8 +123,28 @@ const fetchPrice = async () => {
   }
 };
 
+const fetchExpirationDate = async () => {
+  try {
+    const response = await api.get(`/api/batches/product/${productId}`, {
+      headers: authStore.authHeader()
+    });
+    const batches = response.data;
+    const validBatches = batches
+        .filter((batch: any) => !batch.expirationDate || new Date(batch.expirationDate) > new Date())
+        .sort((a: any, b: any) => new Date(a.expirationDate).getTime() - new Date(b.expirationDate).getTime());
+
+    expirationDate.value = validBatches.length > 0
+        ? new Date(validBatches[0].expirationDate).toLocaleDateString()
+        : null;
+  } catch (error) {
+    console.error('Error fetching expiration date:', error);
+    expirationDate.value = null;
+  }
+};
+
 onMounted(() => {
   fetchProduct();
   fetchPrice();
+  fetchExpirationDate();
 });
 </script>

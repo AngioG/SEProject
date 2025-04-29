@@ -24,6 +24,7 @@ public class DevSecurityConfig extends SecurityConfig {
             requests.requestMatchers("/h2-console/**").permitAll();
             requests.requestMatchers("/v3/api-docs/**").permitAll();
             requests.requestMatchers("/websites").anonymous(); // To allow non logged-in users to see the websites on the homepage
+            requests.requestMatchers("/image/**").permitAll();
             requests.requestMatchers("/error").anonymous(); // To allow error messages to be shown
             requests.anyRequest().authenticated();
         });

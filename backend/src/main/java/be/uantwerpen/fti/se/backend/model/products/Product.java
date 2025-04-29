@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.model.products;
 
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.products.dto.ThirdPartyProductDTO;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -27,7 +28,9 @@ public class Product {
 
     private String description;
 
-    private String imageUrl;
+    @OneToOne(cascade = CascadeType.ALL) // Image gets deleted if product is deleted
+    @JoinColumn(name = "image_id", referencedColumnName = "id")
+    private ImageData image;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore

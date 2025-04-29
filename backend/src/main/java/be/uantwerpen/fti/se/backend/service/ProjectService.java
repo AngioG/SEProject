@@ -1,6 +1,7 @@
 package be.uantwerpen.fti.se.backend.service;
 
 import be.uantwerpen.fti.se.backend.model.groups.Group;
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.users.User;
@@ -8,16 +9,20 @@ import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.PermissionRepository;
 import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -38,6 +43,8 @@ public class ProjectService
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private ImageService imageService;
 
     public boolean hasAccessToProject(Long projectId) {
         // Get the currently authenticated user
@@ -60,10 +67,24 @@ public class ProjectService
         return userPermissions.contains(requiredPermission) || userPermissions.contains(adminPermission);
     }
 
-    public void createProject(Project project)
+    public void createProject(Project project, String name, String type, byte[] imageData) throws IOException {
+        createProject(project, null);
+        Project p = projectRepository.findById(project.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
+        ImageData projectImageData = imageService.uploadImage(name, type, imageData);
+        p.setImage(projectImageData);
+        projectRepository.save(p);
+    }
+
+    public void createProject(Project project, MultipartFile imageFile) throws IOException
     {
         if (projectRepository.existsByName(project.getName())) // Prevents projects with the same name, so permissions are unique
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Project name already exists");
+
+        if (imageFile != null && !imageFile.isEmpty())
+        {
+            ImageData image = imageService.uploadImage(imageFile);
+            project.setImage(image);
+        }
 
         // Create a new group
         Group group = new Group(PREFIX + project.getName());
@@ -104,13 +125,13 @@ public class ProjectService
         return projectRepository.findByContributorId(id);
     }
 
-    public void updateProject(long id, Project project)
+    public void updateProject(long id, Project project, MultipartFile imageFile) throws IOException
     {
-        if (projectRepository.existsByName(project.getName())) // Prevents projects with the same name, so permissions are unique
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project name already exists");
-
         Project existingProject = projectRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
+
+        if (projectRepository.existsByName(project.getName()) && !Objects.equals(existingProject.getName(), project.getName())) // Prevents projects with the same name, so permissions are unique
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project name already exists");
 
         Permission existingPermission = permissionRepository.findByName(PREFIX + existingProject.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission not found"));
@@ -131,6 +152,18 @@ public class ProjectService
         existingProject.setDescription(project.getDescription());
         existingProject.setStatus(project.getStatus());
         existingProject.setContributors(project.getContributors());
+
+        if (imageFile != null && !imageFile.isEmpty())
+        {
+            ImageData oldImage = null;
+            if (existingProject.getImage() != null) oldImage = existingProject.getImage();
+
+            ImageData image = imageService.uploadImage(imageFile);
+            existingProject.setImage(image);
+
+            if (oldImage != null) imageService.deleteImage(oldImage);
+        }
+
         projectRepository.save(existingProject);
     }
 
