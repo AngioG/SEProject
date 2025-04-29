@@ -174,7 +174,7 @@ public class DatabaseLoaderDev {
         byte[] eventImageByte = StreamUtils.copyToByteArray(eventImage.getInputStream());
         ImageData eventImageData = imageService.uploadImage(eventImage.getFilename(), "image/jpg", eventImageByte);
         Set<User> participants = new HashSet<>(Arrays.asList(u1, admin));
-        Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30), 60, "Antwerp", null, participants);
+        Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30),  LocalDateTime.of(2025, 3, 16, 12, 30), "Antwerp", null, participants);
         Event e = eventRepository.save(test_event);
         e.setCoverPicture(eventImageData);
         eventRepository.save(e);

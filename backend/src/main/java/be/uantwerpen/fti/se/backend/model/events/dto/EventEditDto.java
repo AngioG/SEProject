@@ -34,16 +34,16 @@ public class EventEditDto {
     @NotNull(message = "Event location is required")
     private String location;
 
-    // Event duration, must not be null (validation). Duration is in milliseconds
-    @Min(value = 1, message = "Event duration must be greater than 0")
-    private long duration;  // Duration in milliseconds (e.g., 3600000 for 1 hour)
+    // Event start time, must not be null (validation)
+    @NotNull(message = "Event start time is required")
+    private LocalDateTime startTime;
 
     // Set of participants (users) who are attending the event
     private Set<User> participants;
 
-    // Event date, must not be null (validation)
-    @NotNull(message = "Event date is required")
-    private LocalDateTime date;
+    // Event end time, must not be null (validation)
+    @NotNull(message = "Event end time is required")
+    private LocalDateTime endTime;
 
     // Default constructor
     public EventEditDto() {
