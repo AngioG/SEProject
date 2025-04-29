@@ -26,16 +26,16 @@
       </v-btn>
       <div>
         <v-fab
+            extended
+            variant="tonal"
             v-if="authStore.isLoggedIn"
             class="mx-4"
-            variant="tonal"
-            size="40"
             @click="user=true"
             :key="'absolute'"
             :location="'right center'"
-            icon
+            prepend-icon="mdi-account-circle"
         >
-          <v-icon>mdi-account-circle</v-icon>
+          {{currentUser.firstName}}
           <v-speed-dial v-model="user" :location="'bottom'"
                         activator="parent">
             <v-card key="1" class="d-flex flex-column mt-4 pa-2">
@@ -82,10 +82,27 @@ import {useRouter} from "vue-router";
 import {PermissionStore} from "@/stores/PermissionStore";
 import {ref} from "vue";
 import config from "../../config";
+import axios from "axios";
+import {User} from "@/models/User";
 
 const user = ref(false);
 const authStore = useAuthStore();
 const router = useRouter();
+const currentUser = ref<User>(new User(0, "", "", "", 0, true, true));
 
 const permissionStore = PermissionStore();
+
+async function initData() {
+  const res = await axios.get(config["API_URL"] + "/users/current",
+      {headers: authStore.authHeader()}).catch(err => {
+    console.log(err)
+    authStore.logout()
+    router.push("/login");
+  });
+  if(res && res.data && res.status === 200) {
+    currentUser.value = res.data;
+  }
+}
+initData();
+
 </script>
