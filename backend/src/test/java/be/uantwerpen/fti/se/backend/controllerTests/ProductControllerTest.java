@@ -39,7 +39,6 @@ class ProductControllerTest {
     void testGetAllProducts() throws Exception {
         Product p = new Product("Banana", "A sweet yellow fruit");
         p.setId(1L);
-        p.setImageUrl("https://example.com/banana.jpg");
 
         when(productService.getAllProducts()).thenReturn(List.of(p));
 
@@ -47,8 +46,7 @@ class ProductControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Banana"))
-                .andExpect(jsonPath("$[0].description").value("A sweet yellow fruit"))
-                .andExpect(jsonPath("$[0].imageUrl").value("https://example.com/banana.jpg"));
+                .andExpect(jsonPath("$[0].description").value("A sweet yellow fruit"));
     }
 
     @Test

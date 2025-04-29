@@ -55,24 +55,6 @@ const fetchEvents = async () => {
     });
     events.value = response.data;
 
-    for (let event of events.value) {
-      if (event.coverPictureURL) {
-        try {
-          const imageResponse = await api.get(
-              `/images/${event.coverPictureURL}`,
-              {
-                headers: authStore.authHeader(),
-                responseType: "blob",
-              }
-          );
-          event.coverPictureURL = URL.createObjectURL(imageResponse.data);
-        } catch (imgError) {
-          console.error(`Error loading image for event ${event.id}:`, imgError);
-          snackbarError.value = true;
-          errorMessage.value = "There was a problem loading the images, please try again later";
-        }
-      }
-    }
   } catch (error) {
     console.error('Error fetching events:', error);
     snackbarError.value = true;
@@ -312,12 +294,7 @@ onMounted(() => {
               </v-col>
 
               <v-col cols="12" class="d-flex justify-center">
-                <img
-                    v-if="event.coverPictureURL"
-                    :src="event.coverPictureURL"
-                    class="cover-image"
-                    alt="Event Cover"
-                />
+                <v-img class="elevation-2" cover v-if="event.coverPictureName" height="200" :src='config["API_URL"]+"/image/"+event.coverPictureName'  alt="Cover Image"></v-img>
                 <p v-else class="no-image">No Image Available</p>
               </v-col>
 

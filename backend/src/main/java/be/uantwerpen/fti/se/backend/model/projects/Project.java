@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.model.projects;
 
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -36,7 +37,10 @@ public class Project
     @UpdateTimestamp
     private LocalDateTime dateModified;
 
-    // TODO private list of images (database)
+    @OneToOne(cascade = CascadeType.ALL) // Image gets deleted if project is deleted
+    @JoinColumn(name = "image_id", referencedColumnName = "id")
+    private ImageData image;
+
 
     @ManyToMany
     @JoinTable(

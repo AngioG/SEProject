@@ -112,6 +112,11 @@ const routes: RouteRecordRaw[] = [
                         name: 'NewThirdPartyProduct',
                         component: () => import('@/views/admin/Shopping List/ThirdPartyProduct.vue'),
                     },
+                    {
+                        path: 'expiring-batches',
+                        name: 'AdminExpiringBatches',
+                        component: () => import('@/views/products/AdminExpiringBatches.vue'),
+                    }
                 ],
             },
             {
