@@ -24,6 +24,12 @@
         <v-icon icon="mdi-currency-eur" style="margin-right: 5%"></v-icon>
         Add Imaginecoins
       </v-btn>
+      <v-btn class="mb-2"
+             color="primary"
+             href="/profile/purchaseHistory">
+        <v-icon icon="mdi-currency-eur" style="margin-right: 5%"></v-icon>
+        Purchase History
+      </v-btn>
     </div>
     <div class="flex-fill"><RouterView/></div>
   </div>

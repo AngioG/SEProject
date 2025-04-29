@@ -3,13 +3,16 @@ package be.uantwerpen.fti.se.backend.model.users;
 import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.products.ShoppingList;
+import be.uantwerpen.fti.se.backend.model.purchases.Purchase;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 
@@ -74,6 +77,9 @@ public class User {
     )
     private Set<Group> groups;
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Purchase> purchases = new ArrayList<>();
+
     public User(String email, String password, String firstName, String lastName){
         this(email, password, firstName, lastName, true);
     }
@@ -112,5 +118,9 @@ public class User {
             throw new InsufficientCoinsException();
         }
         this.imagineCoinBalance -= amount;
+    }
+
+    public void addPurchase(Purchase purchase) {
+        this.purchases.add(purchase);
     }
 }

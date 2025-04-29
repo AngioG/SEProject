@@ -4,6 +4,8 @@ import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.model.products.ShoppingList;
 import be.uantwerpen.fti.se.backend.model.products.ShoppingListProduct;
 import be.uantwerpen.fti.se.backend.model.products.dto.ShoppingListDTO;
+import be.uantwerpen.fti.se.backend.model.purchases.Purchase;
+import be.uantwerpen.fti.se.backend.model.purchases.PurchasedProduct;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.ProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListProductRepository;
@@ -12,6 +14,7 @@ import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.MailService.MailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ShoppingListService {
@@ -129,6 +133,7 @@ public class ShoppingListService {
      * Atomically completes the checkout process for a user:
      * - deducts the total cost from the user's ImagineCoin balance
      * - clears all items from the user's shopping list
+     * - adds purchase to the purchase list of the user
      *
      * If any step fails, the transaction is rolled back to ensure consistency.
      */
@@ -169,5 +174,18 @@ public class ShoppingListService {
         catch(Exception e){
 
         }
+
+        // Add the purchase to the users purchase list
+        List<PurchasedProduct> purchasedProducts = new ArrayList<>();
+        for (ShoppingListProduct p : bought) {
+            PurchasedProduct purchasedProduct = new PurchasedProduct(p.getProduct().getName(),
+                    p.getQuantity(),
+                    productService.getCurrentPrice(p.getProduct().getId()));
+            purchasedProducts.add(purchasedProduct);
+        }
+        Purchase purchase = new Purchase(purchasedProducts, totalAmount);
+        purchase.setUser(user);
+        user.addPurchase(purchase);
+        userRepository.save(user);
     }
 }
