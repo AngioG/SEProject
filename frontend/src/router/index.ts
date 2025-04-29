@@ -161,6 +161,28 @@ const routes: RouteRecordRaw[] = [
                 name: 'Admin settings',
                 component: () => import('@/views/admin/Settings.vue'),
             },
+            {
+                path: 'accessPortal',
+                name: 'Access portal',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'Manage Access portal',
+                        component: () => import('@/views/admin/Access Portal/AccessPortalManagement.vue'),
+                    },
+                    {
+                        path: 'addNewWebsite',
+                        name: 'Add new website',
+                        component: () => import('@/views/admin/Access Portal/WebsiteForm.vue'),
+                    },
+                    {
+                        path: 'editWebsite/:id',
+                        name: 'Edit existing website',
+                        component: () => import('@/views/admin/Access Portal/EditWebsiteForm.vue'),
+                    },
+                ]
+            },
         ],
     },
     // Products (public)
