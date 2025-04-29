@@ -46,6 +46,7 @@
   </v-container>
 </template>
 
+<!-- src/views/auth/GdprConsentPage.vue -->
 <script setup lang="ts">
 import { ref } from "vue";
 import axios from "axios";
@@ -53,8 +54,8 @@ import router from "@/router";
 import config from "@/../config";
 import { useAuthStore } from "@/stores/AuthStore";
 
-const accepted = ref(false);
-const showError = ref(false);
+const accepted = ref<boolean>(false);
+const showError = ref<boolean>(false);
 const authStore = useAuthStore();
 
 const acceptGdpr = async () => {
@@ -65,16 +66,14 @@ const acceptGdpr = async () => {
 
   try {
     await axios.put(
-        config.API_URL + "/users/accept-gdpr",
+        `${config.API_URL}/users/accept-gdpr`,
         {},
         { headers: authStore.authHeader() }
     );
 
-    await authStore.load_user();
-    console.log("GDPR accepted, redirecting...");
-    router.push("/").then(() => window.location.reload());
-  } catch (error) {
-    console.error("Error while accepting GDPR:", error);
+    router.push("/");
+  } catch (err) {
+    console.error("Error while accepting GDPR:", err);
     showError.value = true;
   }
 };
