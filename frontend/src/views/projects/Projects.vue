@@ -101,18 +101,22 @@ function deleteProject(id: number | undefined) {
       color="error"
       :title="errorMessage"
   ></v-alert>
-  <div class="pa-5">
-    <v-toolbar color="primary">
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
       <v-icon icon="mdi-application" style="margin-left:2%"></v-icon>
       <v-toolbar-title v-if="isAdmin">Project Management</v-toolbar-title>
       <v-toolbar-title v-if="!isAdmin">Projects</v-toolbar-title>
-      <v-btn icon="mdi-plus"
+      <v-spacer></v-spacer>
+      <v-btn
+          class="mr-4"
+          color="secondary"
+          variant="flat"
           v-if="isAdmin"
           :to="'/projects/edit/new'"
-      ></v-btn>
+      >+ Add Project</v-btn>
     </v-toolbar>
     <div>
-      <v-sheet elevation="1"  class="pl-3 mb-4 ml-2 mr-2 ">
+      <v-sheet class="pl-3 mb-4 ml-2 mr-2 ">
         <v-switch
             v-if="permissionStore.hasPermission('join_projects')"
             v-model="showMyProjects"
@@ -123,66 +127,79 @@ function deleteProject(id: number | undefined) {
       </v-sheet>
     </div>
     <v-container class="pa-0 mt-0" >
-      <v-row>
-        <v-col
+        <v-row
             v-for="project in showMyProjects ? myProjects : projects"
             :key="project.id"
             cols="12" sm="6" md="4"
+            class="d-flex flex-column mx-4"
         >
           <v-card
               outlined
-              class="pa-2 d-flex flex-column justify-space-between elevation-2 hover:elevation-4"
+              color="tertiary"
+              class="pa-2 mb-4 d-flex elevation-2"
               :style="{ borderRadius: '10px' }"
           >
-            <v-img class="elevation-2" cover v-if="project.imageName" height="170" :src='config["API_URL"]+"/image/"+project.imageName'  alt="Project Image"></v-img>
-            <v-img class="elevation-2" cover v-if="!project.imageName" height="170" :src='config["API_URL"]+"/image/imaginelab_logo.png"'  alt="Project Image"></v-img>
 
-            <v-card-title class="text-h6 font-weight-bold">
-              {{ project.name }}
-            </v-card-title>
+              <v-img class="elevation-2" cover v-if="project.imageName" max-width="200" max-height="110" height="110" width="200" :src='config["API_URL"]+"/image/"+project.imageName'
+                     alt="Project Image" :style="{ borderRadius: '8px' }"></v-img>
+              <v-img class="elevation-2" cover v-if="!project.imageName" max-width="200" max-height="110" height="110" width="200" :src='config["API_URL"]+"/image/imaginelab_logo.png"'
+                     alt="Project Image" :style="{ borderRadius: '8px' }"></v-img>
+
+            <div class="ml-4 d-flex justify-space-between flex-column">
 
 
+                <div
+                    class="text-h6 font-weight-bold">
+                  {{ project.name }}
+                </div>
 
-            <v-card-subtitle class="d-flex justify-space-between align-center">
-              <v-chip
-                  class="mb-3 rounded-lg font-weight-bold"
-                  :color="getStatusColor(project.status)"
-              >
-                {{ project.status }}
-              </v-chip>
-
-              <div>
-                <v-btn
-                    icon="mdi-eye-outline"
-                    color="primary"
-                    :to="'/projects/' + project.id"
-                    size="x-small"
-                    class="mx-1"
-                ></v-btn>
-
-                <v-btn
-                    icon="mdi-pencil"
-                    color="primary"
-                    v-if="(permissionStore.hasPermission('project_'+project.name)
-                          || isAdmin) && permissionStore.hasPermission('join_projects')"
-                    :to="'/projects/edit/' + project.id"
-                    size="x-small"
-                    class="mx-1"
-                ></v-btn>
-
-                <v-btn
-                    icon="mdi-delete"
-                    color="error"
-                    v-if="isAdmin"
-                    @click="deleteDialog = true; deleteProjectId = project.id"
-                    size="x-small"
-                    class="mx-1"
-                ></v-btn>
+              <div class="text-truncate" style="max-width: 500px;">
+                {{ project.description }}
               </div>
-            </v-card-subtitle>
+
+              <div class="d-flex justify-space-between align-center">
+                <v-chip
+                    class="mb-3 rounded-lg font-weight-bold"
+                    :color="getStatusColor(project.status)"
+                >
+                  {{ project.status }}
+                </v-chip>
+              </div>
+            </div>
+
+            <div class="d-flex flex-column justify-space-between ml-auto">
+              <v-btn
+                  icon="mdi-eye-outline"
+                  color="primary"
+                  :to="'/projects/' + project.id"
+                  size="x-small"
+                  rounded="lg"
+                  class="mx-1"
+              ></v-btn>
+
+              <v-btn
+                  icon="mdi-pencil"
+                  color="primary"
+                  v-if="(permissionStore.hasPermission('project_'+project.name)
+                          || isAdmin) && permissionStore.hasPermission('join_projects')"
+                  :to="'/projects/edit/' + project.id"
+                  size="x-small"
+                  class="mx-1"
+                  rounded="lg"
+              ></v-btn>
+
+              <v-btn
+                  icon="mdi-delete"
+                  color="red"
+                  v-if="isAdmin"
+                  @click="deleteDialog = true; deleteProjectId = project.id"
+                  size="x-small"
+                  class="mx-1"
+                  rounded="lg"
+              ></v-btn>
+            </div>
           </v-card>
-        </v-col>
-      </v-row>
+        </v-row>
     </v-container>
 
     <v-dialog
@@ -199,7 +216,7 @@ function deleteProject(id: number | undefined) {
         </v-card-actions>
       </v-card>
     </v-dialog>
-  </div>
+  </v-card>
 </template>
 
 <style scoped>

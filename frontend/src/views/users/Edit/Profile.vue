@@ -1,5 +1,5 @@
 <template>
-  <v-sheet elevation="2" class="pa-4 mt-4">
+  <v-sheet elevation="2" class="pa-4 mt-4" color="tertiary">
     <v-card-title class="text-h5">General Settings</v-card-title>
       <v-text-field
           v-if="editWrongUser"
@@ -60,7 +60,7 @@
     ></v-alert>
   </v-sheet>
 
-  <v-sheet elevation="2" class="pa-4 mt-4">
+  <v-sheet elevation="2" class="pa-4 mt-4" color="tertiary">
     <v-card-title class="text-h5">Visibility Settings</v-card-title>
     <v-card-subtitle class="text-subtitle-1">Project Visibility</v-card-subtitle>
     <v-switch

@@ -63,53 +63,52 @@ function getStatusColor(status: Status): string
 </script>
 
 <template>
-  <v-container>
     <v-card class="pa-5">
       <v-card-title class="d-flex justify-space-between">
         <span class="pb-2 text-truncate text-h3">{{ project.name }}</span>
-        <v-btn color="secondary" :to="'/projects/edit/' + project.id" v-if="permissionStore.hasPermission('project_' + project.name) || isAdmin">
-          Edit Project
-        </v-btn>
-      </v-card-title>
-
-      <v-card-subtitle>
         <v-chip class="mb-3 rounded-lg font-weight-bold" text-color="white" label :color="getStatusColor(project.status)">
           {{ project.status }}
         </v-chip>
-      </v-card-subtitle>
+
+      </v-card-title>
+
+      <div class="mx-4">
+        <v-btn
+            color="secondary"
+            class="mb-3 mr-2"
+            :to="'/projects'"
+        >
+        <v-icon icon="mdi-arrow-left"></v-icon>BACK</v-btn>
+        <v-btn class="mb-3" color="primary" :to="'/projects/edit/' + project.id" v-if="permissionStore.hasPermission('project_' + project.name) || isAdmin">
+          Edit Project
+        </v-btn>
+      </div>
 
       <v-card-text>
-        <v-sheet class="pa-3 mb-4" elevation="2">
+        <v-sheet class="pa-3 mb-4" elevation="2" color="tertiary">
           <h3 class="text-h6">Description</h3>
           <p>{{ project.description }}</p>
         </v-sheet>
 
-        <v-sheet v-if="imageUrl" elevation="2" class="pa-3">
+        <v-sheet v-if="imageUrl" elevation="2" class="pa-3" color="tertiary">
           <v-img v-if="imageUrl" :src="imageUrl" alt="Project Image" max-height="300" contain></v-img>
         </v-sheet>
 
-        <v-sheet class="pa-3 mt-4" elevation="2">
+        <v-sheet class="pa-3 mt-4" elevation="2" color="tertiary">
           <h3 class="text-h6">Contributors</h3>
           <div class="d-flex ma-1">
             <div v-for="user in project.contributors" :key="user.id" class="mr-1">
-              <v-chip color="black lighten-2" text-color="white" v-if="user.visibleInProjects || permissionStore.isAdmin()">
+              <v-chip color="secondary" text-color="white" v-if="user.visibleInProjects || permissionStore.isAdmin()">
                 {{ user.firstName }} {{ user.lastName }}
               </v-chip>
             </div>
-            <v-chip color="black lighten-2" text-color="white" v-if="otherContributors!=0 && !permissionStore.isAdmin()">
+            <v-chip color="secondary" text-color="white" v-if="otherContributors!=0 && !permissionStore.isAdmin()">
               +{{otherContributors}} others
             </v-chip>
           </div>
         </v-sheet>
       </v-card-text>
     </v-card>
-
-    <v-btn
-    color="primary"
-    class="mt-4"
-    :to="'/projects'"
-    >BACK</v-btn>
-  </v-container>
 </template>
 
 

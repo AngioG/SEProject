@@ -1,15 +1,25 @@
 <template>
-    <v-toolbar color="primary" >
-        <v-icon icon="mdi-wrench" style="margin-left:2%"></v-icon>
-        <v-toolbar-title>Management Panel Group: "{{ group?.name || 'Loading...' }}"</v-toolbar-title>
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-wrench" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Management Panel Group: "{{ group?.name || 'Loading...' }}"</v-toolbar-title>
     </v-toolbar>
-    <v-btn style="height: inherit" @click="refresh">
-        <v-icon icon="mdi-refresh"></v-icon>
+  <div class="mb-2">
+    <v-btn
+        style="height: inherit"
+        :to="'/admin/groups'"
+        color="secondary"
+        class="mr-2 py-1">
+      <v-icon icon="mdi-arrow-left"></v-icon>
     </v-btn>
+    <v-btn style="height: inherit" @click="refresh" color="tertiary" class="mr-2 py-1">
+      <v-icon icon="mdi-refresh"></v-icon>
+    </v-btn>
+  </div>
     <div>
         <h1>User List</h1>
     </div>
-    <v-btn style="height: inherit" :to="groupId + '/addUser'">
+    <v-btn color="tertiary" class="mr-2 py-1" style="height: inherit" :to="groupId + '/addUser'">
         <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
     <div>
@@ -26,7 +36,7 @@
                     <td>{{ user.firstName }}</td>
                     <td>{{ user.lastName }}</td>
                     <td class="text-right">
-                        <v-btn size="small" v-if="group.name !== 'Users'
+                        <v-btn color="red" size="small" v-if="group.name !== 'Users'
                                                   && !(group.name === 'Admins' && user.firstName === 'Admin')
                                                   && group.name !== 'Pending'">
                             <v-icon icon="mdi-delete" @click="deleteUser(user.id)"></v-icon>
@@ -39,7 +49,7 @@
     <div>
         <h1>Permissions List</h1>
     </div>
-    <v-btn style="height: inherit" :to="groupId + '/addPermission'">
+    <v-btn color="tertiary" class="mr-2 py-1" style="height: inherit" :to="groupId + '/addPermission'">
         <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
     <div>
@@ -56,7 +66,7 @@
                     <td>{{ permission.name }}</td>
                     <td>{{ permission.description }}</td>
                     <td class="text-right">
-                        <v-btn size="small" @click="deletePermission(permission.id)">
+                        <v-btn color="red" size="small" @click="deletePermission(permission.id)">
                             <v-icon icon="mdi-delete"></v-icon>
                         </v-btn>
                     </td>
@@ -64,6 +74,7 @@
             </tbody>
         </v-table>
     </div>
+  </v-card>
 </template>
 
 <script>

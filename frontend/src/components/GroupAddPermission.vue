@@ -1,10 +1,19 @@
 <template>
-    <div class="p-4">
-    <v-btn :to="'/admin/groups/editgroup/' + groupId">Back</v-btn>
+    <div class="pa-4">
     <h2 class="text-xl font-bold mb-4">Available permissions</h2>
-    <v-btn style="height: inherit" @click="refresh">
-        <v-icon icon="mdi-refresh"></v-icon>
-    </v-btn>
+      <div class="mb-2">
+        <v-btn
+            style="height: inherit"
+            :to="'/admin/groups/editgroup/' + groupId"
+            color="secondary"
+            class="mr-2 py-1">
+          <v-icon icon="mdi-arrow-left"></v-icon>
+        </v-btn>
+        <v-btn style="height: inherit" @click="refresh" color="tertiary" class="mr-2 py-1">
+          <v-icon icon="mdi-refresh"></v-icon>
+        </v-btn>
+      </div>
+
         <v-table>
             <thead>
                 <tr>
@@ -24,8 +33,8 @@
                 </tr>
             </tbody>
         </v-table>
-    
-    <v-btn @click="addPermissions">Add Permissions</v-btn>
+
+    <v-btn @click="addPermissions" color="success">Add Permissions</v-btn>
     </div>
 </template>
   

@@ -1,20 +1,29 @@
 <template>
-  <v-container>
-    <v-toolbar color="primary">
-      <v-icon icon="mdi-package-variant" style="margin-left:2%"></v-icon>
-      <v-toolbar-title>Product Management Panel</v-toolbar-title>
-    </v-toolbar>
+    <v-card elevation="4" class="pa-4">
+      <v-toolbar flat color="primary" dark class="rounded mb-4">
+        <v-icon icon="mdi-package-variant" style="margin-left:2%"></v-icon>
+        <v-toolbar-title>Product Management Panel</v-toolbar-title>
+      </v-toolbar>
 
-    <div class="d-flex justify-end mt-4 mb-2">
-      <v-btn color="green" class="mr-2" @click="goToTagManagement" elevation="2">
+    <div class="d-flex justify-space-between my-4">
+      <v-btn
+          style="height: inherit"
+          :to="'/admin'"
+          color="secondary"
+          class="mr-2 py-1">
+        <v-icon icon="mdi-arrow-left"></v-icon>
+        Back
+      </v-btn>
+      <v-spacer></v-spacer>
+      <v-btn color="tertiary" class="mr-2" @click="goToTagManagement" elevation="2">
         <v-icon left>mdi-tag-multiple</v-icon>
         Manage Tags
       </v-btn>
-      <v-btn color="primary" class="mr-2" @click="addProduct" elevation="2">
+      <v-btn color="tertiary" class="mr-2" @click="addProduct" elevation="2">
         <v-icon left>mdi-plus</v-icon>
         Add Product
       </v-btn>
-      <v-btn color="orange" class="mr-2" @click="goToExpiringBatches" elevation="2">
+      <v-btn color="tertiary" class="mr-2" @click="goToExpiringBatches" elevation="2">
         <v-icon left>mdi-calendar-alert</v-icon>
         Expiring Batches
       </v-btn>
@@ -25,7 +34,7 @@
     </div>
 
     <ProductTable @manage-batches="manageBatches" />
-  </v-container>
+  </v-card>
 </template>
 
 <script lang="ts" setup>

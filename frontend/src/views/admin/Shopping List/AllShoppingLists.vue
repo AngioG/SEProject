@@ -1,16 +1,21 @@
 <template>
-  <v-toolbar color="primary">
-    <v-icon icon="mdi-cart-outline" style="margin-left:2%"></v-icon>
-    <v-toolbar-title>Edit Shopping lists</v-toolbar-title>
-    <v-spacer></v-spacer>
-    <v-btn
-        class="mr-4" color="white"
-        variant="outlined"
-        @click="router.push('/admin')">
-      Back
-    </v-btn>
-  </v-toolbar>
-  <v-sheet elevation="1"  class="pl-3 mb-4 ml-2 mr-2 ">
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-cart-outline" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Edit Shopping lists</v-toolbar-title>
+    </v-toolbar>
+
+    <div class="mb-2">
+      <v-btn
+          style="height: inherit"
+          :to="'/admin'"
+          color="secondary"
+          class="mr-2 py-1">
+        <v-icon icon="mdi-arrow-left"></v-icon>
+      </v-btn>
+    </div>
+
+  <v-sheet  class="pl-3 mb-4 ml-2 mr-2 ">
     <v-switch
         v-model="showEmpty"
         hide-details
@@ -32,7 +37,7 @@
       <th class="Items">
         Number of Items
       </th>
-      <th class="Items">
+      <th class="Items text-right">
         Edit
       </th>
     </tr>
@@ -44,14 +49,15 @@
       <td>{{ user.firstName }}</td>
       <td>{{ user.lastName }}</td>
       <td>{{user.items}}</td>
-      <td>
-        <v-btn size="small" :to="'shoppingList/' + user.id">
+      <td class="text-right">
+        <v-btn size="small" :to="'shoppingList/' + user.id" color="tertiary">
           <v-icon icon="mdi-pencil"></v-icon>
         </v-btn>
       </td>
     </tr>
     </tbody>
   </v-table>
+  </v-card>
 </template>
 
 <script setup>

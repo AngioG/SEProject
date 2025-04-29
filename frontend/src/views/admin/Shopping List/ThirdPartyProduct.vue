@@ -1,8 +1,8 @@
 <template>
-  <v-toolbar color="primary">
-    <v-icon icon="mdi-cart-outline" style="margin-left:2%"></v-icon>
-    <v-toolbar-title>Add a third party product to the cart</v-toolbar-title>
-    <v-spacer></v-spacer>
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-cart-outline" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Add a third party product to the cart</v-toolbar-title>
     <v-btn
         class="mr-4" color="white"
         variant="outlined"
@@ -10,8 +10,6 @@
       Back
     </v-btn>
   </v-toolbar>
-  <v-container>
-    <v-card class="pa-4" elevation="4">
 
       <v-form ref="form" @submit.prevent="submitForm()">
 
@@ -52,7 +50,6 @@
         {{ message }}
       </v-alert>
     </v-card>
-  </v-container>
 </template>
 
 <script lang="ts" setup>

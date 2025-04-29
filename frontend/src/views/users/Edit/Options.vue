@@ -1,27 +1,28 @@
 <template>
-  <v-toolbar color="primary" >
-    <v-icon icon="mdi-pencil" style="margin-left:2%"></v-icon>
-    <v-toolbar-title>EDIT YOUR PROFILE</v-toolbar-title>
-  </v-toolbar>
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-pencil" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>EDIT YOUR PROFILE</v-toolbar-title>
+    </v-toolbar>
   <div class="d-flex">
     <div class="d-flex flex-column mt-4 mr-4">
       <v-btn class="mb-2"
              color="primary"
              :disabled="route.name=='Profile'"
-             href="/profile">
+             to="/profile">
         <v-icon icon="mdi-account" style="margin-right: 5%"></v-icon>
         Profile
       </v-btn>
       <v-btn class="mb-2"
              color="primary"
              :disabled="route.name=='ChangePassword'"
-             href="/profile/password">
+             to="/profile/password">
         <v-icon icon="mdi-lock" style="margin-right: 5%"></v-icon>
         Change Password
       </v-btn>
       <v-btn class="mb-2"
              color="primary"
-             href="/profile/addCoins"
+             to="/profile/addCoins"
              :disabled="route.name=='add imaginecoins'"
              v-if="permissionStore.hasPermission('add_money_paypal')">
         <v-icon icon="mdi-currency-eur" style="margin-right: 5%"></v-icon>
@@ -30,6 +31,7 @@
     </div>
     <div class="flex-fill"><RouterView/></div>
   </div>
+  </v-card>
 </template>
 
 <style scoped>

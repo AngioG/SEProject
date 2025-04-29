@@ -1,10 +1,26 @@
 <template>
-    <div>
-        <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%">
-            <v-icon icon="mdi-cog" style="margin-left:2%"></v-icon>
-            <v-toolbar-title>ADMIN SETTINGS</v-toolbar-title>
-        </v-toolbar>
-        
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-cog" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Admin Settings</v-toolbar-title>
+    </v-toolbar>
+    <div class="mb-4">
+      <v-btn
+          style="height: inherit"
+          :to="'/admin'"
+          color="secondary"
+          class="mr-2 py-1">
+        <v-icon icon="mdi-arrow-left"></v-icon>
+      </v-btn>
+      <v-btn
+          style="height: inherit"
+          color="tertiary"
+          @click="saveSettings" :disabled="!isFormValid"
+          class="mr-2 py-1">
+        <v-icon class="mr-2" icon="mdi-content-save"></v-icon>
+        Save
+      </v-btn>
+    </div>
         <div v-if="showInfo">
             Change how much €1 is worth in Imaginecoins. Currently €1 is worth {{ conversion_rate }} Imaginecoins.
         </div>
@@ -21,26 +37,11 @@
                 </v-icon>
             </template>
         </v-text-field>
-    
-        
-        
-        <v-row class="mt-3" dense>
-            <v-col cols="6">
-                <v-btn color="secondary" block @click="saveSettings" :disabled="!isFormValid">
-                    Save changes
-                </v-btn>
-            </v-col>
-            <v-col cols="6">
-                <v-btn color="secondary" block to="/admin">
-                    Return
-                </v-btn>
-            </v-col>
-        </v-row>
 
         <v-alert v-if="message" :type="alertType" class="mt-3">
             {{ message }}
         </v-alert>
-    </div>
+  </v-card>
 </template>
 
 

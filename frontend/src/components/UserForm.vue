@@ -1,12 +1,7 @@
 <template>
-    <v-container>
-      <v-card class="pa-4" elevation="4">
-        <v-card-title>Add New User</v-card-title>
-  
-        <v-form ref="form" @submit.prevent="addUser">
-            <v-btn color="primary" :to="'/admin/users'">
-            back
-            </v-btn>
+  <div class="pa-5">
+    <h2>Add New User</h2>
+        <v-form ref="form" @submit.prevent="addUser" class="mt-2">
             
             <v-text-field
                 v-model="user.firstName"
@@ -46,9 +41,17 @@
                 label="Enter password again"
                 type="password"
                 :rules="[rules.required, rules.passwordMatch]"
-            ></v-text-field>            
-            <v-btn type="submit" color="primary" class="mt-3">Add User</v-btn>
+            ></v-text-field>
+          <div class="d-flex justify-space-between">
+            <v-btn color="secondary" :to="'/admin/users'">
+              back
+            </v-btn>
+            <v-spacer></v-spacer>
+            <v-btn type="submit" color="success" class="mt-3">Add User</v-btn>
+
+          </div>
         </v-form>
+
 
         <v-alert
             v-model="createAdmin"
@@ -63,8 +66,7 @@
         <v-alert v-if="message" :type="alertType" class="mt-3">
           {{ message }}
         </v-alert>
-      </v-card>
-    </v-container>
+      </div>
 </template>
   
 <script>

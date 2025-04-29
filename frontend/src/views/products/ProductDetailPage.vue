@@ -1,18 +1,21 @@
 <template>
-  <v-container>
-    <v-card class="pa-4" elevation="4">
+    <v-card class="pa-5">
+      <v-card-title>
+        <span class="pb-2 text-truncate text-h3">{{ product.name }}</span>
+      </v-card-title>
 
-      <v-card-actions class="mb-2">
-        <v-btn variant="outlined" color="grey" @click="goBack">Back</v-btn>
-      </v-card-actions>
+      <div class="mx-4">
+        <v-btn class="mb-3 mr-2" color="secondary" @click="goBack">
+          <v-icon icon="mdi-arrow-left"></v-icon>BACK</v-btn>
+        <v-btn class="mb-3" v-if="canEdit" color="primary" @click="goToEdit">Edit Product</v-btn>
+      </div>
 
-      <v-card-title>{{ product.name }}</v-card-title>
-
-      <v-sheet v-if="imageUrl" elevation="2" class="pa-4 ml-4 mr-4">
+      <v-card-text>
+      <v-sheet v-if="imageUrl" elevation="2" class="pa-4 mb-4" color="tertiary">
         <v-img v-if="imageUrl" :src="imageUrl" alt="Product Image" max-height="300" contain></v-img>
       </v-sheet>
 
-      <v-card-text>
+      <v-sheet class="pa-4" color="tertiary" elevation="2">
         <div class="mb-2">
           <strong>Description:</strong> {{ product.description }}
         </div>
@@ -27,7 +30,7 @@
           <span>{{ formattedExpirationDate }}</span>
         </div>
 
-        <div class="mb-2">
+        <div>
           <strong>Tags:</strong>
           <v-chip-group>
             <v-chip
@@ -40,13 +43,9 @@
             </v-chip>
           </v-chip-group>
         </div>
+      </v-sheet>
       </v-card-text>
-
-      <v-card-actions v-if="canEdit">
-        <v-btn color="primary" @click="goToEdit">Edit Product</v-btn>
-      </v-card-actions>
     </v-card>
-  </v-container>
 </template>
 
 <script lang="ts" setup>

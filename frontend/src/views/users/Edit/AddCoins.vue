@@ -1,13 +1,10 @@
 <template>
-  <div>
-    <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%" >
-        <v-icon icon="mdi-currency-eur" style="margin-left:2%"></v-icon>
-        <v-toolbar-title>ADD IMAGINECOINS</v-toolbar-title>
-    </v-toolbar>
+  <v-sheet elevation="2" class="pa-4 mt-4" color="tertiary">
+    <v-card-title class="text-h5">Change Password</v-card-title>
 
-    Enter the amount of Imagine coins you want to add:
     <v-text-field
         v-model="coins_amount"
+        label="Enter the amount of Imagine coins you want to add"
         :rules="[rules.required, rules.positive, rules.integer]"
         type="number"
     ></v-text-field>
@@ -27,7 +24,7 @@
       <v-icon icon="mdi-credit-card-outline" style="margin-left:2%"></v-icon>
         Pay with PayPal
     </v-btn>
-  </div>
+  </v-sheet>
 </template>
 
 <script>

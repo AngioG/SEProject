@@ -1,27 +1,27 @@
 <template>
-    <v-container>
-      <v-card class="pa-4" elevation="4">
-        <v-card-title>Add New Group</v-card-title>
-  
-        <v-form ref="form" @submit.prevent="addGroup">
-            <v-btn color="primary" :to='"/admin/groups"'>
-            back
-            </v-btn>
+      <div class="pa-5">
+        <h2>Add New Group</h2>
+        <v-form ref="form" @submit.prevent="addGroup" class="mt-2">
             
             <v-text-field
                 v-model="group.name"
                 label="Group Name"
                 :rules="[rules.required]"
             ></v-text-field>
-                     
-            <v-btn type="submit" color="primary" class="mt-3">Add Group</v-btn>
+
+          <div class="d-flex justify-space-between">
+            <v-btn color="secondary" :to='"/admin/groups"'>
+              back
+            </v-btn>
+            <v-spacer></v-spacer>
+            <v-btn type="submit" color="success" class="mt-3">Add Group</v-btn>
+          </div>
         </v-form>
   
         <v-alert v-if="message" :type="alertType" class="mt-3">
           {{ message }}
         </v-alert>
-      </v-card>
-    </v-container>
+      </div>
 </template>-->
   
 <script>

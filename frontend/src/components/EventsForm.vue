@@ -148,14 +148,12 @@ const saveEvent = async () => {
 </script>
 
 <template>
-  <v-container>
-    <v-card class="pa-5" max-width="1000" outlined>
-      <v-card-title class="text-h5">
-        {{ isEditing ? 'Edit Event' : 'Add Event' }}
-      </v-card-title>
+  <div class="pa-5">
+    <h2 v-if="isEditing">Edit Event</h2>
+    <h2 v-if="!isEditing">Add Event</h2>
 
       <!-- Form for creating or editing an event -->
-      <v-form @submit.prevent="saveEvent">
+      <v-form @submit.prevent="saveEvent" class="mt-2">
         <v-text-field v-model="event.name" label="Event Name" required></v-text-field>
         <v-textarea v-model="event.description" label="Description" required></v-textarea>
         <v-text-field v-model="event.date" label="Event Date and Time" type="datetime-local" required></v-text-field>
@@ -179,17 +177,17 @@ const saveEvent = async () => {
         ></v-select>
 
         <!-- Action buttons -->
-        <v-row class="mt-4" justify="end">
-          <v-btn color="blue" type="submit" :loading="isLoading" :disabled="isLoading">
+        <div class="d-flex justify-space-between">
+          <v-btn color="secondary" @click="router.push('/events/admin')">
+            Back
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn color="success" type="submit" :loading="isLoading" :disabled="isLoading">
             {{ isEditing ? 'Update' : 'Create' }}
           </v-btn>
-          <v-btn color="grey" class="ml-3" @click="router.push('/events/admin')">
-            Cancel
-          </v-btn>
-        </v-row>
+        </div>
       </v-form>
-    </v-card>
-  </v-container>
+    </div>
 
   <!-- Error Snackbar -->
   <v-snackbar v-model="snackbarVisible" timeout="5000" color="red" top>

@@ -153,6 +153,7 @@ async function save()
         :counter="30"
         label="Project name"
         required
+        class="mt-2"
     ></v-text-field>
 
     <v-textarea
@@ -181,25 +182,25 @@ async function save()
     ></v-combobox>
 
 
-    <v-row>
-      <v-col>
-        <v-btn
-            color="success"
-            @click="save"
-            :readonly="snackbarSuccess"
-        >
-          Save
-        </v-btn>
-        <v-btn
-            class="ml-2"
-            color="secondary"
-            to="/projects"
-            :readonly="snackbarSuccess"
-        >
-          Back
-        </v-btn>
-      </v-col>
-    </v-row>
+    <div class="d-flex justify-space-between">
+      <v-btn
+          class="ml-2"
+          color="secondary"
+          to="/projects"
+          :readonly="snackbarSuccess"
+      >
+        Back
+      </v-btn>
+      <v-spacer></v-spacer>
+      <v-btn
+          color="success"
+          @click="save"
+          :readonly="snackbarSuccess"
+      >
+        Save
+      </v-btn>
+    </div>
+
   </div>
 </template>
 

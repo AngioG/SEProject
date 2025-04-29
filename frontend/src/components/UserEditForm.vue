@@ -1,17 +1,8 @@
 <template>
-    <v-container>
-      <v-card class="pa-4" elevation="4">
-        <v-card-title>Edit User</v-card-title>
-  
-        <v-form ref="form" @submit.prevent="editUser">
-            <v-btn color="primary" :to="'/admin/users'">
-            back
-            </v-btn>
-            
-            <v-btn color="primary" @click="togglePassword">
-                <p v-if="changePassword">Keep password</p>
-                <p v-else>Change password</p>
-            </v-btn>
+  <div class="pa-5">
+    <h2>Edit User</h2>
+
+        <v-form ref="form" @submit.prevent="editUser" class="mt-2">
 
             <v-text-field
                 v-model="user.firstName"
@@ -60,11 +51,21 @@
                 label="Enter password again"
                 type="password"
                 :rules="[rules.required, rules.passwordMatch]"
-            ></v-text-field>            
+            ></v-text-field>
+
+          <div class="d-flex justify-space-between">
+            <v-btn color="secondary" :to="'/admin/users'">
+              back
+            </v-btn>
+            <v-spacer></v-spacer>
+            <v-btn color="tertiary" @click="togglePassword" class="mr-2">
+              <p v-if="changePassword">Keep password</p>
+              <p v-else>Change password</p>
+            </v-btn>
             <v-btn
                 v-if="this.permissionStore.hasPermission('manage_users') && !editWrongUser"
-                type="submit" color="primary"
-                class="mt-3">Save changes</v-btn>
+                type="submit" color="success">Save changes</v-btn>
+          </div>
         </v-form>
 
         <v-alert
@@ -79,8 +80,7 @@
         <v-alert v-if="message" :type="alertType" class="mt-3">
           {{ message }}
         </v-alert>
-      </v-card>
-    </v-container>
+      </div>
 </template>
   
 <script>

@@ -1,15 +1,21 @@
 <template>
-  <div>
-    <h1>User List</h1>
-    <v-btn style="height: inherit" @click="getUsers">
+  <div class="mb-2">
+    <v-btn
+        style="height: inherit"
+        :to="'/admin'"
+        color="secondary"
+        class="mr-2 py-1">
+      <v-icon icon="mdi-arrow-left"></v-icon>
+    </v-btn>
+    <v-btn style="height: inherit" @click="getUsers" color="tertiary" class="mr-2 py-1">
         <v-icon icon="mdi-refresh"></v-icon>
     </v-btn>
-
-    <v-btn style="height: inherit" :to="'users/addNewUser'" v-if="this.permissionStore.hasPermission('manage_users')">
+    <v-btn class="py-1" style="height: inherit" color="tertiary" :to="'users/addNewUser'" v-if="this.permissionStore.hasPermission('manage_users')">
         <v-icon icon="mdi-plus"></v-icon>
     </v-btn>
   </div>
   <div>
+    <h1>User List</h1>
     <v-table>
       <thead>
       <tr>
@@ -17,7 +23,7 @@
         <th class="text-left">Last name</th>
         <th class="text-left">Email</th>
         <th class="text-left">Imaginecoin balance</th>
-        <th class="text-left"></th>
+        <th class="text-right">Actions</th>
       </tr>
       </thead>
       <tbody>
@@ -26,13 +32,18 @@
         <td>{{ user.lastName }}</td>
         <td>{{ user.email }}</td>
         <td>{{ user.imagineCoinBalance }}</td>
-        <td v-if="this.permissionStore.hasPermission('manage_users')&& user.firstName !== 'Admin'">
-          <v-btn size="small" :to="'users/editUser/' + user.id">
+        <td class="text-right" v-if="this.permissionStore.hasPermission('manage_users')&& user.firstName !== 'Admin'">
+          <v-btn
+              size="small"
+              :to="'users/editUser/' + user.id"
+              color="tertiary"
+              class="mr-2">
             <v-icon icon="mdi-pencil"></v-icon>
           </v-btn>
           <v-btn
               size="small"
-              @click="deleteUser(user.id)">
+              @click="deleteUser(user.id)"
+              color="red">
             <v-icon icon="mdi-delete"></v-icon>
           </v-btn>
         </td>
