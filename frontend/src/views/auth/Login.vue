@@ -52,6 +52,7 @@ import {ref} from "vue";
 import {useAuthStore} from "@/stores/AuthStore";
 import {UserCredentials} from "@/models/Login";
 import {useRouter} from "vue-router";
+import axios from 'axios'
 
 const email = ref<string>('')
 const password = ref<string>('')
@@ -60,14 +61,25 @@ const showError = ref<boolean>(false)
 const router = useRouter()
 const authStore = useAuthStore()
 
-function login(){
-const loginCredentials = new UserCredentials(email.value, password.value)
-authStore.login(loginCredentials).then(() => {
-    console.log('login success')
-    router.push('/')
-}).catch(() => {
-console.log('login error')
-showError.value = true
-})
+async function login() {
+  const loginCredentials = new UserCredentials(email.value, password.value)
+
+  try {
+    await authStore.login(loginCredentials)
+
+    const { data: user } = await axios.get('/users/current', {
+      headers: authStore.authHeader()
+    })
+
+    if (!user.gdprAccepted) {
+      router.push('/gdpr')
+    } else {
+      router.push('/')
+    }
+
+  } catch (error) {
+    console.log('login error')
+    showError.value = true
+  }
 }
 </script>

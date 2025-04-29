@@ -67,5 +67,5 @@ export const useAuthStore = defineStore('auth', () => {
   }
   load_user()
 
-  return { userToken, userInfo, isLoggedIn, login, logout, authHeader };
+  return { userToken, userInfo, isLoggedIn, login, logout, authHeader, load_user };
 })
