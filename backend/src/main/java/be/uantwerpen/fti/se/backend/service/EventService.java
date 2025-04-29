@@ -82,8 +82,9 @@ public class EventService {
         if (eventRepository.existsById(id)) {
             eventRepository.deleteById(id); // Delete the event from the repository
             return true; // Return true if deletion was successful
+        } else {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found with id: " + id);
         }
-        return false; // Return false if the event was not found
     }
 
     /**

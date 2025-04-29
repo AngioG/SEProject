@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -87,9 +88,13 @@ class EventServiceTest {
     void testDeleteEvent_Fail() {
         when(eventRepository.existsById(2L)).thenReturn(false);
 
-        boolean result = eventService.deleteEvent(2L);
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> eventService.deleteEvent(2L)
+        );
 
-        assertFalse(result);
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Event not found with id: 2", exception.getReason());
     }
 
     @Test

@@ -57,6 +57,9 @@ public class CalendarEventsController {
         } catch (DateTimeParseException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid date format. Use ISO 8601.");
         }
+        catch(ResponseStatusException e){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", e.getReason()));
+        }
     }
 
     // 2. Create a Calendar Event
@@ -65,10 +68,14 @@ public class CalendarEventsController {
     public ResponseEntity<?> createEvent(@Valid @RequestBody EventCreateDto eventCreateDto) {
         // validate and create event
         // CalendarEvent created = eventService.createEvent(request);
-        Event newEvent = eventService.createNewEvent(eventCreateDto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                Map.of("id", newEvent.getId(), "message", "Event created successfully.")
-        );
+        try {
+            Event newEvent = eventService.createNewEvent(eventCreateDto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(
+                    Map.of("id", newEvent.getId(), "message", "Event created successfully.")
+            );
+        }catch(ResponseStatusException e){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getReason());
+        }
     }
 
     // 3. Update a Calendar Event
@@ -97,10 +104,15 @@ public class CalendarEventsController {
     public ResponseEntity<?> deleteEvent(@PathVariable Long eventId) {
         // boolean deleted = eventService.deleteEvent(eventId);
         // if (!deleted) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        eventService.deleteEvent(eventId);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(
-                Map.of("message", "Event deleted successfully.")
-        );
+        try{
+            eventService.deleteEvent(eventId);
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(
+                    Map.of("message", "Event deleted successfully.")
+            );
+        }
+        catch(ResponseStatusException e){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", e.getReason()));
+        }
     }
 
     // 5. Get Event Details
