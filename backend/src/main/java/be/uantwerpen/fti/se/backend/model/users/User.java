@@ -68,7 +68,7 @@ public class User {
     @Column
     private LocalDateTime gdprAcceptedAt;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     //It is now necessary to save groups a user were in before modifying its email address
     private Set<Long> previousGroups;
 
@@ -119,5 +119,4 @@ public class User {
         }
         this.imagineCoinBalance -= amount;
     }
-
 }

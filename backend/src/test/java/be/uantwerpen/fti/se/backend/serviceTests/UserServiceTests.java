@@ -42,6 +42,9 @@ public class UserServiceTests {
 
     @BeforeAll
     public void setUpRepository() {
+        var usr = userRepository.findByEmail("valid.email@gmail.com");
+        if (usr.isPresent())
+            userRepository.delete(usr.get());
     }
 
     @Test
@@ -198,7 +201,6 @@ public class UserServiceTests {
         UsernamePasswordAuthenticationToken authInputToken =
                 new UsernamePasswordAuthenticationToken(getUser().getEmail(), "newPassword1");
 
-        var a = userRepository.findAll();
         authManager.authenticate(authInputToken);
     }
 

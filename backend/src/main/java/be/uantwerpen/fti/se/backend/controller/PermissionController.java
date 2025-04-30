@@ -57,7 +57,7 @@ public class PermissionController {
     public void updatePermissions(@PathVariable long id, @RequestBody PermissionEditDTO permission) {
         var oldPermission = permissionRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.BAD_REQUEST, "Permission does not exist"));
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Permission does not exist"));
         oldPermission = permissionService.EditPermission(permission, oldPermission);
         permissionRepository.save(oldPermission);
     }

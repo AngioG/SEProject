@@ -8,7 +8,6 @@ import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserShoppingDTO;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.ProductRepository;
-import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.ShoppingListService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,8 +29,6 @@ public class ShoppingListController {
     private ShoppingListService shoppingListService;
 
     Logger logger = LoggerFactory.getLogger(ShoppingListController.class);
-    @Autowired
-    private UserRepository userRepository;
     @Autowired
     private GroupRepository groupRepository;
     @Autowired
@@ -67,6 +64,7 @@ public class ShoppingListController {
      * Deducts ImagineCoins and clears the shopping list in one atomic operation.
      */
     @PostMapping("/checkout/{userId}")
+    @PreAuthorize("hasAuthority('buy_products')")
     public ResponseEntity<?> checkout(@PathVariable Long userId) {
         logger.info("POST: /checkout/{userId}");
         try {
@@ -78,6 +76,7 @@ public class ShoppingListController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('manage_shopping_list')")
     public List<UserShoppingDTO> getShoppingLists() {
         logger.info("GET: /shopping-list");
         List<UserShoppingDTO> result = new ArrayList<>();

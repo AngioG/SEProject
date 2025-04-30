@@ -13,4 +13,6 @@ public class UserChangePasswordDTO {
         this.newPassword = newPassword;
         this.confirmPassword = confirmPassword;
     }
+
+    public UserChangePasswordDTO() {}
 }

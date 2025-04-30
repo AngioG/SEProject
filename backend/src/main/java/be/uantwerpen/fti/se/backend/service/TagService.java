@@ -3,7 +3,9 @@ package be.uantwerpen.fti.se.backend.service;
 import be.uantwerpen.fti.se.backend.model.products.Tag;
 import be.uantwerpen.fti.se.backend.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -18,7 +20,7 @@ public class TagService {
     }
 
     public Tag findById(Long id) {
-        return tagRepository.findById(id).orElseThrow();
+        return tagRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tag not found"));
     }
 
     public Tag create(Tag tag) {
@@ -26,7 +28,7 @@ public class TagService {
     }
 
     public Tag update(Long id, Tag updatedTag) {
-        Tag tag = tagRepository.findById(id).orElseThrow();
+        Tag tag = tagRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tag not found"));
         tag.setName(updatedTag.getName());
         return tagRepository.save(tag);
     }

@@ -6,4 +6,8 @@ import lombok.Getter;
 public class UserIdDTO {
 
     private long id;
+
+    public UserIdDTO(long id) {
+        this.id = id;
+    }
 }
