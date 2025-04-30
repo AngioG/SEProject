@@ -66,6 +66,7 @@ public class ShoppingListController {
     @PostMapping("/checkout/{userId}")
     @PreAuthorize("hasAuthority('buy_products')")
     public ResponseEntity<?> checkout(@PathVariable Long userId) {
+        logger.info("POST: /checkout/{userId}");
         try {
             shoppingListService.checkout(userId);
             return ResponseEntity.ok("Checkout completed successfully");

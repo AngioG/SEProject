@@ -7,10 +7,17 @@
 
     Enter the amount of Imagine coins you want to add:
     <v-text-field
-        v-model="payPalPayment.amount"
+        v-model="coins_amount"
         :rules="[rules.required, rules.positive, rules.integer]"
         type="number"
     ></v-text-field>
+
+    <v-card class="pa-4 ma-2" elevation="2">
+        <div class="d-flex justify-space-between w-100">
+          <div>Total: </div>
+          <div>€{{ coins_amount/conversion_rate }}</div>
+        </div>
+    </v-card>
   
     <v-alert v-if="message" :type="alertType" class="mt-3">
         {{ message }}
@@ -36,6 +43,8 @@
         alertType: "success",
         permissionStore : null,
         authStore: null,
+        conversion_rate: null,
+        coins_amount: 0,
         isFormValid: false,
         checkout: false,
         payPalPayment: {
@@ -59,15 +68,17 @@
       this.authStore = useAuthStore()
 
       this.permissionStore.isAllowed("add_money_paypal");
+      this.getConversionRate()
     },
     computed: {
       isFormValid() {
-        return this.rules.required(this.payPalPayment.amount) === true && this.rules.positive(this.payPalPayment.amount) === true;
+        return this.rules.required(this.coins_amount) === true && this.rules.positive(this.coins_amount) === true;
       }
     },
     methods: {
       async createPayment() {
         try {
+          this.payPalPayment.amount = this.coins_amount/this.conversion_rate
           const response = await axios.post(config["API_URL"] + '/paypal/create', this.payPalPayment, {headers: this.authStore.authHeader()});
           if (response.status === 200) {
             console.log("Response: ", response)
@@ -78,8 +89,16 @@
             this.alertType = "error";
           }
         } catch (error) {
-          console.error("Error adding creating payment: " + error);
+          console.error("Error creating payment: " + error);
           window.location.href = config["FRONT_END_URL"] + "/profile/addCoins/error";
+        }
+      },
+      async getConversionRate() {
+        try {
+          const response = await axios.get(config["API_URL"] + '/paypal/conversion_rate', {headers: this.authStore.authHeader()});
+          this.conversion_rate = response.data
+        } catch (error) {
+          console.error("Error fetching conversion rate: " + error);
         }
       }
     }

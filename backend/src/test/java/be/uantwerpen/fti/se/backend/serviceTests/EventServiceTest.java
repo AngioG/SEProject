@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -37,10 +38,10 @@ class EventServiceTest {
         sampleEvent = new Event(
                 "Test Event",
                 "Test Description",
-                LocalDateTime.now(),
-                120,
+                LocalDateTime.of(2025, 3, 16, 10, 30),
+                LocalDateTime.of(2025, 3, 16, 12, 30),
                 "Test Location",
-                "cover.jpg",
+                null,
                 new HashSet<>()
         );
         sampleEvent.setId(1L);
@@ -62,7 +63,7 @@ class EventServiceTest {
 
         Event event = eventService.getEventById(1L);
 
-        assertEquals("Test Event", event.getName());
+        assertEquals("Test Event", event.getTitle());
     }
 
     @Test
@@ -87,17 +88,21 @@ class EventServiceTest {
     void testDeleteEvent_Fail() {
         when(eventRepository.existsById(2L)).thenReturn(false);
 
-        boolean result = eventService.deleteEvent(2L);
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> eventService.deleteEvent(2L)
+        );
 
-        assertFalse(result);
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Event not found with id: 2", exception.getReason());
     }
 
     @Test
     void testUpdateEventInformation() {
         EventEditDto editDto = new EventEditDto();
         editDto.setName("Updated Event");
-        editDto.setDuration(180);
-        editDto.setDate(LocalDateTime.now());
+        editDto.setStartTime(LocalDateTime.of(2025, 3, 16, 10, 30));
+        editDto.setEndTime(LocalDateTime.of(2025, 3, 16, 12, 30));
         editDto.setLocation("location");
         editDto.setDescription("test");
 
@@ -105,8 +110,8 @@ class EventServiceTest {
 
         Event updatedEvent = eventService.updateEventInformation(sampleEvent, editDto);
 
-        assertEquals("Updated Event", updatedEvent.getName());
-        assertEquals(180, updatedEvent.getDuration());
+        assertEquals("Updated Event", updatedEvent.getTitle());
+        assertEquals(LocalDateTime.of(2025, 3, 16, 12, 30), updatedEvent.getEndTime());
         verify(eventRepository, times(1)).save(sampleEvent);
     }
 

@@ -15,6 +15,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.io.IOException;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,7 +39,6 @@ class ProductServiceTest {
 
     @BeforeEach
     void setUp() {
-
         MockitoAnnotations.openMocks(this);
         existing = new Product();
         existing.setId(1L);
@@ -72,7 +72,7 @@ class ProductServiceTest {
     }
 
     @Test
-    void testCreateProduct_WithTags() {
+    void testCreateProduct_WithTags() throws IOException {
         Tag tag = new Tag();
         tag.setId(1L);
 
@@ -85,12 +85,12 @@ class ProductServiceTest {
         when(tagRepository.findById(1L)).thenReturn(Optional.of(resolvedTag));
         when(productRepository.save(any(Product.class))).thenReturn(product);
 
-        Product saved = productService.createProduct(product);
+        Product saved = productService.createProduct(product, null);
         assertEquals(1, saved.getTags().size());
     }
 
     @Test
-    void testUpdateProduct() {
+    void testUpdateProduct() throws IOException {
         existing.setName("Old");
 
         Product updated = new Product();
@@ -99,7 +99,7 @@ class ProductServiceTest {
         when(productRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(productRepository.save(any(Product.class))).thenReturn(existing);
 
-        Product result = productService.updateProduct(1L, updated);
+        Product result = productService.updateProduct(1L, updated, null);
         assertEquals("New", result.getName());
     }
 

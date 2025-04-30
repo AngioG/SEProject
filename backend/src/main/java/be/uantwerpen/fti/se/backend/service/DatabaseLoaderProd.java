@@ -2,6 +2,7 @@ package be.uantwerpen.fti.se.backend.service;
 
 import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
@@ -9,12 +10,15 @@ import be.uantwerpen.fti.se.backend.model.products.Tag;
 import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.projects.Status;
 import be.uantwerpen.fti.se.backend.model.users.User;
+import be.uantwerpen.fti.se.backend.model.website.Website;
 import be.uantwerpen.fti.se.backend.repository.*;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StreamUtils;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -35,11 +39,14 @@ public class DatabaseLoaderProd {
     @Autowired private BatchRepository batchRepository;
     @Autowired private TagRepository tagRepository;
     @Autowired private ProjectService projectService;
+    @Autowired private WebsiteRepository websiteRepository;
+    @Autowired private ImageService imageService;
 
-    public DatabaseLoaderProd(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository) {
+    public DatabaseLoaderProd(UserRepository userRepository, ProductRepository productRepository, BatchRepository batchRepository, WebsiteRepository websiteRepository) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.batchRepository = batchRepository;
+        this.websiteRepository = websiteRepository;
     }
 
     @PostConstruct
@@ -67,7 +74,10 @@ public class DatabaseLoaderProd {
                     new Permission("manage_events", ""),
                     new Permission("email_verified", ""),
                     new Permission("manage_shopping_list", ""),
-                    new Permission("add_money_paypal", "")
+                    new Permission("add_money_paypal", ""),
+                    new Permission("see_conversion_rate", ""),
+                    new Permission("edit_conversion_rate", ""),
+                    new Permission("manage_access_portal", "")
             );
             permissionRepository.saveAll(defaultPermissions);
         }
@@ -85,7 +95,8 @@ public class DatabaseLoaderProd {
                     permissionRepository.findByName("see_events").get(),
                     permissionRepository.findByName("join_events").get(),
                     permissionRepository.findByName("email_verified").get(),
-                    permissionRepository.findByName("add_money_paypal").get()
+                    permissionRepository.findByName("add_money_paypal").get(),
+                    permissionRepository.findByName("see_conversion_rate").get()
             );
             gr2.setPermissions(usersPermissions);
             groupRepository.save(gr2);
@@ -115,52 +126,84 @@ public class DatabaseLoaderProd {
             pending.addGroup(groupRepository.findByName("Pending").get());
             userRepository.save(pending);
 
+            ClassPathResource eventImage = new ClassPathResource("images/Event_test_picture.jpg");
+            byte[] eventImageByte = StreamUtils.copyToByteArray(eventImage.getInputStream());
+            ImageData eventImageData = imageService.uploadImage(eventImage.getFilename(), "image/jpg", eventImageByte);
             Set<User> participants = new HashSet<>();
             participants.add(u1);
             participants.add(admin);
-            Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30), 60, "Antwerp", "Event_test_picture.jpg", participants);
-            eventRepository.save(test_event);
+            Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30), LocalDateTime.of(2025, 3, 16, 12, 30), "Antwerp", null, participants);
+            Event e = eventRepository.save(test_event);
+            e.setCoverPicture(eventImageData);
+            eventRepository.save(e);
 
+            ClassPathResource projectImage = new ClassPathResource("images/Project_Counterfeit.jpg");
+            byte[] projectImageByte = StreamUtils.copyToByteArray(projectImage.getInputStream());
             Set<User> contributors = new HashSet<>(Arrays.asList(u1, admin));
             Project testProject = new Project("Counterfeit Identification", "Automatic Identification of Counterfeit Electronic Components using optical inspection and measurements of electrical parameters", Status.Active, contributors);
-            projectService.createProject(testProject);
+            projectService.createProject(testProject, projectImage.getFilename(), "image/jpg", projectImageByte);
 
+            projectImage = new ClassPathResource("images/Project_Solar.jpg");
+            projectImageByte = StreamUtils.copyToByteArray(projectImage.getInputStream());
             contributors = new HashSet<>(List.of(u1));
             Project draftProject = new Project("Smart Solar Inverter",
                     "Designing a smart inverter system for solar energy applications with real-time monitoring and fault detection.",
                     Status.Draft, contributors);
-            projectService.createProject(draftProject);
+            projectService.createProject(draftProject, projectImage.getFilename(), "image/jpg", projectImageByte);
 
             contributors = new HashSet<>(List.of(admin));
             Project completedProject = new Project("Wireless Power Transfer for Medical Devices",
                     "Researching and developing wireless power transfer systems for implantable medical devices to improve patient care.",
                     Status.On_hold, contributors);
-            projectService.createProject(completedProject);
+            projectService.createProject(completedProject, null);
 
             contributors = new HashSet<>(List.of(u1));
             Project canceledProject = new Project("Smart Home Automation with IoT",
                     "Designing a smart home system using IoT sensors for energy efficiency, security, and automation.",
                     Status.Canceled, contributors);
-            projectService.createProject(canceledProject);
+            projectService.createProject(canceledProject, null);
 
+            projectImage = new ClassPathResource("images/Project_Battery.jpg");
+            projectImageByte = StreamUtils.copyToByteArray(projectImage.getInputStream());
             contributors = new HashSet<>(List.of(u1, admin));
             Project johnAdminProject = new Project("Next-Generation Battery Technology",
                     "Developing high-performance, long-lasting battery technology for electric vehicles and renewable energy storage.",
                     Status.Completed, contributors);
-            projectService.createProject(johnAdminProject);
+            projectService.createProject(johnAdminProject, projectImage.getFilename(), "image/jpg", projectImageByte);
+
+            ClassPathResource imagineLabLogo = new ClassPathResource("images/imaginelab_logo.png");
+            byte[] imagineLabBytes = StreamUtils.copyToByteArray(imagineLabLogo.getInputStream());
+            imageService.uploadImage(imagineLabLogo.getFilename(), "image/png", imagineLabBytes);
         }
 
         if(productRepository.count() == 0) {
+            ClassPathResource productImage = new ClassPathResource("images/Product_Laptop.jpg");
+            byte[] productImageByte = StreamUtils.copyToByteArray(productImage.getInputStream());
+            ImageData image = imageService.uploadImage(productImage.getFilename(), "image/jpg", productImageByte);
             Product p1 = new Product("Laptop", "Powerful gaming laptop");
-            Product p2 = new Product("Smartphone", "Latest model with AMOLED display");
-            Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones");
-            productRepository.save(p1);
-            productRepository.save(p2);
-            productRepository.save(p3);
+            p1 = productRepository.save(p1);
+            p1.setImage(image);
+            p1 = productRepository.save(p1);
 
-            Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10));
-            Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5));
-            Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2));
+            productImage = new ClassPathResource("images/Product_Smartphone.jpg");
+            productImageByte = StreamUtils.copyToByteArray(productImage.getInputStream());
+            image = imageService.uploadImage(productImage.getFilename(), "image/jpg", productImageByte);
+            Product p2 = new Product("Smartphone", "Latest model with AMOLED display");
+            p2 = productRepository.save(p2);
+            p2.setImage(image);
+            p2 = productRepository.save(p2);
+
+            productImage = new ClassPathResource("images/Product_WirelessHeadphones.jpg");
+            productImageByte = StreamUtils.copyToByteArray(productImage.getInputStream());
+            image = imageService.uploadImage(productImage.getFilename(), "image/jpg", productImageByte);
+            Product p3 = new Product("Wireless Headphones", "Noise cancelling over-ear headphones");
+            p3 = productRepository.save(p3);
+            p3.setImage(image);
+            p3 = productRepository.save(p3);
+
+            Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10), java.time.LocalDate.now().plusMonths(6));
+            Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5), java.time.LocalDate.now().plusMonths(3));
+            Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2), java.time.LocalDate.now().plusMonths(1));
 
             p1.setBatches(List.of(b1));
             p2.setBatches(List.of(b2));
@@ -182,5 +225,18 @@ public class DatabaseLoaderProd {
             p3.setTags(Set.of(t2));
             productRepository.saveAll(List.of(p1, p2, p3));
         }
+
+        Website w1 = new Website();
+        w1.setLink("https://www.facebook.com/imaginelab.be");
+        w1.setName("Facebook");
+        w1.setDescription("Connect to us via Facebook");
+
+        Website w2 = new Website();
+        w2.setName("LinkedIn");
+        w2.setLink("https://www.linkedin.com/company/imaginelab-be/posts/?feedView=all");
+        w2.setDescription("Network with us on LinkedIn");
+
+        websiteRepository.save(w1);
+        websiteRepository.save(w2);
     }
 }

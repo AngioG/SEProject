@@ -5,6 +5,7 @@ import be.uantwerpen.fti.se.backend.repository.BatchRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -25,6 +26,13 @@ public class BatchService {
         if (batch.getQuantity() <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
         }
+
+        boolean isNew = (batch.getId() == null);
+
+        if (isNew && batch.getExpirationDate() != null && batch.getExpirationDate().isBefore(java.time.LocalDate.now())) {
+            throw new IllegalArgumentException("Expiration date must not be in the past for new batches");
+        }
+
         return batchRepository.save(batch);
     }
 
@@ -40,7 +48,9 @@ public class BatchService {
             throw new IllegalArgumentException("Quantity must be greater than 0");
         }
 
-        List<Batch> batches = batchRepository.findByProductIdOrderByPurchaseDateAsc(productId);
+        List<Batch> batches = batchRepository.findByProductIdOrderByPurchaseDateAsc(productId).stream()
+                .filter(batch -> batch.getExpirationDate() == null || !batch.getExpirationDate().isBefore(java.time.LocalDate.now()))
+                .toList();
 
         for (Batch batch : batches) {
             if (batch.getQuantity() >= quantity) {
@@ -53,6 +63,11 @@ public class BatchService {
             }
         }
 
-        throw new IllegalArgumentException("Not enough stock available for product ID: " + productId);
+        throw new IllegalArgumentException("Not enough valid stock available for product ID: " + productId);
+    }
+
+    public List<Batch> getBatchesExpiringWithin(int daysAhead) {
+        LocalDate threshold = LocalDate.now().plusDays(daysAhead);
+        return batchRepository.findByExpirationDateBefore(threshold);
     }
 }

@@ -15,10 +15,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
+import java.io.IOException;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -62,14 +60,15 @@ public class ProjectServiceTests
     }
 
     @Test
-    void testCreateProject() {
+    void testCreateProject() throws IOException
+    {
         when(projectRepository.existsByName("Test Project")).thenReturn(false);
         when(groupRepository.save(any(Group.class))).thenReturn(testGroup);
         when(permissionRepository.findByName("see_users_project")).thenReturn(Optional.of(testSeeUserPermission));
         when(userRepository.save(any(User.class))).thenReturn(testUser);
         when(userRepository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
 
-        projectService.createProject(testProject);
+        projectService.createProject(testProject, null);
 
         // Verify that the group, permissions, and project are saved
         verify(groupRepository, times(2)).save(any());
@@ -90,7 +89,7 @@ public class ProjectServiceTests
     }
 
     @Test
-    void testUpdateProject()
+    void testUpdateProject() throws IOException
     {
         when(projectRepository.existsByName("Test Project")).thenReturn(false);
         when(projectRepository.findById(1L)).thenReturn(Optional.of(testProject));
@@ -102,7 +101,7 @@ public class ProjectServiceTests
         updatedProject.setId(1L);
         updatedProject.setName("Updated Project");
         updatedProject.setContributors(new HashSet<>(){{add(testUser);}});
-        projectService.updateProject(1L, updatedProject);
+        projectService.updateProject(1L, updatedProject, null);
 
         verify(permissionRepository, times(1)).save(any());
         verify(groupRepository, times(1)).save(any());

@@ -1,5 +1,7 @@
 import {createRouter, createWebHistory, type RouteRecordRaw} from 'vue-router';
 import {useAuthStore} from "@/stores/AuthStore";
+import axios from "axios";
+import config from "@/../config";
 
 const routes: RouteRecordRaw[] = [
     // Home
@@ -112,6 +114,11 @@ const routes: RouteRecordRaw[] = [
                         name: 'NewThirdPartyProduct',
                         component: () => import('@/views/admin/Shopping List/ThirdPartyProduct.vue'),
                     },
+                    {
+                        path: 'expiring-batches',
+                        name: 'AdminExpiringBatches',
+                        component: () => import('@/views/products/AdminExpiringBatches.vue'),
+                    }
                 ],
             },
             {
@@ -150,6 +157,33 @@ const routes: RouteRecordRaw[] = [
                 path: 'pending',
                 name: 'Pending',
                 component: () => import('@/views/admin/ApproveUsers.vue'),
+            },
+            {
+                path: 'settings',
+                name: 'Admin settings',
+                component: () => import('@/views/admin/Settings.vue'),
+            },
+            {
+                path: 'accessPortal',
+                name: 'Access portal',
+                component: () => import('@/layout/DefaultLink.vue'),
+                children: [
+                    {
+                        path: '',
+                        name: 'Manage Access portal',
+                        component: () => import('@/views/admin/Access Portal/AccessPortalManagement.vue'),
+                    },
+                    {
+                        path: 'addNewWebsite',
+                        name: 'Add new website',
+                        component: () => import('@/views/admin/Access Portal/WebsiteForm.vue'),
+                    },
+                    {
+                        path: 'editWebsite/:id',
+                        name: 'Edit existing website',
+                        component: () => import('@/views/admin/Access Portal/EditWebsiteForm.vue'),
+                    },
+                ]
             },
         ],
     },
@@ -298,6 +332,16 @@ const routes: RouteRecordRaw[] = [
         path: '/emailValidated/:token',
         name: 'EmailSuccess',
         component: () => import('@/views/auth/Success.vue'),
+    },
+    {
+        path: '/gdpr',
+        name: 'GdprConsent',
+        component: () => import('@/views/auth/GdprConsentPage.vue')
+    },
+    {
+        path: '/privacy-policy',
+        name: 'PrivacyPolicy',
+        component: () => import('@/components/PrivacyPolicyPage.vue')
     },
 
 

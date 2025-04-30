@@ -4,13 +4,17 @@ export class User  {
     lastName: string;
     email: string;
     imagineCoinBalance: number;
+    visibleInProjects: boolean;
+    visibleInEvents: boolean;
 
-    constructor(id: number, firstName: string, lastName: string, email: string, balance: number) {
+    constructor(id: number, firstName: string, lastName: string, email: string, balance: number, visibleInProjects: boolean, visibleInEvents: boolean) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.imagineCoinBalance = balance;
+        this.visibleInProjects = visibleInProjects;
+        this.visibleInEvents = visibleInEvents;
     }
 }
 

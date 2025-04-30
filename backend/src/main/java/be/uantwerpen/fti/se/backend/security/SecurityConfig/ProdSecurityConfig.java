@@ -19,6 +19,8 @@ public class ProdSecurityConfig extends SecurityConfig {
     public SecurityFilterChain configure(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(requests -> {
             requests.requestMatchers("/auth/**").permitAll();
+            requests.requestMatchers("/websites").anonymous(); // To allow non logged-in users to see the websites on the homepage
+            requests.requestMatchers("/image/**").permitAll();
             requests.requestMatchers("/error").anonymous(); // To allow error messages to be shown
             requests.anyRequest().authenticated();
         });

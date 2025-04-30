@@ -4,10 +4,9 @@ import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.users.User;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
-import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.*;
+import be.uantwerpen.fti.se.backend.repository.EventRepository;
+
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.AuthService;
@@ -25,6 +24,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -208,5 +209,46 @@ public class UserController {
         } catch(InsufficientCoinsException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "",e);
         }
+    }
+
+    /**
+     * This method will update the visibility settings of the user
+     * @param type use "project", to change the project visibility, "event" for event visibility
+     * @param value the value for the setting, true or false
+     */
+    @PostMapping("/changeVisibility/{type}/{value}")
+    public void changeVisibility(@PathVariable String type, @PathVariable boolean value)
+    {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof AnonymousAuthenticationToken)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+
+        String email = authentication.getName();
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+
+        if(Objects.equals(type, "project")) currentUser.setVisibleInProjects(value);
+        else if (Objects.equals(type, "event")) currentUser.setVisibleInEvents(value);
+        else return;
+        userRepository.save(currentUser);
+    }
+
+    @PutMapping("/accept-gdpr")
+    public void acceptGdpr() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+        }
+
+        String email = authentication.getName();
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        currentUser.setGdprAccepted(true);
+        currentUser.setGdprAcceptedAt(java.time.LocalDateTime.now());
+        userRepository.save(currentUser);
     }
 }

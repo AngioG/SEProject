@@ -20,6 +20,12 @@ const successMessage = ref('');
 const errorMessage = ref(''); // For holding error messages
 const snackbarError = ref(false); // To show the snackbar
 const isLoading = ref(true);
+function getParticipants(event)
+{
+  return event.participants.filter(
+      (user) => !user.visibleInEvents
+  ).length;
+}
 
 const fetchJoinedEvents = async () => {
   try {
@@ -37,22 +43,6 @@ const fetchJoinedEvents = async () => {
         event.participants.some((p: any) => p.id === loggedInUser.value.id)
     );
 
-    // Optional: Load images if needed
-    for (let event of events.value) {
-      if (event.coverPictureURL) {
-        try {
-          const imageResponse = await api.get(`/images/${event.coverPictureURL}`, {
-            headers: authStore.authHeader(),
-            responseType: "blob",
-          });
-          event.coverPictureURL = URL.createObjectURL(imageResponse.data);
-        } catch (imgError) {
-          console.error(`Error loading image for event ${event.id}:`, imgError);
-          snackbarError.value = true;
-          errorMessage.value = "There was a problem loading the images, please try again later";
-        }
-      }
-    }
   } catch (error) {
     console.error('Error fetching joined events:', error);
     snackbarError.value = true;
@@ -114,7 +104,7 @@ const formatDate = (dateString: string) => {
 
 onMounted(() => {
   permissionStore.isAllowed("join_events");
-  fetchJoinedEvents;});
+  fetchJoinedEvents();});
 </script>
 
 <template>
@@ -154,10 +144,19 @@ onMounted(() => {
                 <p><strong>Date:</strong> {{ formatDate(event.date) }}</p>
                 <p><strong>Location:</strong> {{ event.location }}</p>
                 <p><strong>Participants:</strong>
-                  <span v-if="event.participants.length">
-                    {{ event.participants.map(p => ' '+ p.firstName + ' ' + p.lastName).join(', ') }}
+                  <span class="ma-1" v-if="event.participants.length">
+                    <span v-for="user in event.participants" :key="user.id" class="mr-1">
+                      <v-chip size="small" color="black lighten-2" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
+                        {{ user.firstName }} {{ user.lastName }}
+                      </v-chip>
+                    </span>
+                    <v-chip size="small" color="black lighten-2" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
+                      +{{getParticipants(event)}} others
+                    </v-chip>
                   </span>
-                  <span v-else>No Participants</span>
+                  <span v-else>
+                    &nbsp;No Participants
+                  </span>
                 </p>
               </v-col>
               <!-- Join Button or Delete Button based on user participation -->
@@ -170,12 +169,7 @@ onMounted(() => {
               </v-col>
 
               <v-col cols="12" class="d-flex justify-center">
-                <img
-                    v-if="event.coverPictureURL"
-                    :src="event.coverPictureURL"
-                    class="cover-image"
-                    alt="Event Cover"
-                />
+                <v-img class="elevation-2" cover v-if="event.coverPictureName" height="200" :src='config["API_URL"]+"/image/"+event.coverPictureName'  alt="Cover Image"></v-img>
                 <p v-else class="no-image">No Image Available</p>
               </v-col>
 

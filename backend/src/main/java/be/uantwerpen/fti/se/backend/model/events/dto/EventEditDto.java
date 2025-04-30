@@ -1,9 +1,10 @@
 package be.uantwerpen.fti.se.backend.model.events.dto;
 
 // Import necessary validation annotations for constraints
-
+import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +20,7 @@ public class EventEditDto {
     private long id;
 
     // URL of the cover picture for the event
-    private String coverPictureURL;
+    private ImageData coverPicture;
 
     // Event name, must not be blank (validation)
     @NotNull(message = "Event name is required")
@@ -33,16 +34,16 @@ public class EventEditDto {
     @NotNull(message = "Event location is required")
     private String location;
 
-    // Event duration, must not be null (validation). Duration is in milliseconds
-    @Min(value = 1, message = "Event duration must be greater than 0")
-    private long duration;  // Duration in milliseconds (e.g., 3600000 for 1 hour)
+    // Event start time, must not be null (validation)
+    @NotNull(message = "Event start time is required")
+    private LocalDateTime startTime;
 
     // Set of participants (users) who are attending the event
     private Set<User> participants;
 
-    // Event date, must not be null (validation)
-    @NotNull(message = "Event date is required")
-    private LocalDateTime date;
+    // Event end time, must not be null (validation)
+    @NotNull(message = "Event end time is required")
+    private LocalDateTime endTime;
 
     // Default constructor
     public EventEditDto() {
