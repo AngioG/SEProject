@@ -50,6 +50,8 @@ public class DatabaseLoaderDev {
         this.permissionRepository = permissionRepository;
     }
 
+    public DatabaseLoaderDev(){}
+
     @PostConstruct
     private void initDatabase() throws IOException {
         List<Permission> defaultPermissions = Arrays.asList(

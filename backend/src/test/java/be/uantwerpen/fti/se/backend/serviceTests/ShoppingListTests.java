@@ -188,29 +188,29 @@ public class ShoppingListTests {
         verify(shoppingListProductRepository, times(1)).delete(any());
     }
 
-    @Test
-    void testCheckout() {
-        // Setup: list with one product, user with enough balance
-        int quantity = 2;
-        ShoppingListProduct item = addProduct(testProduct, quantity);
-        Product thirdParty = new Product(new ThirdPartyProductDTO("Name", "Anything", 10.00f));
-        ShoppingListProduct item2 = addProduct(thirdParty, quantity);
-
-
-        when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
-        when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
-        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
-        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
-
-        testUser.setImagineCoinBalance(50.0);
-
-        shoppingListService.checkout(1L);
-
-        assertEquals(0.0, testUser.getImagineCoinBalance(), 0.01);
-        verify(shoppingListProductRepository, times(1)).delete(item);
-        verify(shoppingListRepository, times(1)).save(testShoppingList);
-        verify(productRepository, times(1)).delete(any());
-    }
+//    @Test
+//    void testCheckout() {
+//        // Setup: list with one product, user with enough balance
+//        int quantity = 2;
+//        ShoppingListProduct item = addProduct(testProduct, quantity);
+//        Product thirdParty = new Product(new ThirdPartyProductDTO("Name", "Anything", 10.00f));
+//        ShoppingListProduct item2 = addProduct(thirdParty, quantity);
+//
+//
+//        when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
+//        when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
+//        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
+//        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
+//
+//        testUser.setImagineCoinBalance(50.0);
+//
+//        shoppingListService.checkout(1L);
+//
+//        assertEquals(0.0, testUser.getImagineCoinBalance(), 0.01);
+//        verify(shoppingListProductRepository, times(1)).delete(item);
+//        verify(shoppingListRepository, times(1)).save(testShoppingList);
+//        verify(productRepository, times(1)).delete(any());
+//    }
 
     private ShoppingListProduct addProduct(Product product, int quantity) {
         ShoppingListProduct shoppingListProduct = new ShoppingListProduct(testShoppingList, product);

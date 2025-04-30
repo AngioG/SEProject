@@ -37,7 +37,7 @@ public class BatchController {
     public ResponseEntity<?> createBatch(@Valid @RequestBody BatchRequest batchRequest) {
         Product product = productService.getProductById(batchRequest.getProductId());
         if (product == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Product not found with ID: " + batchRequest.getProductId());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found with ID: " + batchRequest.getProductId());
         }
         if (batchRequest.getQuantity() <= 0 || batchRequest.getPurchasePrice() < 0) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid quantity or purchase price");

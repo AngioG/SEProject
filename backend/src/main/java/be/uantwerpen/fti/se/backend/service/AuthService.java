@@ -36,7 +36,7 @@ public class AuthService {
 
     private User generateOTP(User user){
         if(user == null)
-            return null;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User cannot be null");
         SecureToken secureToken = new SecureToken(user);
         user.setToken(secureToken);
 
@@ -56,7 +56,7 @@ public class AuthService {
             }
             if(u.getToken() == null)
                 continue;
-            if(u.getToken().getExpiresAt().isAfter(LocalDateTime.now().plusHours(23)))
+            if(u.getToken().getExpiresAt().plusHours(23).isBefore(LocalDateTime.now()))
             {
                 u.setToken(null);
                 userRepository.save(u);
@@ -84,6 +84,9 @@ public class AuthService {
 
 
     public User resetUserPassword(UserChangePasswordDTO passwords) {
+        if(passwords == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter cannot be null");
+
 
         if (!passwords.getNewPassword().equals(passwords.getConfirmPassword())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
@@ -114,6 +117,8 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User cannot be null");
         if(userInfo.getFirstName() == null || userInfo.getFirstName().isEmpty())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User name cannot be null");
+        if(userInfo.getFirstName().equals("Admin"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User name not valid");
         if(userInfo.getLastName() == null || userInfo.getLastName().isEmpty())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User last name cannot be null");
         if(userInfo.getEmail() == null || !userInfo.getEmail().toUpperCase().matches("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,6}$"))
@@ -158,7 +163,6 @@ public class AuthService {
 
             user.addGroup(pendingUsers);
             pendingUsers.addUser(user);
-            userRepository.save(user);
             groupRepository.save(pendingUsers);
         }
         else
@@ -172,7 +176,6 @@ public class AuthService {
 
                 user.addGroup(group);
                 group.addUser(user);
-                userRepository.save(user);
                 groupRepository.save(group);
             }
             user.setPreviousGroups(new HashSet<>());
@@ -180,5 +183,6 @@ public class AuthService {
 
         user.setToken(null);
         user.setVerified(true);
+        userRepository.save(user);
     }
 }

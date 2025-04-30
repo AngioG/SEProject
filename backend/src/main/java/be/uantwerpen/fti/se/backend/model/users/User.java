@@ -56,7 +56,7 @@ public class User {
     @Column
     private double imagineCoinBalance;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     //It is now necessary to save groups a user were in before modifying its email address
     private Set<Long> previousGroups;
 

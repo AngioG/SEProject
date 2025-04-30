@@ -136,7 +136,7 @@ public class ProductService {
     public void deleteEmptyBatches(Long productId) {
         List<Batch> batches = batchRepository.findByProductId(productId);
         List<Batch> emptyBatches = batches.stream()
-                .filter(batch -> batch.getQuantity() == 0)
+                .filter(batch -> batch.getQuantity() <= 0)
                 .toList();
         batchRepository.deleteAll(emptyBatches);
     }
