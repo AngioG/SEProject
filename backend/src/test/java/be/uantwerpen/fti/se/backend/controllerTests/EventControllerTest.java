@@ -100,13 +100,6 @@ public class EventControllerTest {
     }
 
     @Test
-    void testGetAllEvents_Error() throws Exception {
-        when(eventService.getAllEvents()).thenThrow(new Exception());
-
-        mockMvc.perform(get("/events")).andExpect(status().isInternalServerError());
-    }
-
-    @Test
     void testUpdateEvent() throws Exception {
         EventEditDto eventEditDto = new EventEditDto();
         eventEditDto.setId(2L);

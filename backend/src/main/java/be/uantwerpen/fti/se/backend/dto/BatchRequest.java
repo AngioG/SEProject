@@ -2,9 +2,13 @@ package be.uantwerpen.fti.se.backend.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
+@Setter
+@Getter
 public class BatchRequest {
 
     @NotNull(message = "Product ID cannot be null")
@@ -18,7 +22,8 @@ public class BatchRequest {
 
     private LocalDate expirationDate;
 
-    public BatchRequest() {}
+    public BatchRequest() {
+    }
 
     public BatchRequest(Long productId, int quantity, double purchasePrice, LocalDate expirationDate) {
         this.productId = productId;
@@ -27,15 +32,10 @@ public class BatchRequest {
         this.expirationDate = expirationDate;
     }
 
-    public Long getProductId() { return productId; }
-    public void setProductId(Long productId) { this.productId = productId; }
-
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
-
-    public double getPurchasePrice() { return purchasePrice; }
-    public void setPurchasePrice(double purchasePrice) { this.purchasePrice = purchasePrice; }
-
-    public LocalDate getExpirationDate() { return expirationDate; }
-    public void setExpirationDate(LocalDate expirationDate) { this.expirationDate = expirationDate; }
+    public BatchRequest(Long productId, int quantity, double purchasePrice) {
+        this.productId = productId;
+        this.quantity = quantity;
+        this.purchasePrice = purchasePrice;
+        this.expirationDate = LocalDate.now().plusMonths(1);
+    }
 }

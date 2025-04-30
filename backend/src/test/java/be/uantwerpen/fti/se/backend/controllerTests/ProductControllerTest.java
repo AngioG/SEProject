@@ -13,12 +13,17 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -122,35 +127,71 @@ class ProductControllerTest {
 
     @Test
     public void testCreateProduct() throws Exception {
-        when(productService.createProduct(any())).thenReturn(product);
-        mockMvc.perform(post("/products")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new Product())))
+        when(productService.createProduct(any(), any())).thenReturn(product);
+
+        MockMultipartFile metadata =
+                new MockMultipartFile(
+                        "product",
+                        "product",
+                        MediaType.APPLICATION_JSON_VALUE,
+                        objectMapper.writeValueAsBytes(new Product()));
+
+
+        mockMvc.perform(multipart("/products")
+                        .file(metadata))
                 .andExpect(status().isCreated());
 
-        verify(productService, times(1)).createProduct(any());
+        verify(productService, times(1)).createProduct(any(), any());
     }
 
     @Test
     public void testUpdateProduct() throws Exception {
-        when(productService.updateProduct(eq(product.getId()), any())).thenReturn(product);
-        mockMvc.perform(put("/products/"+product.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new Product())))
+        when(productService.updateProduct(eq(product.getId()), any(), any())).thenReturn(product);
+
+        MockMultipartHttpServletRequestBuilder builder =
+                MockMvcRequestBuilders.multipart("/products/"+product.getId());
+        builder.with(new RequestPostProcessor() {
+            @Override
+            public MockHttpServletRequest postProcessRequest(MockHttpServletRequest request) {
+                request.setMethod("PUT");
+                return request;
+            }
+        });
+        MockMultipartFile metadata =
+                new MockMultipartFile(
+                        "product",
+                        "product",
+                        MediaType.APPLICATION_JSON_VALUE,
+                        objectMapper.writeValueAsBytes(new Product()));
+        mockMvc.perform(builder.file(metadata))
                 .andExpect(status().isOk());
 
-        verify(productService, times(1)).updateProduct(eq(product.getId()), any());
+        verify(productService, times(1)).updateProduct(eq(product.getId()), any(), any());
     }
 
     @Test
     public void testUpdateProductError() throws Exception {
-        when(productService.updateProduct(eq(product.getId()), any())).thenReturn(null);
-        mockMvc.perform(put("/products/"+product.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new Product())))
+        when(productService.updateProduct(eq(product.getId()), any(), any())).thenReturn(null);
+
+        MockMultipartHttpServletRequestBuilder builder =
+                MockMvcRequestBuilders.multipart("/products/"+product.getId());
+        builder.with(new RequestPostProcessor() {
+            @Override
+            public MockHttpServletRequest postProcessRequest(MockHttpServletRequest request) {
+                request.setMethod("PUT");
+                return request;
+            }
+        });
+        MockMultipartFile metadata =
+                new MockMultipartFile(
+                        "product",
+                        "product",
+                        MediaType.APPLICATION_JSON_VALUE,
+                        objectMapper.writeValueAsBytes(new Product()));
+        mockMvc.perform(builder.file(metadata))
                 .andExpect(status().isNotFound());
 
-        verify(productService, times(1)).updateProduct(eq(product.getId()), any());
+        verify(productService, times(1)).updateProduct(eq(product.getId()), any(), any());
     }
 
     @Test

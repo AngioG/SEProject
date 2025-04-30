@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.controllerTests;
 
+import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.ProjectRepository;
@@ -14,12 +15,17 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.io.IOException;
 import java.util.List;
@@ -74,12 +80,25 @@ public class ProjectControllerTest {
         Authentication authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        mockMvc.perform(put("/projects/new")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new Project())))
+        MockMultipartHttpServletRequestBuilder builder =
+                MockMvcRequestBuilders.multipart("/projects/new");
+        builder.with(new RequestPostProcessor() {
+            @Override
+            public MockHttpServletRequest postProcessRequest(MockHttpServletRequest request) {
+                request.setMethod("PUT");
+                return request;
+            }
+        });
+        MockMultipartFile metadata =
+                new MockMultipartFile(
+                        "project",
+                        "project",
+                        MediaType.APPLICATION_JSON_VALUE,
+                        objectMapper.writeValueAsBytes(new Product()));
+        mockMvc.perform(builder.file(metadata))
                 .andExpect(status().isOk());
 
-        verify(projectService, times(1)).createProject(any());
+        verify(projectService, times(1)).createProject(any(), any());
     }
 
     @Test
@@ -135,18 +154,24 @@ public class ProjectControllerTest {
         when(projectService.hasAccessToProject(project.getId())).thenReturn(true);
         when(projectService.hasAccessToProject(2L)).thenReturn(false);
 
-        mockMvc.perform(post("/projects/"+project.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new Project())))
+        MockMultipartFile metadata =
+                new MockMultipartFile(
+                        "project",
+                        "project",
+                        MediaType.APPLICATION_JSON_VALUE,
+                        objectMapper.writeValueAsBytes(new Project()));
+
+
+        mockMvc.perform(multipart("/projects/"+project.getId())
+                        .file(metadata))
                 .andExpect(status().isOk());
         assertThrows(Exception.class, () -> {
-            mockMvc.perform(post("/projects/2")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new Project())));});
+            mockMvc.perform(multipart("/projects/2")
+                .file(metadata));});
 
         verify(projectService, times(1)).hasAccessToProject(project.getId());
         verify(projectService, times(1)).hasAccessToProject(2L);
-        verify(projectService, times(1)).updateProject(eq(project.getId()), any());
+        verify(projectService, times(1)).updateProject(eq(project.getId()), any(), any());
     }
 
     @Test

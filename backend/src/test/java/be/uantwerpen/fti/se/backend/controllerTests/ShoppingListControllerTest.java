@@ -1,5 +1,6 @@
 package be.uantwerpen.fti.se.backend.controllerTests;
 
+import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.model.products.ShoppingList;
 import be.uantwerpen.fti.se.backend.model.products.ShoppingListProduct;
@@ -8,6 +9,7 @@ import be.uantwerpen.fti.se.backend.model.products.dto.ThirdPartyProductDTO;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.ProductRepository;
+import be.uantwerpen.fti.se.backend.service.DatabaseLoaderDev;
 import be.uantwerpen.fti.se.backend.service.ShoppingListService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
@@ -27,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -47,8 +50,10 @@ public class ShoppingListControllerTest {
     private ShoppingListService shoppingListService;
     @MockBean
     private ProductRepository productRepository;
+    @MockBean
+    private DatabaseLoaderDev db;
 
-    @Autowired
+    @MockBean
     private GroupRepository groupRepository;
 
     private User user;
@@ -136,9 +141,15 @@ public class ShoppingListControllerTest {
         Authentication authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
+        User u1 = new User();
+        User u2 = new User();
+        Group users = new Group();
+        users.setUsers(List.of(u1, u2));
+        when(groupRepository.findByName("Users")).thenReturn(Optional.of(users));
+
         mockMvc.perform(get("/shopping-list").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(groupRepository.findByName("Users").get().getUsers().size()));
+                .andExpect(jsonPath("$.length()").value(2));
     }
 
     @Test

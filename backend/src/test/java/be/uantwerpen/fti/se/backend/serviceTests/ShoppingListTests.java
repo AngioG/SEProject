@@ -10,6 +10,7 @@ import be.uantwerpen.fti.se.backend.repository.ProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListProductRepository;
 import be.uantwerpen.fti.se.backend.repository.ShoppingListRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
+import be.uantwerpen.fti.se.backend.service.PayPalService;
 import be.uantwerpen.fti.se.backend.service.ProductService;
 import be.uantwerpen.fti.se.backend.service.ShoppingListService;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.Optional;
@@ -45,6 +47,9 @@ public class ShoppingListTests {
 
     @Mock
     private ProductService productService;
+
+    @Mock
+    private PayPalService payPalService;
 
     @Mock
     private UserRepository userRepository;
@@ -188,30 +193,6 @@ public class ShoppingListTests {
         verify(shoppingListProductRepository, times(1)).delete(any());
     }
 
-//    @Test
-//    void testCheckout() {
-//        // Setup: list with one product, user with enough balance
-//        int quantity = 2;
-//        ShoppingListProduct item = addProduct(testProduct, quantity);
-//        Product thirdParty = new Product(new ThirdPartyProductDTO("Name", "Anything", 10.00f));
-//        ShoppingListProduct item2 = addProduct(thirdParty, quantity);
-//
-//
-//        when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
-//        when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
-//        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
-//        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
-//
-//        testUser.setImagineCoinBalance(50.0);
-//
-//        shoppingListService.checkout(1L);
-//
-//        assertEquals(0.0, testUser.getImagineCoinBalance(), 0.01);
-//        verify(shoppingListProductRepository, times(1)).delete(item);
-//        verify(shoppingListRepository, times(1)).save(testShoppingList);
-//        verify(productRepository, times(1)).delete(any());
-//    }
-
     private ShoppingListProduct addProduct(Product product, int quantity) {
         ShoppingListProduct shoppingListProduct = new ShoppingListProduct(testShoppingList, product);
         shoppingListProduct.setId(10L);
@@ -219,5 +200,53 @@ public class ShoppingListTests {
         testShoppingList.getProducts().add(shoppingListProduct);
 
         return shoppingListProduct;
+    }
+
+    @Test
+    void testCheckout() {
+        when(payPalService.getConversionRate()).thenReturn(1d);
+        // Setup: list with one product, user with enough balance
+        int quantity = 2;
+        ShoppingListProduct item = addProduct(testProduct, quantity);
+        Product thirdParty = new Product(new ThirdPartyProductDTO("Name", "Anything", 10.00f));
+        thirdParty.setId(2L);
+        ShoppingListProduct item2 = addProduct(thirdParty, quantity);
+
+
+        when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
+        when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
+        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(30.0);
+        when(productService.getPrice(thirdParty.getId(), quantity)).thenReturn(20.0);
+
+        testUser.setImagineCoinBalance(50.0);
+
+        shoppingListService.checkout(1L);
+
+        assertEquals(0.0, testUser.getImagineCoinBalance(), 0.01);
+        verify(shoppingListProductRepository, times(1)).delete(item);
+        verify(shoppingListRepository, times(1)).save(testShoppingList);
+        verify(productRepository, times(1)).delete(any());
+    }
+
+    @Test
+    void testCheckout_Poor() {
+        when(payPalService.getConversionRate()).thenReturn(1d);
+        // Setup: list with one product, user with enough balance
+        int quantity = 2;
+        ShoppingListProduct item = addProduct(testProduct, quantity);
+
+
+        when(shoppingListRepository.findByUserId(1L)).thenReturn(Optional.of(testShoppingList));
+        when(shoppingListRepository.findById(1L)).thenReturn(Optional.of(testShoppingList));
+        when(productService.getPrice(testProduct.getId(), quantity)).thenReturn(40.0);
+
+        testUser.setImagineCoinBalance(30.0);
+
+        assertThrows(ResponseStatusException.class, () -> { shoppingListService.checkout(1L);});
+
+        assertEquals(30.0, testUser.getImagineCoinBalance(), 0.01);
+        verify(shoppingListProductRepository, times(0)).delete(item);
+        verify(shoppingListRepository, times(0)).save(testShoppingList);
+        verify(productRepository, times(0)).delete(any());
     }
 }

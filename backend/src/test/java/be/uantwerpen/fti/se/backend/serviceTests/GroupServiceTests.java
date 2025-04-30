@@ -16,7 +16,9 @@ import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -127,5 +129,26 @@ public class GroupServiceTests {
         Optional<Group> testGroupOptional2 = groupRepository.findById(groupId);
         assertTrue(testGroupOptional2.isPresent());
         assertFalse(testGroupOptional2.get().getUsers().contains(testUser));
+    }
+
+    @Test
+    public void deleteGroupById()
+    {
+        assertThrows(ResponseStatusException.class, () -> groupService.deleteGroupById(999L));
+        assertThrows(ResponseStatusException.class, () -> groupService
+                .deleteGroupById(groupRepository.findByName("Admins").get().getId()));
+        assertThrows(ResponseStatusException.class, () -> groupService
+                .deleteGroupById(groupRepository.findByName("Users").get().getId()));
+
+        Group testGroup = new Group("Test Group");
+        User u = userRepository.findById(1L).get();
+        testGroup.setUsers(List.of(u));
+        u.addGroup(testGroup);
+        testGroup = groupRepository.save(testGroup);
+        userRepository.save(u);
+        int partIn = u.getGroups().size();
+
+        groupService.deleteGroupById(testGroup.getId());
+        assertEquals(partIn, userRepository.findById(1L).get().getGroups().size() + 1);
     }
 }
