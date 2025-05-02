@@ -39,17 +39,41 @@ public class ReportingController {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to generate full inventory report", e);
         }
     }
+
     @GetMapping("/ProjectReport")
     @PreAuthorize("hasAuthority('manage_projects')")
     public ResponseEntity<String> getProjectProgressCsv() {
-        String csv = reportingService.generateProjectProgressCsv();
+        try {
+            String csv = reportingService.generateProjectProgressCsv();
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.TEXT_PLAIN);
-        headers.setContentDispositionFormData("attachment", "project-progress-report.csv");
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.TEXT_PLAIN);
+            headers.setContentDispositionFormData("attachment", "ProjectProgress.csv");
 
-        return ResponseEntity.ok()
-                .headers(headers)
-                .body(csv);
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(csv);
+        } catch (RuntimeException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to generate full inventory report", e);
+        }
+
+    }
+
+    @GetMapping("/EventReport")
+    @PreAuthorize("hasAnyAuthority('manage_events')")
+    public ResponseEntity<String> getEventProgressCsv() {
+        try {
+            String csv = reportingService.generateEventProgressCsv();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.TEXT_PLAIN);
+            headers.setContentDispositionFormData("attachment", "EventProgress.csv");
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(csv);
+        } catch (RuntimeException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to generate full inventory report", e);
+        }
     }
 }

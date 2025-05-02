@@ -1,6 +1,7 @@
 package be.uantwerpen.fti.se.backend.service;
 
 import be.uantwerpen.fti.se.backend.model.events.Event;
+import be.uantwerpen.fti.se.backend.model.events.EventStatus;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.images.ImageData;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
@@ -177,6 +178,8 @@ public class DatabaseLoaderDev {
         Event test_event = new Event("test_event", "this is a test event", LocalDateTime.of(2025, 3, 16, 10, 30),  LocalDateTime.of(2025, 3, 16, 12, 30), "Antwerp", null, participants);
         Event e = eventRepository.save(test_event);
         e.setCoverPicture(eventImageData);
+        e.setStatus(EventStatus.planned);
+        e.setOrganizer("iMagineLab");
         eventRepository.save(e);
 
         ClassPathResource projectImage = new ClassPathResource("images/Project_Counterfeit.jpg");

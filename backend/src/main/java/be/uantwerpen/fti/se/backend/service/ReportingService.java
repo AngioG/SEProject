@@ -1,10 +1,12 @@
 package be.uantwerpen.fti.se.backend.service;
 
+import be.uantwerpen.fti.se.backend.model.events.Event;
 import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.model.products.Tag;
 import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.report.BatchModificationLog;
+import be.uantwerpen.fti.se.backend.model.report.EventLog;
 import be.uantwerpen.fti.se.backend.model.report.ProjectLog;
 import be.uantwerpen.fti.se.backend.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +34,10 @@ public class ReportingService {
     private ProjectRepository projectRepository;
     @Autowired
     private ProjectLogRepository projectLogRepository;
+    @Autowired
+    private EventRepository eventRepository;
+    @Autowired
+    private EventLogRepository eventLogRepository;
 
     private String escapeCsv(String value) {
         if (value == null) return "";
@@ -107,8 +113,36 @@ public class ReportingService {
 
         return sw.toString();
     }
+    public String generateEventProgressCsv() {
+        List<EventLog> logs = eventLogRepository.findAll();
 
-    @Scheduled(cron = "0 0 0 * * ?", zone = "Europe/Brussels")
+        // Optional: sort logs by project ID and timestamp
+        logs.sort(Comparator
+                .comparing(EventLog::getEventId)
+                .thenComparing(EventLog::getSnapshotTime));
+
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+
+        pw.println("Event ID,Event Title,Status,Start Time,End Time,Participator Count,Organizer,Snapshot Time");
+
+        for (EventLog log : logs) {
+            pw.printf(Locale.US, "%d,\"%s\",\"%s\",\"%s\",\"%s\",%d,\"%s\",\"%s\"%n",
+                    log.getEventId(),
+                    escapeCsv(log.getEventTitle()),
+                    log.getEventStatus().toString(),
+                    log.getEventStartTime().toString(),
+                    log.getEventEndTime().toString(),
+                    log.getParticipantsCount(),
+                    escapeCsv(log.getEventOrganizer()),
+                    log.getSnapshotTime().toString()
+            );
+        }
+
+        return sw.toString();
+    }
+
+    @Scheduled(cron = "0 0 */3 * * ?", zone = "Europe/Brussels")
     public void takeDailyProjectSnapshots() {
         List<Project> projects = (List<Project>) projectRepository.findAll();
 
@@ -135,6 +169,42 @@ public class ReportingService {
                         LocalDateTime.now()
                 );
                 projectLogRepository.save(newLog);
+            }
+        }
+    }
+    @Scheduled(cron = "0 0 */3 * * ?", zone = "Europe/Brussels")
+    public void takeDailyEventSnapshots() {
+        List<Event> events = eventRepository.findAll();
+
+        for (Event event : events) {
+            int particpantsCount = eventLogRepository.countParticipantsByEventId(event.getId());
+
+            // Get the most recent log for this project
+            Optional<EventLog> latestLogOpt = eventLogRepository.findTopByEventIdOrderBySnapshotTimeDesc(event.getId());
+
+            boolean hasChanged = latestLogOpt
+                    .map(log ->
+                            !log.getEventTitle().equals(event.getTitle()) ||
+                                    log.getEventStatus() != event.getStatus() ||
+                                    log.getParticipantsCount() != particpantsCount ||
+                                    !log.getEventStartTime().equals(event.getStartTime()) ||
+                                    !log.getEventEndTime().equals(event.getEndTime()) ||
+                                    !log.getEventOrganizer().equals(event.getOrganizer())
+                    )
+                    .orElse(true); // No previous log, must create
+
+            if (hasChanged) {
+                EventLog newLog = new EventLog(
+                        event.getId(),
+                        event.getTitle(),
+                        event.getStartTime(),
+                        event.getEndTime(),
+                        particpantsCount,
+                        event.getOrganizer(),
+                        event.getStatus(),
+                        LocalDateTime.now()
+                );
+                eventLogRepository.save(newLog);
             }
         }
     }
