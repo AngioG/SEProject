@@ -3,17 +3,20 @@ package be.uantwerpen.fti.se.backend.service;
 import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.model.products.Tag;
+import be.uantwerpen.fti.se.backend.model.projects.Project;
 import be.uantwerpen.fti.se.backend.model.report.BatchModificationLog;
-import be.uantwerpen.fti.se.backend.repository.StockLogRepository;
-import be.uantwerpen.fti.se.backend.repository.BatchRepository;
-import be.uantwerpen.fti.se.backend.repository.ProductRepository;
+import be.uantwerpen.fti.se.backend.model.report.ProjectLog;
+import be.uantwerpen.fti.se.backend.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import be.uantwerpen.fti.se.backend.model.users.User;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -25,6 +28,10 @@ public class ReportingService {
     private ProductRepository productRepository;
     @Autowired
     private StockLogRepository logRepository;
+    @Autowired
+    private ProjectRepository projectRepository;
+    @Autowired
+    private ProjectLogRepository projectLogRepository;
 
     private String escapeCsv(String value) {
         if (value == null) return "";
@@ -75,5 +82,60 @@ public class ReportingService {
 
         return sw.toString();
     }
+    public String generateProjectProgressCsv() {
+        List<ProjectLog> logs = projectLogRepository.findAll();
 
+        // Optional: sort logs by project ID and timestamp
+        logs.sort(Comparator
+                .comparing(ProjectLog::getProjectId)
+                .thenComparing(ProjectLog::getSnapshotTime));
+
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+
+        pw.println("Project ID,Project Name,Status,Contributor Count,Snapshot Time");
+
+        for (ProjectLog log : logs) {
+            pw.printf(Locale.US, "%d,\"%s\",\"%s\",%d,\"%s\"%n",
+                    log.getProjectId(),
+                    escapeCsv(log.getProjectName()),
+                    log.getStatus().toString(),
+                    log.getContributorCount(),
+                    log.getSnapshotTime().toString()
+            );
+        }
+
+        return sw.toString();
+    }
+
+    @Scheduled(cron = "0 0 0 * * ?", zone = "Europe/Brussels")
+    public void takeDailyProjectSnapshots() {
+        List<Project> projects = (List<Project>) projectRepository.findAll();
+
+        for (Project project : projects) {
+            int contributorCount = projectLogRepository.countContributorsByProjectId(project.getId());
+
+            // Get the most recent log for this project
+            Optional<ProjectLog> latestLogOpt = projectLogRepository.findTopByProjectIdOrderBySnapshotTimeDesc(project.getId());
+
+            boolean hasChanged = latestLogOpt
+                    .map(log ->
+                            !log.getProjectName().equals(project.getName()) ||
+                                    log.getStatus() != project.getStatus() ||
+                                    log.getContributorCount() != contributorCount
+                    )
+                    .orElse(true); // No previous log, must create
+
+            if (hasChanged) {
+                ProjectLog newLog = new ProjectLog(
+                        project.getId(),
+                        project.getName(),
+                        project.getStatus(),
+                        contributorCount,
+                        LocalDateTime.now()
+                );
+                projectLogRepository.save(newLog);
+            }
+        }
+    }
 }
