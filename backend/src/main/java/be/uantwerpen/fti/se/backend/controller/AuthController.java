@@ -63,8 +63,7 @@ public class AuthController {
 
         try{
             authService.forgotPassword(user);
-            logger.info("POST: /OTP successful");
-    }catch(Exception e){
+        }catch(Exception e){
             logger.info("POST: /OTP failed" + e.getMessage());
         }
     }
@@ -75,7 +74,7 @@ public class AuthController {
 
         User user = authService.resetUserPassword(passwords);
         if(user == null)
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+            return;
 
         userRepository.save(user);
     }
@@ -99,8 +98,7 @@ public class AuthController {
 
     @PostMapping("/validateEmail/{token}")
     public void validateEmail(@PathVariable String token){
-        logger.info("POST: /validateEmail");
-
+        logger.info("POST: /validateEmail/" + token);
         authService.verifyEmail(token);
     }
 

@@ -62,7 +62,13 @@ public class User {
     @Column
     private boolean isVisibleInEvents;
 
-    @ElementCollection
+    @Column(nullable = false)
+    private boolean gdprAccepted = false;
+
+    @Column
+    private LocalDateTime gdprAcceptedAt;
+
+    @ElementCollection(fetch = FetchType.EAGER)
     //It is now necessary to save groups a user were in before modifying its email address
     private Set<Long> previousGroups;
 
@@ -113,5 +119,4 @@ public class User {
         }
         this.imagineCoinBalance -= amount;
     }
-
 }

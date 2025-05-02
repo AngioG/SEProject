@@ -1,6 +1,5 @@
 package be.uantwerpen.fti.se.backend.model.products;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -44,4 +43,29 @@ public class Batch {
         this.initialQuantity = quantity;
     }
 
+    public Batch(Product product, int quantity, double purchasePrice, LocalDateTime purchaseDate) {
+        this.product = product;
+        this.quantity = quantity;
+        this.purchasePrice = purchasePrice;
+        this.purchaseDate = purchaseDate;
+        this.expirationDate = purchaseDate.plusMonths(1).toLocalDate();
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public Product getProduct() { return product; }
+    public void setProduct(Product product) { this.product = product; }
+
+    public int getQuantity() { return quantity; }
+    public void setQuantity(int quantity) { this.quantity = quantity; }
+
+    public double getPurchasePrice() { return purchasePrice; }
+    public void setPurchasePrice(double purchasePrice) { this.purchasePrice = purchasePrice; }
+
+    public LocalDateTime getPurchaseDate() { return purchaseDate; }
+    public void setPurchaseDate(LocalDateTime purchaseDate) { this.purchaseDate = purchaseDate; }
+
+    public LocalDate getExpirationDate() { return expirationDate; }
+    public void setExpirationDate(LocalDate expirationDate) { this.expirationDate = expirationDate; }
 }

@@ -6,6 +6,7 @@ import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.EventRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
+import be.uantwerpen.fti.se.backend.service.DatabaseLoaderDev;
 import be.uantwerpen.fti.se.backend.service.EventService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
@@ -45,8 +46,11 @@ public class EventControllerTest {
     @MockBean
     private EventService eventService;
 
-    @Mock
+    @MockBean
     private UserRepository userRepository;
+
+    @MockBean
+    DatabaseLoaderDev dbLoader;
 
     @Mock
     private EventRepository eventRepository;
@@ -84,7 +88,6 @@ public class EventControllerTest {
                 new SimpleGrantedAuthority("manage_events"));
         Authentication authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(authentication);
-
         }
 
     // ✅ BASIC SCENARIOS
@@ -156,6 +159,36 @@ public class EventControllerTest {
         mockMvc.perform(delete("/events/1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Event and associated image deleted successfully"));
+    }
+
+    @Test
+    void testJoinEvent() throws Exception {
+        UserGetDto userGetDto = new UserGetDto();
+        userGetDto.setId(999L);
+
+        when(userRepository.findById(999L)).thenReturn(Optional.of(user));
+
+        mockMvc.perform(put("/events/join/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(userGetDto)))
+                .andExpect(status().isOk());
+
+        verify(eventService, times(1)).addParticipant(1L, user);
+    }
+
+    @Test
+    void testLeaveEvent() throws Exception {
+        UserGetDto userGetDto = new UserGetDto();
+        userGetDto.setId(999L);
+
+        when(userRepository.findById(999L)).thenReturn(Optional.of(user));
+
+        mockMvc.perform(put("/events/leave/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(userGetDto)))
+                .andExpect(status().isOk());
+
+        verify(eventService, times(1)).removeParticipant(1L, user);
     }
 
     // ✅ EDGE CASES
@@ -241,6 +274,38 @@ public class EventControllerTest {
                         .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string("Failed to create event"));
+    }
+
+    @Test
+    void testJoinEvent_Error() throws Exception {
+        UserGetDto userGetDto = new UserGetDto();
+        userGetDto.setId(999L);
+
+        when(userRepository.findById(999L)).thenReturn(Optional.of(user));
+        doThrow(new RuntimeException()).when(eventService).addParticipant(1L, user);
+
+        mockMvc.perform(put("/events/join/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(userGetDto)))
+                .andExpect(status().isInternalServerError());
+
+        verify(eventService, times(1)).addParticipant(1L, user);
+    }
+
+    @Test
+    void testLeaveEvent_Error() throws Exception {
+        UserGetDto userGetDto = new UserGetDto();
+        userGetDto.setId(999L);
+
+        when(userRepository.findById(999L)).thenReturn(Optional.of(user));
+        doThrow(new RuntimeException()).when(eventService).removeParticipant(1L, user);
+
+        mockMvc.perform(put("/events/leave/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(userGetDto)))
+                .andExpect(status().isInternalServerError());
+
+        verify(eventService, times(1)).removeParticipant(1L, user);
     }
 
 }

@@ -5,7 +5,6 @@ import be.uantwerpen.fti.se.backend.model.groups.dto.NewGroupDto;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
-import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.GroupService;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
@@ -24,8 +23,6 @@ public class GroupController {
     @Autowired
     GroupRepository groupRepository;
 
-    @Autowired
-    UserRepository userRepository;
 
     @Autowired
     GroupService groupService;
@@ -86,10 +83,10 @@ public class GroupController {
     @PreAuthorize("hasAuthority('see_groups')")
     public Group getGroupById(@PathVariable Long id) {
         logger.info("GET: /groups/{}", id);
-        Group group = groupRepository.findById(id)
+        return groupRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
-        return group;
     }
+
     @GetMapping("/users/{id}")
     @PreAuthorize("hasAuthority('see_groups')")
     public Iterable<UserGetDto> getUsersById(@PathVariable Long id) {

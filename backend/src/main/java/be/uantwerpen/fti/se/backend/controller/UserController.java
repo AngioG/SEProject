@@ -64,7 +64,7 @@ public class UserController {
     }
 
     @GetMapping("/pending")
-    @PreAuthorize("hasAuthority('see_users')")
+    @PreAuthorize("hasAuthority('manage_users')")
     public Iterable<UserGetDto> getPendingUsers() {
         logger.info("GET: /users/pending");
         Group usersGroup = groupRepository.findByName("Pending").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pending group does not exist"));
@@ -78,7 +78,8 @@ public class UserController {
     @PreAuthorize("hasAnyAuthority('see_users', 'see_users_project')")
     public UserGetDto getUserById(@PathVariable Long id) {
         logger.info("GET: /users/{}", id);
-        User user = userRepository.findById(id)
+        Group usersGroup = groupRepository.findByName("Users").orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User group does not exist"));
+        User user = usersGroup.getUsers().stream().filter(u -> u.getId() == id).findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         return modelmapper.map(user, UserGetDto.class);
     }
@@ -231,6 +232,23 @@ public class UserController {
         if(Objects.equals(type, "project")) currentUser.setVisibleInProjects(value);
         else if (Objects.equals(type, "event")) currentUser.setVisibleInEvents(value);
         else return;
+        userRepository.save(currentUser);
+    }
+
+    @PutMapping("/accept-gdpr")
+    public void acceptGdpr() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+        }
+
+        String email = authentication.getName();
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        currentUser.setGdprAccepted(true);
+        currentUser.setGdprAcceptedAt(java.time.LocalDateTime.now());
         userRepository.save(currentUser);
     }
 }
