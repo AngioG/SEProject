@@ -1,7 +1,9 @@
 package be.uantwerpen.fti.se.backend.serviceTests;
 
 import be.uantwerpen.fti.se.backend.model.products.Batch;
+import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.repository.BatchRepository;
+import be.uantwerpen.fti.se.backend.repository.StockLogRepository;
 import be.uantwerpen.fti.se.backend.service.BatchService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +21,8 @@ class BatchServiceTest {
 
     @InjectMocks
     private BatchService batchService;
+    @Mock
+    private StockLogRepository logRepository;
 
     @BeforeEach
     void setUp() {
@@ -35,9 +39,17 @@ class BatchServiceTest {
     void testCreateBatch_Valid() {
         Batch b = new Batch();
         b.setQuantity(10);
+        Product dummyProduct = new Product();
+        dummyProduct.setId(1L);
+        dummyProduct.setName("Test Product");
+        b.setProduct(dummyProduct);
+        when(logRepository.save(any())).thenReturn(null);
+
         when(batchRepository.save(b)).thenReturn(b);
+
         assertEquals(b, batchService.createBatch(b));
     }
+
 
     @Test
     void testCreateBatch_InvalidQuantity() {
@@ -50,6 +62,11 @@ class BatchServiceTest {
     void testWithdrawStock_SufficientQuantity() {
         Batch b = new Batch();
         b.setQuantity(10);
+        Product dummyProduct = new Product();
+        dummyProduct.setId(1L);
+        dummyProduct.setName("Test Product");
+        b.setProduct(dummyProduct);
+        when(logRepository.save(any())).thenReturn(null);
         when(batchRepository.findByProductIdOrderByPurchaseDateAsc(1L)).thenReturn(List.of(b));
         when(batchRepository.save(any())).thenReturn(b);
 
@@ -61,6 +78,11 @@ class BatchServiceTest {
     void testWithdrawStock_InsufficientQuantity() {
         Batch b = new Batch();
         b.setQuantity(3);
+        Product dummyProduct = new Product();
+        dummyProduct.setId(1L);
+        dummyProduct.setName("Test Product");
+        b.setProduct(dummyProduct);
+        when(logRepository.save(any())).thenReturn(null);
         when(batchRepository.findByProductIdOrderByPurchaseDateAsc(1L)).thenReturn(List.of(b));
         assertThrows(IllegalArgumentException.class, () -> batchService.withdrawFromStock(1L, 5));
     }
