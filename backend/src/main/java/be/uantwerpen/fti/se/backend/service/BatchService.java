@@ -37,62 +37,18 @@ public class BatchService {
         if (isNew && batch.getExpirationDate() != null && batch.getExpirationDate().isBefore(java.time.LocalDate.now())) {
             throw new IllegalArgumentException("Expiration date must not be in the past for new batches");
         }
-        int quantity_change;
-        int new_quantity;
-        if(batch.getId()!=null && batchRepository.existsById(batch.getId())){
-            Batch old = batchRepository.findById(batch.getId()).get();
-            System.out.println("Old batch quantity: " + old.getQuantity());
-            System.out.println("New batch quantity: " + batch.getQuantity());
-            quantity_change = batch.getQuantity() - old.getQuantity();
-            new_quantity = old.getQuantity() - batch.getQuantity();
-        }else{
-            quantity_change = batch.getQuantity();
-            new_quantity = batch.getQuantity();
-        }
 
-        Batch saved = batchRepository.save(batch);
-
-        if(quantity_change >= 0) {
-            logRepository.save(new BatchModificationLog(
-                    batch.getProduct().getId(),
-                    saved.getId(),
-                    batch.getProduct().getName(),
-                    "ADD",
-                    quantity_change,
-                    new_quantity,
-                    LocalDateTime.now()
-            ));
-        }else{
-            logRepository.save(new BatchModificationLog(
-                    batch.getProduct().getId(),
-                    saved.getId(),
-                    batch.getProduct().getName(),
-                    "REMOVE",
-                    quantity_change,
-                    new_quantity,
-                    LocalDateTime.now()
-            ));
-        }
-        return saved;
+        return batchRepository.save(batch);
     }
 
     public void deleteBatch(Long id) {
         Batch batch = batchRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Batch not found with ID: " + id));
-
-        logRepository.save(new BatchModificationLog(
-                batch.getProduct().getId(),
-                batch.getId(),
-                batch.getProduct().getName(),
-                "REMOVE",
-                -batch.getQuantity(),
-                0,
-                LocalDateTime.now()
-        ));
         batchRepository.delete(batch);
     }
 
     public Batch withdrawFromStock(Long productId, int quantity) {
+        System.out.println("Withdraw stock method called");
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
         }
@@ -101,34 +57,28 @@ public class BatchService {
                 .filter(batch -> batch.getExpirationDate() == null || !batch.getExpirationDate().isBefore(java.time.LocalDate.now()))
                 .toList();
 
+        Long batchId;
+        String productName;
+        int newQuantity;
+        int quantityChange;
         for (Batch batch : batches) {
+            batchId = batch.getId();
+            productName = batch.getProduct().getName();
             if (batch.getQuantity() >= quantity) {
-                int used = Math.min(quantity, batch.getQuantity());
-                batch.setQuantity(batch.getQuantity() - quantity);
-                logRepository.save(new BatchModificationLog(
-                        productId,
-                        batch.getId(),
-                        batch.getProduct().getName(),
-                        "REMOVE",
-                        -used,
-                        batch.getQuantity(),
-                        LocalDateTime.now()
-                ));
+                quantityChange = -quantity;
+                newQuantity = batch.getQuantity() - quantity;
+                batch.setQuantity(newQuantity);
+                System.out.println("Generating stock log ...");
+                generateStockLog(productId,batchId,productName,quantityChange,newQuantity);
                 return batchRepository.save(batch);
             } else {
+                quantityChange = -batch.getQuantity();
+                newQuantity = 0;
                 quantity -= batch.getQuantity();
-                logRepository.save(new BatchModificationLog(
-                        productId,
-                        batch.getId(),
-                        batch.getProduct().getName(),
-                        "REMOVE",
-                        -batch.getQuantity(),
-                        0,
-                        LocalDateTime.now()
-                ));
+                System.out.println("Generating stock log ...");
+                generateStockLog(productId,batchId,productName,quantityChange,newQuantity);
                 batch.setQuantity(0);
                 batchRepository.delete(batch);
-
             }
         }
 
@@ -138,5 +88,16 @@ public class BatchService {
     public List<Batch> getBatchesExpiringWithin(int daysAhead) {
         LocalDate threshold = LocalDate.now().plusDays(daysAhead);
         return batchRepository.findByExpirationDateBefore(threshold);
+    }
+    public void generateStockLog(Long productId, Long batchId, String productName, int quantityChange, int newQuantity){
+        logRepository.save(new BatchModificationLog(
+                productId,
+                batchId,
+                productName,
+                quantityChange > 0 ? "ADD" : "REMOVE",
+                quantityChange,
+                newQuantity,
+                LocalDateTime.now()
+        ));
     }
 }

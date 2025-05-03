@@ -4,6 +4,8 @@ import be.uantwerpen.fti.se.backend.model.products.Batch;
 import be.uantwerpen.fti.se.backend.model.products.Product;
 import be.uantwerpen.fti.se.backend.model.products.dto.ProductDTO;
 import be.uantwerpen.fti.se.backend.service.ProductService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +24,8 @@ public class ProductController {
 
     @Autowired
     private ProductService productService;
+
+    Logger logger = LoggerFactory.getLogger(ProductController.class);
 
     @GetMapping
     @PreAuthorize("hasAuthority('see_products')")
@@ -66,6 +70,7 @@ public class ProductController {
     @PostMapping("/{id}/purchase")
     @PreAuthorize("hasAuthority('buy_products')")
     public ResponseEntity<Double> purchaseProduct(@PathVariable Long id, @RequestParam int quantity) {
+        logger.info("POST: /"+id+"/purchase");
         double totalPrice = productService.processPurchase(id, quantity);
         return ResponseEntity.ok(totalPrice);
     }
