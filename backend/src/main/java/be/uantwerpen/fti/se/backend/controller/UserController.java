@@ -4,9 +4,10 @@ import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
 import be.uantwerpen.fti.se.backend.model.users.User;
-import be.uantwerpen.fti.se.backend.model.users.dto.*;
-import be.uantwerpen.fti.se.backend.repository.EventRepository;
-
+import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserEditNoPwDto;
+import be.uantwerpen.fti.se.backend.model.users.dto.UserGetDto;
 import be.uantwerpen.fti.se.backend.repository.GroupRepository;
 import be.uantwerpen.fti.se.backend.repository.UserRepository;
 import be.uantwerpen.fti.se.backend.service.AuthService;
@@ -24,9 +25,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-import java.util.Objects;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -131,11 +131,11 @@ public class UserController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication instanceof AnonymousAuthenticationToken)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "No logged in user");
 
         String email = authentication.getName();
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
         return modelmapper.map(user, UserGetDto.class);
     }
 
@@ -144,17 +144,19 @@ public class UserController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication instanceof AnonymousAuthenticationToken)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "No logged in user");
 
         String email = authentication.getName();
         User currentUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
 
-        if(!email.equals(userData.getEmail()) && currentUser.isVerified()) {
+        if(!email.equals(userData.getEmail()) || !currentUser.isVerified()) {
             currentUser.setVerified(false);
-            currentUser.setPreviousGroups(currentUser.getGroups().stream()
-                    .map(Group::getId).collect(Collectors.toSet()));
-            currentUser.setGroups(new HashSet<>());
+            if(currentUser.getPreviousGroups().isEmpty()) {
+                currentUser.setPreviousGroups(currentUser.getGroups().stream()
+                        .map(Group::getId).collect(Collectors.toSet()));
+                currentUser.setGroups(new HashSet<>());
+            }
             authService.newValidationEmail(currentUser);
         }
 
@@ -170,7 +172,7 @@ public class UserController {
 
         String email = authentication.getName();
         User currentUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
 
         userRepository.save(userService.updateUserPassword(currentUser, passwords));
     }
@@ -184,7 +186,7 @@ public class UserController {
 
         String email = authentication.getName();
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
 
         return permissionService.GetUserPermissions(user).stream().map(Permission::getName).collect(Collectors.toSet());
     }
@@ -202,8 +204,10 @@ public class UserController {
 
         String email = authentication.getName();
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found"));
         Long userId = user.getId();
+        if(amount < 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot remove negative amount");
         try {
             userService.removeCoinsById(userId, amount);
         } catch(InsufficientCoinsException e) {
