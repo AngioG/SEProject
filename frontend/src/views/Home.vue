@@ -55,12 +55,13 @@
               color="primary"
           >
             <div class="d-flex justify-center mb-4">
-              <div class="mr-4">
+              <div class="mr-8">
                 <p> {{ event.description }} </p>
                 <p><strong>In {{ event.location }} </strong></p>
               </div>
-              <v-divider vertical></v-divider>
-              <div>
+              <v-divider class="border-opacity-50"
+                         vertical color="white" thickness="4"></v-divider>
+              <div class="ml-8">
                 <div class="d-flex">
                   <v-icon>mdi-calendar-range</v-icon>
                   <p> Start: {{formatDate(event.startTime)}}</p>

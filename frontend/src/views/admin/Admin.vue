@@ -87,6 +87,16 @@
             color="tertiary"
         ></v-card>
       </v-col>
+      <v-col cols="12" md="4" v-if="permissionStore.hasPermission('manage_access_portal')">
+        <v-card
+            prepend-icon="mdi-bug"
+            title="Reports"
+            text="Download stock, project and events reports."
+            hover
+            to="/admin/reports"
+            color="tertiary"
+        ></v-card>
+      </v-col>
       <v-col cols="12" md="4" v-if="permissionStore.hasPermission('edit_conversion_rate')">
         <v-card
             color="tertiary"
