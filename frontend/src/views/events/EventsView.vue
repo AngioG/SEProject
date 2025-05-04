@@ -281,11 +281,15 @@ onMounted(() => {
                     v-if="!isUserParticipant(event)"
                     color="primary"
                     icon="mdi-account-plus"
+                    rounded="lg"
+                    size="small"
                     @click="joinEvent(event.id)">
                 </v-btn>
                 <v-btn
                     v-else
                     color="red"
+                    rounded="lg"
+                    size="small"
                     icon="mdi-account-minus"
                     @click="leaveEvent(event.id)">
                 </v-btn>

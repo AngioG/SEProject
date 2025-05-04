@@ -253,8 +253,10 @@ onMounted(()=>{
 
               <!-- Actions Column: Edit and Delete buttons -->
               <v-col cols="4" class="d-flex justify-end actions-col">
-                <v-btn color="primary" icon="mdi-pencil" @click="editEvent(event.id)"></v-btn>
-                <v-btn color="red" icon="mdi-delete" @click="deleteEvent(event.id)"></v-btn>
+                <v-btn class="mr-2" color="primary" rounded="lg"
+                       size="small" icon="mdi-pencil" @click="editEvent(event.id)"></v-btn>
+                <v-btn color="red" rounded="lg"
+                       size="small" icon="mdi-delete" @click="deleteEvent(event.id)"></v-btn>
               </v-col>
 
               <!-- Second row: Event Image Display -->

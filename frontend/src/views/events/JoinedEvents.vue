@@ -162,6 +162,8 @@ onMounted(() => {
               <v-col cols="4" class="d-flex justify-end actions-col">
                 <v-btn
                     color="red"
+                    rounded="lg"
+                    size="small"
                     icon="mdi-account-minus"
                     @click="leaveEvent(event.id)">
                 </v-btn>
