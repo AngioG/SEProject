@@ -25,7 +25,7 @@ public class Group {
             inverseJoinColumns = {@JoinColumn(name = "PERMISSION_ID", referencedColumnName = "ID")})
     private List<Permission> permissions = new ArrayList<Permission>();
 
-    @ManyToMany(mappedBy = "groups")
+    @ManyToMany(mappedBy = "groups", fetch = FetchType.EAGER)
     @JsonIgnore
     private List<User> users = new ArrayList<User>();
 

@@ -77,6 +77,15 @@
             to="/admin/shoppingList"
         ></v-card>
       </v-col>
+      <v-col cols="12" md="4" v-if="permissionStore.hasPermission('manage_access_portal')">
+        <v-card
+            prepend-icon="mdi-link-box-variant"
+            title="Manage Access Portal"
+            text="Edit the links visible on the access portal."
+            hover
+            to="/admin/accessPortal"
+        ></v-card>
+      </v-col>
       <v-col cols="12" md="4" v-if="permissionStore.hasPermission('edit_conversion_rate')">
         <v-card
             color="tertiary"

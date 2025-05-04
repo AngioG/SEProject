@@ -25,11 +25,11 @@ public class EventGetDto {
     // Event location (e.g., venue, address)
     private String location;
 
-    // Event duration in milliseconds (e.g., how long the event lasts)
-    private long duration;
+    // Event date and time using LocalDateTime (date and time of the event)
+    private LocalDateTime endTime;
 
     // Event date and time using LocalDateTime (date and time of the event)
-    private LocalDateTime date;
+    private LocalDateTime startTime;
 
     // Set of participants (users) attending the event
     private Set<User> participants;
@@ -39,11 +39,11 @@ public class EventGetDto {
 
     public EventGetDto(Event event) {
         this.id = event.getId();
-        this.name = event.getName();
+        this.name = event.getTitle();
         this.description = event.getDescription();
         this.location = event.getLocation();
-        this.duration = event.getDuration();
-        this.date = event.getDate();
+        this.endTime = event.getEndTime();
+        this.startTime = event.getStartTime();
         this.participants = event.getParticipants();
         this.coverPictureName = (event.getCoverPicture() != null) ? event.getCoverPicture().getName() : null;
     }

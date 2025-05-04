@@ -1,6 +1,5 @@
 package be.uantwerpen.fti.se.backend.model.products;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -31,6 +30,14 @@ public class Batch {
         this.purchasePrice = purchasePrice;
         this.purchaseDate = purchaseDate;
         this.expirationDate = expirationDate;
+    }
+
+    public Batch(Product product, int quantity, double purchasePrice, LocalDateTime purchaseDate) {
+        this.product = product;
+        this.quantity = quantity;
+        this.purchasePrice = purchasePrice;
+        this.purchaseDate = purchaseDate;
+        this.expirationDate = purchaseDate.plusMonths(1).toLocalDate();
     }
 
     public Long getId() { return id; }
