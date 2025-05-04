@@ -140,7 +140,8 @@ onMounted(() => {
             <v-col cols="8">
                 <h3>{{ event.name }}</h3>
                 <p><strong>Description:</strong> {{ event.description }}</p>
-                <p><strong>Date:</strong> {{ formatDate(event.date) }}</p>
+                <p><strong>Start Date:</strong> {{ formatDate(event.startTime) }}</p>
+                <p><strong>End Date:</strong> {{ formatDate(event.endTime) }}</p>
                 <p><strong>Location:</strong> {{ event.location }}</p>
                 <p><strong>Participants:</strong>
                   <span class="ma-1" v-if="event.participants.length">
