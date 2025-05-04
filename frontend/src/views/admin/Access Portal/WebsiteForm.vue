@@ -1,17 +1,12 @@
 <template>
-    <v-container>
-      <v-card class="pa-4" elevation="4">
-        <v-card-title>Add New Website</v-card-title>
-  
+  <div class="pa-5">
+    <h2>Add New Website</h2>
         <v-form ref="form" @submit.prevent="addWebsite">
-            <v-btn color="primary" :to="'/admin/accessPortal'">
-            back
-            </v-btn>
-            
             <v-text-field
                 v-model="website.name"
                 label="Website name"
                 :rules="[rules.required]"
+                class="mt-2"
             ></v-text-field>
 
             <v-text-field
@@ -25,15 +20,29 @@
                 label="Website link"
                 :rules="[rules.required]"
             ></v-text-field>
-         
-            <v-btn type="submit" color="primary" class="mt-3" :disabled="!isFormValid">Add Website</v-btn>
+
+          <div class="d-flex justify-space-between">
+            <v-btn
+                color="secondary"
+                to="/admin/accessPortal"
+            >
+              Back
+            </v-btn>
+            <v-spacer></v-spacer>
+            <v-btn
+                type="submit"
+                color="success"
+                :disabled="!isFormValid"
+            >
+              Save
+            </v-btn>
+          </div>
         </v-form>
 
         <v-alert v-if="message" :type="alertType" class="mt-3">
           {{ message }}
         </v-alert>
-      </v-card>
-    </v-container>
+  </div>
 </template>
   
 <script>

@@ -184,7 +184,6 @@ async function save()
 
     <div class="d-flex justify-space-between">
       <v-btn
-          class="ml-2"
           color="secondary"
           to="/projects"
           :readonly="snackbarSuccess"
