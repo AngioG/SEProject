@@ -84,6 +84,7 @@
             text="Edit the links visible on the access portal."
             hover
             to="/admin/accessPortal"
+            color="tertiary"
         ></v-card>
       </v-col>
       <v-col cols="12" md="4" v-if="permissionStore.hasPermission('edit_conversion_rate')">
