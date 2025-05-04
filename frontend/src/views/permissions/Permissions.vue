@@ -82,7 +82,7 @@ async function initData() {
 initData();
 
 
-function view(id: number | undefined) {
-  router.push('/permissions/' + id);
+async function view(id: number | undefined) {
+  await router.push('/permissions/' + id);
 }
 </script>
