@@ -174,6 +174,10 @@ public class DatabaseLoaderProd {
             ClassPathResource imagineLabLogo = new ClassPathResource("images/imaginelab_logo.png");
             byte[] imagineLabBytes = StreamUtils.copyToByteArray(imagineLabLogo.getInputStream());
             imageService.uploadImage(imagineLabLogo.getFilename(), "image/png", imagineLabBytes);
+
+            ClassPathResource imagineLabBackground = new ClassPathResource("images/background.jpg");
+            byte[] imagineLabBackgroundBytes = StreamUtils.copyToByteArray(imagineLabBackground.getInputStream());
+            imageService.uploadImage(imagineLabBackground.getFilename(), "image/jpg", imagineLabBackgroundBytes);
         }
 
         if(productRepository.count() == 0) {

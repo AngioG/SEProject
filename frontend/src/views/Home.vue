@@ -1,19 +1,84 @@
 <template>
   <div class="pa-5 text-center">
-    <h2>Links to our other websites</h2>
-    <v-row>
-      <v-col v-for="website in websites" :key="website.id" cols="12" md="4">
-        <v-card
-            :href="website.link"
-            target="_blank"
-            rel="noopener noreferrer"
-            :title="website.name"
-            :text="website.description"
-            hover
-        >
-        </v-card>
-      </v-col>
-    </v-row>
+    <div class="d-flex flex-column justify-center">
+      <v-img cover height="300px" max-height="300px" :src='config["API_URL"]+"/image/background.jpg"'>
+        <div class="d-flex justify-center fill-height w-100 ">
+          <v-img max-width="550px" cover :src='config["API_URL"]+"/image/imaginelab_logo.png"'>
+          </v-img>
+        </div>
+      </v-img>
+    </div>
+    <div class="d-flex justify-space-between mt-4">
+      <v-card class="mr-4" color="tertiary">
+        <h2 class="mt-4">Website Links</h2>
+        <div v-for="website in websites" :key="website.id">
+          <v-card
+              :href="website.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              :title="website.name"
+              :text="website.description"
+              hover
+              class="ma-4"
+              color="primary"
+          >
+          </v-card>
+        </div>
+      </v-card>
+      <v-card color="tertiary">
+        <h2 class="mt-4">Our Projects</h2>
+        <div v-for="project in projects.slice(0,2)" :key="project.id">
+          <v-card
+              :to="'/projects/' + project.id"
+              :title="project.name"
+              :text="project.description"
+              hover
+              class="ma-4"
+              color="primary"
+          >
+          </v-card>
+        </div>
+        <v-btn
+        :to="'/projects'" color="secondary" class="mb-4">
+          See More</v-btn>
+      </v-card>
+    </div>
+    <div class="mt-4">
+      <v-card color="tertiary">
+        <h2 class="mt-4">Upcoming Events</h2>
+        <div v-for="event in events.slice(0,2)">
+          <v-card
+              :to="'/events/'"
+              :title="event.name"
+              hover
+              class="ma-4"
+              color="primary"
+          >
+            <div class="d-flex justify-center mb-4">
+              <div class="mr-4">
+                <p> {{ event.description }} </p>
+                <p><strong>In {{ event.location }} </strong></p>
+              </div>
+              <v-divider vertical></v-divider>
+              <div>
+                <div class="d-flex">
+                  <v-icon>mdi-calendar-range</v-icon>
+                  <p> Start: {{formatDate(event.startTime)}}</p>
+                </div>
+                <div class="d-flex">
+                  <v-icon>mdi-calendar-range</v-icon>
+                  <p> Stop: {{formatDate(event.endTime)}}</p>
+                </div>
+              </div>
+            </div>
+          </v-card>
+        </div>
+        <v-btn
+            :to="'/events'" color="secondary" class="mb-4">
+          See More</v-btn>
+      </v-card>
+    </div>
+
   </div>
   <v-alert
       v-if="authStore.isLoggedIn && !permissionStore.hasPermission('email_verified')"
@@ -33,11 +98,17 @@ import {Website} from "@/models/Website";
 import {Id} from "@/models/User";
 import axios from "axios";
 import config from "../../config";
+import {Project} from "@/models/Project";
+import {Event} from "@/models/Event";
 
 const authStore = useAuthStore()
 const permissionStore = PermissionStore()
 
 const websites = ref<Website[]>([])
+const projects = ref<Project[]>([])
+const events = ref<Event[]>([])
+
+
 
 async function sendVerificationEmail() {
   const payload = new Id(permissionStore.UserID)
@@ -53,7 +124,48 @@ async function getWebsites() {
   }
 }
 
+async function getProjects()
+{
+  const res = await axios.get(config["API_URL"] + '/projects', {headers: authStore.authHeader()});
+  if(res && res.data)
+  {
+    projects.value = res.data;
+  }
+  else
+  {
+    projects.value = [];
+    console.log("No data returned from API: " + res.status)
+  }
+}
+
+async function getEvents()
+{
+  const res = await axios.get(config["API_URL"] + '/events', {headers: authStore.authHeader()});
+  if(res && res.data)
+  {
+    events.value = res.data;
+  }
+  else
+  {
+    events.value = [];
+    console.log("No data returned from API: " + res.status)
+  }
+}
+
+const formatDate = (dateString: string) => {
+  if (!dateString) return "No Date";
+  return new Intl.DateTimeFormat("en-GB", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(dateString));
+};
+
 onMounted(() => {
   getWebsites();
+  getProjects();
+  getEvents();
 });
 </script>

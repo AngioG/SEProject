@@ -160,6 +160,10 @@ public class DatabaseLoaderDev {
         byte[] imagineLabBytes = StreamUtils.copyToByteArray(imagineLabLogo.getInputStream());
         imageService.uploadImage(imagineLabLogo.getFilename(), "image/png", imagineLabBytes);
 
+        ClassPathResource imagineLabBackground = new ClassPathResource("images/background.jpg");
+        byte[] imagineLabBackgroundBytes = StreamUtils.copyToByteArray(imagineLabBackground.getInputStream());
+        imageService.uploadImage(imagineLabBackground.getFilename(), "image/jpg", imagineLabBackgroundBytes);
+
         Batch b1 = new Batch(p1, 50, 1200.00, LocalDateTime.now().minusDays(10), LocalDate.now().plusMonths(6));
         Batch b2 = new Batch(p2, 100, 850.00, LocalDateTime.now().minusDays(5), LocalDate.now().plusMonths(3));
         Batch b3 = new Batch(p3, 75, 180.00, LocalDateTime.now().minusDays(2), LocalDate.now().plusMonths(1));
