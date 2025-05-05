@@ -32,6 +32,9 @@ public class ProductService {
     @Autowired
     private ImageService imageService;
 
+    @Autowired
+    private BatchService batchService;
+
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
@@ -100,14 +103,27 @@ public class ProductService {
         if(product.isThirdParty()){
             return product.getPrice()*quantity;
         }
-
         List<Batch> batches = batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(productId, 0);
         int remaining = quantity;
         double totalPrice = 0.0;
+        String productName = product.getName();
+        Long batchId;
+        int newQuantity;
         for (Batch batch : batches) {
             int used = Math.min(remaining, batch.getQuantity());
+            batchId = batch.getId();
+            newQuantity = batch.getQuantity() - used;
             totalPrice += used * batch.getPurchasePrice();
-            batch.setQuantity(batch.getQuantity() - used);
+            batch.setQuantity(newQuantity);
+            // Log the stock change
+            System.out.println("Generating stock log ...");
+            batchService.generateStockLog(
+                    productId,
+                    batchId,
+                    productName,
+                    -used,
+                    newQuantity
+            );
             remaining -= used;
             if (remaining == 0) break;
         }
@@ -127,10 +143,24 @@ public class ProductService {
         List<Batch> batches = batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(productId, 0);
         int remaining = quantity;
         double totalPrice = 0.0;
+        Long batchId;
+        String productName = product.getName();
+        int newQuantity;
         for (Batch batch : batches) {
             int used = Math.min(remaining, batch.getQuantity());
+            batchId = batch.getId();
+            newQuantity = batch.getQuantity() - used;
             totalPrice += used * batch.getPurchasePrice();
-            batch.setQuantity(batch.getQuantity() - used);
+            batch.setQuantity(newQuantity);
+            // Log the stock change
+            System.out.println("Generating stock log ...");
+            batchService.generateStockLog(
+                    productId,
+                    batchId,
+                    productName,
+                    -used,
+                    newQuantity
+            );
             remaining -= used;
             if (remaining == 0) break;
         }
