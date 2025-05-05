@@ -307,6 +307,11 @@ const routes: RouteRecordRaw[] = [
                             },
                         ]
                     },
+                    {
+                        path: 'purchaseHistory',
+                        name: 'Purchase history',
+                        component: () => import('@/views/users/Edit/PurchaseHistory.vue'),
+                    },
                 ],
             },
         ],
