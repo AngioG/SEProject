@@ -255,7 +255,8 @@ public class UserController {
             System.out.println("Purchase: " + pur);
         }
         return user.getPurchases();
-
+    }
+    
     @PutMapping("/accept-gdpr")
     public void acceptGdpr() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
