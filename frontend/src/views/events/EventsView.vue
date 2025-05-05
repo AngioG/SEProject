@@ -276,7 +276,7 @@ onMounted(() => {
               <!-- Join Button or Delete Button based on user participation -->
               <v-col cols="4"
                      class="d-flex justify-end actions-col"
-                      v-if="permissionStore.hasPermission('manage_products')">
+                      v-if="permissionStore.hasPermission('join_events')">
                 <v-btn
                     v-if="!isUserParticipant(event)"
                     color="primary"
