@@ -13,10 +13,10 @@
           <th class="text-left"></th>
         </tr>
       </thead>
-      <template v-for="(purchase, index) in purchases" :key="purchase.date">
+      <template v-for="(purchase, index) in purchases" :key="index">
         <tbody>
           <tr>
-            <td>{{ purchase.date }}</td>
+            <td>{{ formatDate(purchase.date) }}</td>
             <td>€{{ purchase.euroPrice }}</td>
             <td>{{ purchase.imagineCoinPrice }}</td>
             <td>
@@ -85,6 +85,17 @@
       },
       togglePurchase(index) {
         this.showInformation[index] = !this.showInformation[index]
+      },
+      formatDate(isoString) {
+        const date = new Date(isoString);
+        return date.toLocaleString('en-US', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).replace(',', '');
       }
     }
   };
