@@ -1,38 +1,32 @@
 <template>
   <v-sheet elevation="2" class="pa-4 mt-4" color="tertiary">
     <v-card-title class="text-h5">General Settings</v-card-title>
+    <v-card-subtitle class="text-subtitle-1">Firstname</v-card-subtitle>
       <v-text-field
           v-if="editWrongUser"
           v-model="currentUser.firstName"
           disabled
-          label="Name"
       ></v-text-field>
       <v-text-field
           v-else
           v-model="currentUser.firstName"
-          label="Name"
           :rules="[required]"
       ></v-text-field>
+    <v-card-subtitle class="text-subtitle-1">Lastname</v-card-subtitle>
       <v-text-field
           v-model="currentUser.lastName"
-          label="Surname"
           :rules="[required]"
       ></v-text-field>
+    <v-card-subtitle class="text-subtitle-1">Email</v-card-subtitle>
       <v-text-field
           v-model="currentUser.email"
-          label="Email"
           disabled
-          :rules="[required, email]"
       ></v-text-field>
-      <p>Ask an administrator to change your email address.</p>
-      <div class="d-flex justify-space-between align-center">
-        <v-icon icon="mdi-currency-eur"></v-icon>
-        <v-text-field
-            disabled
-            v-model="currentUser.imagineCoinBalance"
-            label="ImagineCoin"
-        ></v-text-field>
-      </div>
+    <v-card-subtitle class="text-subtitle-1">Imaginecoin balance</v-card-subtitle>
+      <v-text-field
+        v-model="currentUser.imagineCoinBalance"
+        disabled
+      ></v-text-field>
         <v-btn size="x-large"
                color="primary"
                @click="edit()"

@@ -3,6 +3,7 @@ package be.uantwerpen.fti.se.backend.controller;
 import be.uantwerpen.fti.se.backend.exceptions.InsufficientCoinsException;
 import be.uantwerpen.fti.se.backend.model.groups.Group;
 import be.uantwerpen.fti.se.backend.model.permissions.Permission;
+import be.uantwerpen.fti.se.backend.model.purchases.Purchase;
 import be.uantwerpen.fti.se.backend.model.users.User;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserChangePasswordDTO;
 import be.uantwerpen.fti.se.backend.model.users.dto.UserEditDto;
@@ -239,6 +240,23 @@ public class UserController {
         userRepository.save(currentUser);
     }
 
+    @GetMapping("/current/purchases")
+    public Iterable<Purchase> getCurrentUserPurchases() {
+        logger.info("GET: users/current/purchases");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof AnonymousAuthenticationToken)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No logged in user");
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        for (Purchase pur : user.getPurchases()) {
+            System.out.println("Purchase: " + pur);
+        }
+        return user.getPurchases();
+    }
+    
     @PutMapping("/accept-gdpr")
     public void acceptGdpr() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

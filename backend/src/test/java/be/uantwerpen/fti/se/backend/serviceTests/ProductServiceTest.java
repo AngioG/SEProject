@@ -6,6 +6,7 @@ import be.uantwerpen.fti.se.backend.model.products.Tag;
 import be.uantwerpen.fti.se.backend.repository.BatchRepository;
 import be.uantwerpen.fti.se.backend.repository.ProductRepository;
 import be.uantwerpen.fti.se.backend.repository.TagRepository;
+import be.uantwerpen.fti.se.backend.service.BatchService;
 import be.uantwerpen.fti.se.backend.service.ProductService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,9 @@ class ProductServiceTest {
 
     @Mock
     private TagRepository tagRepository;
+
+    @Mock
+    private BatchService batchService;
 
     @InjectMocks
     private ProductService productService;
@@ -181,7 +185,7 @@ class ProductServiceTest {
     void testProcessPurchase1() {
         List<Batch> batches = setBatches();
         assertEquals(batches.get(0).getPurchasePrice()*2, productService.processPurchase(1L, 2));
-
+        doNothing().when(batchService).generateStockLog(anyLong(), anyLong(), anyString(), anyInt(), anyInt());
         verify(batchRepository, times(1)).saveAll(batches);
         assertEquals(0, batches.get(0).getQuantity());
         assertEquals(3, batches.get(1).getQuantity());
@@ -190,6 +194,7 @@ class ProductServiceTest {
     @Test
     void testProcessPurchase2() {
         List<Batch> batches = setBatches();
+        doNothing().when(batchService).generateStockLog(anyLong(), anyLong(), anyString(), anyInt(), anyInt());
         assertEquals(batches.get(0).getPurchasePrice()*2 + 3*batches.get(1).getPurchasePrice(), productService.processPurchase(1L, 5));
 
         verify(batchRepository, times(1)).saveAll(batches);
@@ -201,7 +206,7 @@ class ProductServiceTest {
     void testProcessPurchase3() {
         List<Batch> batches = setBatches();
         assertThrows(IllegalArgumentException.class, () -> productService.processPurchase(1L, 6));
-
+        doNothing().when(batchService).generateStockLog(anyLong(), anyLong(), anyString(), anyInt(), anyInt());
         verify(batchRepository, times(0)).saveAll(any());
     }
 
@@ -237,6 +242,7 @@ class ProductServiceTest {
     @Test
     void testGetPrice1() {
         List<Batch> batches = setBatches();
+        doNothing().when(batchService).generateStockLog(anyLong(), anyLong(), anyString(), anyInt(), anyInt());
         assertEquals(batches.get(0).getPurchasePrice()*2, productService.getPrice(1L, 2));
 
         verify(batchRepository, times(0)).saveAll(any());
@@ -245,6 +251,7 @@ class ProductServiceTest {
     @Test
     void testGetPrice2() {
         List<Batch> batches = setBatches();
+        doNothing().when(batchService).generateStockLog(anyLong(), anyLong(), anyString(), anyInt(), anyInt());
         assertEquals(batches.get(0).getPurchasePrice()*2 + 3*batches.get(1).getPurchasePrice(), productService.getPrice(1L, 5));
 
         verify(batchRepository, times(0)).saveAll(any());
@@ -253,6 +260,7 @@ class ProductServiceTest {
     @Test
     void testGetPrice3() {
         List<Batch> batches = setBatches();
+        doNothing().when(batchService).generateStockLog(anyLong(), anyLong(), anyString(), anyInt(), anyInt());
         assertThrows(IllegalArgumentException.class, () -> productService.getPrice(1L, 6));
 
         verify(batchRepository, times(0)).saveAll(any());
