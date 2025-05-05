@@ -48,9 +48,9 @@ public class ReportingService {
         List<BatchModificationLog> logs = logRepository.findAll();
 
         logs.sort(Comparator
-                .comparing(BatchModificationLog::getProductName)
-                .thenComparing(BatchModificationLog::getBatchId)
-                .thenComparing(BatchModificationLog::getTimestamp));
+                .comparing(BatchModificationLog::getTimestamp)
+                .thenComparing(BatchModificationLog::getProductName)
+                .thenComparing(BatchModificationLog::getBatchId));
 
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
@@ -93,8 +93,8 @@ public class ReportingService {
 
         // Optional: sort logs by project ID and timestamp
         logs.sort(Comparator
-                .comparing(ProjectLog::getProjectId)
-                .thenComparing(ProjectLog::getSnapshotTime));
+                .comparing(ProjectLog::getSnapshotTime)
+                .thenComparing(ProjectLog::getProjectId));
 
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
@@ -118,8 +118,8 @@ public class ReportingService {
 
         // Optional: sort logs by project ID and timestamp
         logs.sort(Comparator
-                .comparing(EventLog::getEventId)
-                .thenComparing(EventLog::getSnapshotTime));
+                .comparing(EventLog::getSnapshotTime)
+                .thenComparing(EventLog::getEventId));
 
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);

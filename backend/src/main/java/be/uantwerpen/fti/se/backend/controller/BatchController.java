@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -50,24 +51,35 @@ public class BatchController {
     @PostMapping
     @PreAuthorize("hasAuthority('manage_batches')")
     public ResponseEntity<?> createBatch(@Valid @RequestBody BatchRequest batchRequest) {
-        logger.info("POST : /");
-        Product product = productService.getProductById(batchRequest.getProductId());
-        if (product == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found with ID: " + batchRequest.getProductId());
+        try {
+            logger.info("POST : /");
+            Product product = productService.getProductById(batchRequest.getProductId());
+            if (product == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found with ID: " + batchRequest.getProductId());
+            }
+            if (batchRequest.getQuantity() <= 0 || batchRequest.getPurchasePrice() < 0) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid quantity or purchase price");
+            }
+            Batch batch = new Batch(
+                    product,
+                    batchRequest.getQuantity(),
+                    batchRequest.getPurchasePrice(),
+                    LocalDateTime.now(),
+                    batchRequest.getExpirationDate()
+            );
+
+            Batch savedBatch = batchService.createBatch(batch);
+            batchService.generateStockLog(
+                    product.getId(),
+                    savedBatch.getId(),
+                    product.getName(),
+                    batchRequest.getQuantity(),
+                    batchRequest.getQuantity()
+            );
+            return ResponseEntity.status(HttpStatus.CREATED).body(batchService.createBatch(batch));
+        }catch (RuntimeException e){
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to create the new batch.", e);
         }
-        if (batchRequest.getQuantity() <= 0 || batchRequest.getPurchasePrice() < 0) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid quantity or purchase price");
-        }
-        Batch batch = new Batch(
-                product,
-                batchRequest.getQuantity(),
-                batchRequest.getPurchasePrice(),
-                LocalDateTime.now(),
-                batchRequest.getExpirationDate()
-        );
-        Long batchId = batch.getId();
-        batchService.generateStockLog(product.getId(),batchId,product.getName(),batchRequest.getQuantity(), batchRequest.getQuantity());
-        return ResponseEntity.status(HttpStatus.CREATED).body(batchService.createBatch(batch));
     }
 
     @DeleteMapping("/{id}")
