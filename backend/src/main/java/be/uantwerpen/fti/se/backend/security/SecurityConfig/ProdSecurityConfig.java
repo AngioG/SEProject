@@ -19,7 +19,7 @@ public class ProdSecurityConfig extends SecurityConfig {
     public SecurityFilterChain configure(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(requests -> {
             requests.requestMatchers("/auth/**").permitAll();
-            requests.requestMatchers("/users/accept-gdpr").authenticated(); // allow PUT on GDPR
+            requests.requestMatchers("/users/accept-gdpr").authenticated();
             requests.requestMatchers("/websites").anonymous();
             requests.requestMatchers("/image/**").permitAll();
             requests.requestMatchers("/error").anonymous();
