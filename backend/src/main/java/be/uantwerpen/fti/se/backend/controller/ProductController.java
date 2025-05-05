@@ -64,6 +64,7 @@ public class ProductController {
     }
 
     @PostMapping("/{id}/purchase")
+    @PreAuthorize("hasAuthority('buy_products')")
     public ResponseEntity<Double> purchaseProduct(@PathVariable Long id, @RequestParam int quantity) {
         double totalPrice = productService.processPurchase(id, quantity);
         return ResponseEntity.ok(totalPrice);

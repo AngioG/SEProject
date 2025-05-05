@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.io.IOException;
 import java.util.*;
 
@@ -42,6 +43,7 @@ class ProductServiceTest {
         existing = new Product();
         existing.setId(1L);
         existing.setName("Product");
+        existing.setThirdParty(false);
         when(productRepository.findById(1L)).thenReturn(Optional.of(existing));
     }
 
@@ -139,4 +141,122 @@ class ProductServiceTest {
         double price = productService.getCurrentPrice(1L);
         assertEquals(0.0, price);
     }
+
+    @Test
+    void testDeleteEmptyBatches(){
+        Product product = new Product();
+        product.setId(1L);
+        Batch b1 = new Batch(product, 0, 5f, LocalDateTime.now());
+        Batch b2 = new Batch(product, 4, 5f, LocalDateTime.now());
+        Batch b3 = new Batch(product, 0, 5f, LocalDateTime.now());
+        Batch b4 = new Batch(product, 5, 5f, LocalDateTime.now());
+        product.setBatches(Arrays.asList(b1, b2, b3, b4));
+        assertEquals(4, product.getBatches().size());
+
+        when(batchRepository.findByProductId(1L)).thenReturn(List.of(b1, b2, b3, b4));
+        productService.deleteEmptyBatches(1L);
+        verify(batchRepository).deleteAll(List.of(b1, b3));
+    }
+
+    @Test
+    void testProcessPurchaseThirdParty() {
+        Product product = new Product();
+        product.setId(1L);
+        product.setName("ThirdParty");
+        product.setThirdParty(true);
+        product.setPrice(5f);
+        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+
+        int qt = 3;
+        assertEquals(product.getPrice()*qt, productService.processPurchase(1L, qt));
+
+        product.setPrice(-3f);
+        assertEquals(product.getPrice()*qt, productService.processPurchase(1L, qt));
+
+        verify(productRepository, times(2)).findById(1L);
+        verifyNoInteractions(batchRepository);
+    }
+
+    @Test
+    void testProcessPurchase1() {
+        List<Batch> batches = setBatches();
+        assertEquals(batches.get(0).getPurchasePrice()*2, productService.processPurchase(1L, 2));
+
+        verify(batchRepository, times(1)).saveAll(batches);
+        assertEquals(0, batches.get(0).getQuantity());
+        assertEquals(3, batches.get(1).getQuantity());
+    }
+
+    @Test
+    void testProcessPurchase2() {
+        List<Batch> batches = setBatches();
+        assertEquals(batches.get(0).getPurchasePrice()*2 + 3*batches.get(1).getPurchasePrice(), productService.processPurchase(1L, 5));
+
+        verify(batchRepository, times(1)).saveAll(batches);
+        assertEquals(0, batches.get(0).getQuantity());
+        assertEquals(0, batches.get(1).getQuantity());
+    }
+
+    @Test
+    void testProcessPurchase3() {
+        List<Batch> batches = setBatches();
+        assertThrows(IllegalArgumentException.class, () -> productService.processPurchase(1L, 6));
+
+        verify(batchRepository, times(0)).saveAll(any());
+    }
+
+    private List<Batch> setBatches() {
+        Batch b1 = new Batch(existing, 2, 2f, LocalDateTime.now());
+        Batch b2 = new Batch(existing, 3, 3f, LocalDateTime.now());
+        when(batchRepository.findByProductIdAndQuantityGreaterThanOrderByPurchaseDateAsc(1L, 0)).thenReturn(List.of(b1, b2));
+        existing.setBatches(Arrays.asList(b1, b2));
+
+        return List.of(b1, b2);
+    }
+
+
+    @Test
+    void testGetPriceThirdParty() {
+        Product product = new Product();
+        product.setId(1L);
+        product.setName("ThirdParty");
+        product.setThirdParty(true);
+        product.setPrice(5f);
+        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+
+        int qt = 3;
+        assertEquals(product.getPrice()*qt, productService.getPrice(1L, qt));
+
+        product.setPrice(-3f);
+        assertEquals(product.getPrice()*qt, productService.getPrice(1L, qt));
+
+        verify(productRepository, times(2)).findById(1L);
+        verifyNoInteractions(batchRepository);
+    }
+
+    @Test
+    void testGetPrice1() {
+        List<Batch> batches = setBatches();
+        assertEquals(batches.get(0).getPurchasePrice()*2, productService.getPrice(1L, 2));
+
+        verify(batchRepository, times(0)).saveAll(any());
+    }
+
+    @Test
+    void testGetPrice2() {
+        List<Batch> batches = setBatches();
+        assertEquals(batches.get(0).getPurchasePrice()*2 + 3*batches.get(1).getPurchasePrice(), productService.getPrice(1L, 5));
+
+        verify(batchRepository, times(0)).saveAll(any());
+    }
+
+    @Test
+    void testGetPrice3() {
+        List<Batch> batches = setBatches();
+        assertThrows(IllegalArgumentException.class, () -> productService.getPrice(1L, 6));
+
+        verify(batchRepository, times(0)).saveAll(any());
+    }
+
+
 }

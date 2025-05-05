@@ -47,27 +47,42 @@
     </v-container>
 </template>
 
+<!-- src/views/auth/Login.vue -->
 <script lang="ts" setup>
-import {ref} from "vue";
-import {useAuthStore} from "@/stores/AuthStore";
-import {UserCredentials} from "@/models/Login";
-import {useRouter} from "vue-router";
+import { ref } from "vue";
+import { useAuthStore } from "@/stores/AuthStore";
+import { UserCredentials } from "@/models/Login";
+import { useRouter } from "vue-router";
+import axios from "axios";
+import config from "@/../config";
 
-const email = ref<string>('')
-const password = ref<string>('')
-const showPassword = ref<boolean>(false)
-const showError = ref<boolean>(false)
-const router = useRouter()
-const authStore = useAuthStore()
+const email = ref<string>("");
+const password = ref<string>("");
+const showPassword = ref<boolean>(false);
+const showError = ref<boolean>(false);
 
-function login(){
-const loginCredentials = new UserCredentials(email.value, password.value)
-authStore.login(loginCredentials).then(() => {
-    console.log('login success')
-    router.push('/')
-}).catch(() => {
-console.log('login error')
-showError.value = true
-})
+const router = useRouter();
+const authStore = useAuthStore();
+
+async function login() {
+  const loginCredentials = new UserCredentials(email.value, password.value);
+
+  try {
+    await authStore.login(loginCredentials);
+
+    const { data: user } = await axios.get(
+        `${config.API_URL}/users/current`,
+        { headers: authStore.authHeader() }
+    );
+
+    if (!user.gdprAccepted) {
+      router.push("/gdpr");
+    } else {
+      router.push("/");
+    }
+  } catch (err) {
+    console.error("login error", err);
+    showError.value = true;
+  }
 }
 </script>

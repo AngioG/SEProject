@@ -125,5 +125,4 @@ public class ProjectServiceTests
         verify(permissionRepository, times(1)).delete(any());
         verify(projectRepository, times(1)).delete(any());
     }
-
 }
