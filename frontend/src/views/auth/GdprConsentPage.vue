@@ -71,7 +71,7 @@ const acceptGdpr = async () => {
         { headers: authStore.authHeader() }
     );
 
-    router.push("/");
+    await router.push("/");
   } catch (err) {
     console.error("Error while accepting GDPR:", err);
     showError.value = true;
