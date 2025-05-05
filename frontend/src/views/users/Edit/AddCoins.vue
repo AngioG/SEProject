@@ -1,6 +1,6 @@
 <template>
   <v-sheet elevation="2" class="pa-4 mt-4" color="tertiary">
-    <v-card-title class="text-h5">Change Password</v-card-title>
+    <v-card-title class="text-h5">Add Imaginecoin</v-card-title>
 
     <v-text-field
         v-model="coins_amount"

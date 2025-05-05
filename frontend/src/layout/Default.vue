@@ -42,6 +42,8 @@
               <v-btn color="secondary" prepend-icon="mdi-account" to="/profile" class="mb-2">Profile</v-btn>
               <v-btn color="secondary" prepend-icon="mdi-lock" to="/profile/password" class="mb-2">Change Password</v-btn>
               <v-btn color="secondary" prepend-icon="mdi-currency-eur" to="/profile/addCoins" class="mb-2">Add ImagineCoins</v-btn>
+              <v-btn color="secondary" prepend-icon="mdi-shopping" to="/profile/purchaseHistory" class="mb-2">Purchase History</v-btn>
+
               <v-btn
                   @click="toggleTheme"
                   :color="isDark ? 'yellow' : '#3b3b3b'"

@@ -1,52 +1,49 @@
 <template>
-  <div>
-    <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%" >
-      <v-icon icon="mdi-currency-eur" style="margin-left:2%"></v-icon>
-      <v-toolbar-title>PURCHASE HISTORY</v-toolbar-title>
-    </v-toolbar>
+  <v-sheet elevation="2" class="pa-4 mt-4" color="tertiary">
+    <v-card-title class="text-h5">Purchase History</v-card-title>
     <v-table>
       <thead>
-        <tr>
-          <th class="text-left">Purchase date</th>
-          <th class="text-left">Cost in euro</th>
-          <th class="text-left">Cost in Imagine coins</th>
-          <th class="text-left"></th>
-        </tr>
+      <tr>
+        <th class="text-left">Purchase date</th>
+        <th class="text-left">Cost in euro</th>
+        <th class="text-left">Cost in Imagine coins</th>
+        <th class="text-left"></th>
+      </tr>
       </thead>
       <template v-for="(purchase, index) in purchases" :key="index">
         <tbody>
-          <tr>
-            <td>{{ formatDate(purchase.date) }}</td>
-            <td>€{{ purchase.euroPrice }}</td>
-            <td>{{ purchase.imagineCoinPrice }}</td>
-            <td>
-              <v-icon icon="mdi-information" @click="togglePurchase(index)"></v-icon>
-            </td>
-          </tr>
-          <tr v-if="showInformation[index]">
-            <td colspan="4">
-              <v-table density="compact">
-                <thead>
-                  <tr>
-                    <th class="text-left">Item name</th>
-                    <th class="text-left">Quantity</th>
-                    <th class="text-left">Unit price</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(item, i) in purchase.productList" :key="i">
-                    <td>{{ item.name }}</td>
-                    <td>{{ item.quantity }}</td>
-                    <td>€{{ item.price }}</td>
-                  </tr>
-                </tbody>
-              </v-table>
-            </td>
-          </tr> 
+        <tr>
+          <td>{{ formatDate(purchase.date) }}</td>
+          <td>€{{ purchase.euroPrice }}</td>
+          <td>{{ purchase.imagineCoinPrice }}</td>
+          <td>
+            <v-icon icon="mdi-information" @click="togglePurchase(index)"></v-icon>
+          </td>
+        </tr>
+        <tr v-if="showInformation[index]">
+          <td colspan="4">
+            <v-table density="compact">
+              <thead>
+              <tr>
+                <th class="text-left">Item name</th>
+                <th class="text-left">Quantity</th>
+                <th class="text-left">Unit price</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr v-for="(item, i) in purchase.productList" :key="i">
+                <td>{{ item.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>€{{ item.price }}</td>
+              </tr>
+              </tbody>
+            </v-table>
+          </td>
+        </tr>
         </tbody>
       </template>
     </v-table>
-  </div>
+  </v-sheet>
 </template>
 
 <script>

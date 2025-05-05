@@ -63,7 +63,7 @@
       <h2>Payment completed successfully</h2>
       <v-icon icon="mdi-check-circle" size="80" color="green" class="my-4"></v-icon>
       <p>Thank you for your purchase. You can now return to the product page.</p>
-      <v-btn color="secondary" class="mt-4" @click="goToProducts">Go back to products</v-btn>
+      <v-btn color="secondary" class="mt-4" :to="'/products'">Go back to products</v-btn>
     </div>
   </v-card>
 </template>
@@ -176,10 +176,6 @@ async function removeFromShoppingList(product: ShoppingListProduct) {
         fetchShoppingList();
       })
       .catch(error => console.error("Error deleting shopping list:", error));
-}
-
-function goToProducts() {
-  window.location.href = "/products";
 }
 
 async function getConversionRate() {

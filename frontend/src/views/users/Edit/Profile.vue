@@ -1,10 +1,10 @@
 <template>
   <v-sheet elevation="2" class="pa-4 mt-4" color="tertiary">
     <v-card-title class="text-h5">General Settings</v-card-title>
-    <v-card-subtitle class="text-subtitle-1">Firstname</v-card-subtitle>
       <v-text-field
           v-if="editWrongUser"
           v-model="currentUser.firstName"
+          label="Firstname"
           disabled
       ></v-text-field>
       <v-text-field
@@ -12,18 +12,18 @@
           v-model="currentUser.firstName"
           :rules="[required]"
       ></v-text-field>
-    <v-card-subtitle class="text-subtitle-1">Lastname</v-card-subtitle>
       <v-text-field
           v-model="currentUser.lastName"
           :rules="[required]"
+          label="lastname"
       ></v-text-field>
-    <v-card-subtitle class="text-subtitle-1">Email</v-card-subtitle>
       <v-text-field
           v-model="currentUser.email"
           disabled
+          label="email"
       ></v-text-field>
-    <v-card-subtitle class="text-subtitle-1">Imaginecoin balance</v-card-subtitle>
       <v-text-field
+          label="Imaginecoin balance"
         v-model="currentUser.imagineCoinBalance"
         disabled
       ></v-text-field>
