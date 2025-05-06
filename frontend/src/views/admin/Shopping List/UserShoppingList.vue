@@ -1,31 +1,26 @@
 <template>
-  <v-toolbar color="primary">
-    <v-icon icon="mdi-cart-outline" style="margin-left:2%"></v-icon>
-    <v-toolbar-title>Edit Shopping lists</v-toolbar-title>
-    <v-spacer></v-spacer>
-    <v-btn
-        class="mr-4" color="white"
-        variant="outlined"
-        @click="router.push('/admin/shoppingList')">
-      Back
-    </v-btn>
-  </v-toolbar>
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-cart-outline" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Edit Shopping lists</v-toolbar-title>
+    </v-toolbar>
 
-  <v-row style="margin-top:2%;margin-bottom:2%">
-    <v-col>
-      <v-btn class="mr-4" color="secondary" @click="goToProductsPage">
+    <div class="d-flex justify-space-between">
+      <v-btn
+          class="mr-4" color="secondary"
+          @click="router.push('/admin/shoppingList')">
+        Back
+      </v-btn>
+      <v-spacer></v-spacer>
+      <v-btn class="mr-4" color="primary" @click="goToProductsPage">
         <v-icon icon="mdi-plus"></v-icon>
         Add product from the stock
       </v-btn>
-    </v-col>
-    <v-spacer></v-spacer>
-    <v-col>
-      <v-btn class="mr-4" color="secondary" @click="goToThirdPartyPage">
+      <v-btn color="primary" @click="goToThirdPartyPage">
         <v-icon icon="mdi-plus"></v-icon>
         Add third party product
       </v-btn>
-    </v-col>
-  </v-row>
+    </div>
 
   <v-table density="comfortable" height="50%">
     <thead>
@@ -39,7 +34,7 @@
       <th class="Items">
         Quantity
       </th>
-      <th class="Items">
+      <th class="Items text-right">
         Actions
       </th>
     </tr>
@@ -53,21 +48,21 @@
           ? prod.product.description
           : prod.product.description.substring(0, 30) + "..."}}</td>
       <td>{{ prod.quantity }}</td>
-      <td>
-        <v-btn color="green" @click="add(prod.id)" style="margin-right:2%">
+      <td class="text-right">
+        <v-btn size="small" color="green" @click="add(prod.id)" style="margin-right:2%">
           <v-icon icon="mdi-plus"></v-icon>
         </v-btn>
-        <v-btn color="red" @click="minus(prod.id)" style="margin-right:2%">
+        <v-btn size="small" color="error" @click="minus(prod.id)" style="margin-right:2%">
           <v-icon icon="mdi-minus"></v-icon>
         </v-btn>
-        <v-btn color="red" @click="remove(prod.id)">
-          <v-icon icon="mdi-close"></v-icon>
+        <v-btn size="small" color="red" @click="remove(prod.id)">
+          <v-icon icon="mdi-delete"></v-icon>
         </v-btn>
       </td>
     </tr>
     </tbody>
   </v-table>
-
+  </v-card>
 </template>
 
 <script setup lang="ts">

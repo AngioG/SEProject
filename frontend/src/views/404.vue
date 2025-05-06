@@ -1,9 +1,12 @@
 <template>
-  <div class="not-found">
-    <h1>404 - Page Not Found</h1>
+  <v-card class="d-flex flex-column ma-4 pt-3 text-center">
+    <h1 style="color:red;">404 - Page Not Found</h1>
     <p>Sorry, we couldn't find the page you were looking for.</p>
-    <router-link to="/">Go to Homepage</router-link>
-  </div>
+    <v-btn class="ma-4" to="/">
+      <v-icon class="mr-2" icon="mdi-home"></v-icon>
+      Home
+    </v-btn>
+  </v-card>
 </template>
 
 <script>

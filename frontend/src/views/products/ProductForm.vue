@@ -1,19 +1,14 @@
 <template>
-  <v-container>
-    <v-card class="pa-4" elevation="4">
-      <v-card-title>{{ isEditing ? 'Edit Product' : 'Add New Product' }}</v-card-title>
-
+  <div class="pa-5">
+    <h2 v-if="isEditing">Edit Product</h2>
+    <h2 v-if="!isEditing">Add New Product</h2>
       <v-form ref="form" @submit.prevent="submitForm">
-        <v-btn color="primary" class="mb-3" @click="goBack">
-          Back
-        </v-btn>
-
         <v-text-field
             v-model="product.name"
             label="Product Name"
             :rules="[rules.required]"
             outlined
-            class="mb-3"
+            class="mb-3 mt-2"
         />
 
         <v-text-field
@@ -37,25 +32,21 @@
             outlined
             class="mb-3"
         />
-
-        <v-row class="mt-4" dense>
-          <v-col cols="12" sm="4">
-            <v-btn block color="secondary" @click="goToTagManagement">Manage Tags</v-btn>
-          </v-col>
-          <v-col cols="12" sm="4" v-if="isEditing">
-            <v-btn block color="orange" @click="manageBatches">Manage Batches</v-btn>
-          </v-col>
-          <v-col cols="12" sm="4">
-            <v-btn block type="submit" color="primary">{{ isEditing ? 'Update Product' : 'Add Product' }}</v-btn>
-          </v-col>
-        </v-row>
+        <div class="d-flex justify-space-between">
+          <v-btn color="secondary" class="mb-3" @click="goBack">
+            Back
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn class="mr-2"  color="tertiary" @click="goToTagManagement">Manage Tags</v-btn>
+          <v-btn class="mr-2" v-if="isEditing"  color="tertiary" @click="manageBatches">Manage Batches</v-btn>
+          <v-btn  type="submit" color="success">{{ isEditing ? 'Update Product' : 'Add Product' }}</v-btn>
+        </div>
       </v-form>
 
       <v-alert v-if="message" :type="alertType" class="mt-3">
         {{ message }}
       </v-alert>
-    </v-card>
-  </v-container>
+    </div>
 </template>
 
 <script lang="ts" setup>

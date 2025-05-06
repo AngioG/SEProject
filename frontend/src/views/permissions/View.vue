@@ -17,43 +17,37 @@
       color="error"
       title="Deleted successfully"
   ></v-alert>
-  <v-toolbar color="primary" >
-    <v-icon icon="mdi-key" style="margin-left:2%"></v-icon>
-    <v-toolbar-title>{{ permission.name }}</v-toolbar-title>
-  </v-toolbar>
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-key" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>{{ permission.name }}</v-toolbar-title>
+    </v-toolbar>
 
-  <v-row style="margin-top:3%;
-                margin-left:5%;
-                margin-right:5%">
-    <v-col cols="v-col-12">
-      <v-textarea
-          label="Description"
-          name="input-7-1"
-          variant="filled"
-          auto-grow
-          v-model="permission.description"
-      ></v-textarea>
-    </v-col>
-  </v-row>
+    <v-textarea
+        label="Description"
+        name="input-7-1"
+        variant="filled"
+        auto-grow
+        v-model="permission.description"
+    ></v-textarea>
 
-  <v-row style="margin-top:3%;margin-right:10%;margin-left:10%;" v-if="permissionStore.hasPermission('manage_permissions')">
-    <v-col cols="auto">
-      <v-btn size="x-large"
-             color="primary"
-      @click="edit()">
+    <div class="d-flex justify-space-between" v-if="permissionStore.hasPermission('manage_permissions')">
+      <v-btn class="mb-3 mr-2" color="secondary" to="/permissions">
+        <v-icon icon="mdi-arrow-left"></v-icon>BACK</v-btn>
+      <v-spacer></v-spacer>
+      <v-btn
+        color="success"
+        @click="edit()"
+        class="mr-2">
         <v-icon icon="mdi-pencil" style="margin-right: 5%"></v-icon>
-        Edit
+        Save
       </v-btn>
-    </v-col>
-    <v-spacer></v-spacer>
-    <v-col cols="auto">
-      <v-btn size="x-large" color="red"
-      @click="deleteDialog=true">
+      <v-btn color="red"
+             @click="deleteDialog=true">
         <v-icon icon="mdi-delete-alert" style="margin-right: 5%"></v-icon>
 
         Delete</v-btn>
-    </v-col>
-  </v-row>
+    </div>
 
   <v-dialog
       v-model="deleteDialog"
@@ -70,7 +64,7 @@
       </v-card-actions>
     </v-card>
   </v-dialog>
-
+  </v-card>
 </template>
 
 <script lang="ts" setup>

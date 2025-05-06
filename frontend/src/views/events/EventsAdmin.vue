@@ -86,7 +86,7 @@ const filteredEvents = computed(() => {
     const nameMatch = event.name.toLowerCase().includes(nameQuery);
 
     // Date filtering logic
-    const eventDate = event.date ? new Date(event.date) : null;
+    const eventDate = event.startTime ? new Date(event.startTime) : null;
     const start = startDate.value ? new Date(startDate.value) : null;
     const end = endDate.value ? new Date(endDate.value) : null;
 
@@ -155,12 +155,29 @@ onMounted(()=>{
 </script>
 
 <template>
-  <v-container fluid class="main-container">
-    <!-- Top Toolbar -->
-    <v-toolbar color="primary">
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
       <v-icon icon="mdi-calendar" style="margin-left:2%"></v-icon>
       <v-toolbar-title>Event Management</v-toolbar-title>
     </v-toolbar>
+
+    <div class="d-flex justify-space-between mb-4">
+      <v-btn
+          :to="'/admin'"
+          color="secondary"
+          class="mr-2 py-1">
+        <v-icon icon="mdi-arrow-left"></v-icon>
+        Back
+      </v-btn>
+      <v-spacer></v-spacer>
+
+      <v-btn color="primary"
+             variant="flat"
+             v-if="!isLoading"
+             @click="router.push({ name: 'AddEvent' })">
+        <v-icon left>mdi-plus</v-icon> Add Event
+      </v-btn>
+    </div>
 
     <!-- Loading State -->
     <v-row v-if="isLoading" justify="center">
@@ -172,9 +189,7 @@ onMounted(()=>{
 
     <!-- Event List -->
     <v-row v-else justify="center">
-      <v-col cols="12" md="10">
-        <v-card class="pa-5">
-          <v-container>
+      <v-col cols="12">
             <!-- 🔎 Search by Name -->
             <v-text-field
                 v-model="searchQuery"
@@ -208,23 +223,25 @@ onMounted(()=>{
                 ></v-text-field>
               </v-col>
             </v-row>
-            <!-- 📝 Filtered and Paginated Events -->
+        <v-card class="pa-4">
+
+        <!-- 📝 Filtered and Paginated Events -->
             <v-row v-for="(event, index) in paginatedEvents" :key="index" class="event-row">
               <!-- First row: Event Details -->
               <v-col cols="8">
                 <h3>{{ event.name }}</h3>
                 <p><strong>Description:</strong> {{ event.description }}</p>
-                <p><strong>Date:</strong> {{ formatDate(event.date) }}</p>
+                <p><strong>Start Date:</strong> {{ formatDate(event.startTime) }}</p>
+                <p><strong>End Date:</strong> {{ formatDate(event.endTime) }}</p>
                 <p><strong>Location:</strong> {{ event.location }}</p>
-                <p><strong>Duration:</strong> {{ event.duration + ' ' + 'minutes'}}</p>
                 <p><strong>Participants:</strong>
                   <span class="ma-1" v-if="event.participants.length">
                     <span v-for="user in event.participants" :key="user.id" class="mr-1">
-                      <v-chip size="small" color="black lighten-2" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
+                      <v-chip size="small" color="secondary" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
                         {{ user.firstName }} {{ user.lastName }}
                       </v-chip>
                     </span>
-                    <v-chip size="small" color="black lighten-2" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
+                    <v-chip size="small" color="secondary" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
                       +{{getParticipants(event)}} others
                     </v-chip>
                   </span>
@@ -236,8 +253,10 @@ onMounted(()=>{
 
               <!-- Actions Column: Edit and Delete buttons -->
               <v-col cols="4" class="d-flex justify-end actions-col">
-                <v-btn color="primary" icon="mdi-pencil" @click="editEvent(event.id)"></v-btn>
-                <v-btn color="red" icon="mdi-delete" @click="deleteEvent(event.id)"></v-btn>
+                <v-btn class="mr-2" color="primary" rounded="lg"
+                       size="small" icon="mdi-pencil" @click="editEvent(event.id)"></v-btn>
+                <v-btn color="red" rounded="lg"
+                       size="small" icon="mdi-delete" @click="deleteEvent(event.id)"></v-btn>
               </v-col>
 
               <!-- Second row: Event Image Display -->
@@ -250,6 +269,7 @@ onMounted(()=>{
                 <v-divider></v-divider>
               </v-col>
             </v-row>
+        </v-card>
             <!-- Pagination Controls -->
             <v-row justify="center" class="mt-5">
               <v-col cols="auto">
@@ -263,17 +283,6 @@ onMounted(()=>{
                 <p>No events found matching your search.</p>
               </v-col>
             </v-row>
-          </v-container>
-        </v-card>
-      </v-col>
-    </v-row>
-
-    <!-- Add Event Button -->
-    <v-row justify="center" class="mt-5" v-if="!isLoading">
-      <v-col cols="12" sm="6" md="4">
-        <v-btn color="green" block class="elevated-btn large-btn" @click="router.push({ name: 'AddEvent' })">
-          <v-icon left>mdi-plus</v-icon> Add Event
-        </v-btn>
       </v-col>
     </v-row>
 
@@ -283,5 +292,5 @@ onMounted(()=>{
       {{ errorMessage }}
       <v-btn color="white" text @click="snackbarVisible = false">Close</v-btn>
     </v-snackbar>
-  </v-container>
+  </v-card>
 </template>

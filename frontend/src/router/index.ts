@@ -164,6 +164,11 @@ const routes: RouteRecordRaw[] = [
                 component: () => import('@/views/admin/Settings.vue'),
             },
             {
+                path: 'reports',
+                name: 'Reports',
+                component: () => import('@/views/admin/Reports.vue'),
+            },
+            {
                 path: 'accessPortal',
                 name: 'Access portal',
                 component: () => import('@/layout/DefaultLink.vue'),

@@ -1,5 +1,4 @@
 <template>
-  <v-container>
     <v-snackbar v-model="snackbarSuccess" color="success" timeout="2000">
       {{ saveMessage }}
     </v-snackbar>
@@ -9,13 +8,14 @@
 
     <v-card elevation="4" class="pa-4">
       <v-toolbar flat color="primary" dark class="rounded mb-4">
+        <v-icon icon="mdi-shopping" style="margin-left:2%"></v-icon>
         <v-toolbar-title>Available Products</v-toolbar-title>
         <v-spacer></v-spacer>
         <v-btn
             v-if="permissionStore.hasPermission('buy_products') && !admin"
             class="mr-4"
-            color="white"
-            variant="outlined"
+            color="secondary"
+            variant="flat"
             @click="showShoppingList = !showShoppingList">
           Shopping List ({{ shoppingList.products ? totalShoppingListQuantity : 0 }})
         </v-btn>
@@ -86,7 +86,7 @@
             <v-btn
                 icon="mdi-cart-plus"
                 size="small"
-                rounded="sm"
+                rounded="lg"
                 v-if="!admin"
                 color="success"
                 @click="addToShoppingList(product)"
@@ -94,7 +94,7 @@
             <v-btn
                 icon="mdi-plus"
                 size="small"
-                rounded="sm"
+                rounded="lg"
                 v-else
                 color="success"
                 @click="addToUserShoppingList(product)"
@@ -139,7 +139,6 @@
         </div>
       </v-card>
     </v-navigation-drawer>
-  </v-container>
 </template>
 
 <script setup lang="ts">

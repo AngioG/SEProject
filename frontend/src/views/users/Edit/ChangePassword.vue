@@ -1,40 +1,36 @@
 <template>
-  <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%" >
-    <v-icon icon="mdi-lock-reset" style="margin-left:2%"></v-icon>
-    <v-toolbar-title>CHANGE PASSWORD</v-toolbar-title>
-  </v-toolbar>
+  <v-sheet elevation="2" class="pa-4 mt-4" color="tertiary">
+    <v-card-title class="text-h5">Change Password</v-card-title>
 
-
-    Current Password:
     <v-text-field
         :append-icon="showPasswordCurrent ? 'mdi-eye' : 'mdi-eye-off'"
         prepend-icon="mdi-lock"
-        label="Insert your password"
+        label="Current password"
         :type="showPasswordCurrent ? 'text' : 'password'"
         v-model="passwordCurrent"
         @click:append="showPasswordCurrent = !showPasswordCurrent"
-        style="margin-bottom:3%"
+        class="mb-1"
     ></v-text-field>
 
-  New Password:
+
   <v-text-field
       :append-icon="showPasswordNew ? 'mdi-eye' : 'mdi-eye-off'"
       prepend-icon="mdi-lock"
-      label="Password"
+      label="New password"
       :type="showPasswordNew ? 'text' : 'password'"
       v-model="passwordNew"
       @click:append="showPasswordNew = !showPasswordNew"
-      style="margin-bottom:3%"
+      class="mb-1"
   ></v-text-field>
 
-Repeat New Password:
   <v-text-field
       :append-icon="showPasswordConfirm ? 'mdi-eye' : 'mdi-eye-off'"
       prepend-icon="mdi-lock"
-      label="Confirm password"
+      label="Confirm new password"
       :type="showPasswordConfirm ? 'text' : 'password'"
       v-model="passwordConfirm"
       @click:append="showPasswordConfirm = !showPasswordConfirm"
+      class="mb-1"
   ></v-text-field>
   <v-alert
       v-model="differentPasswords"
@@ -72,6 +68,7 @@ Repeat New Password:
     <v-icon icon="mdi-plus" style="margin-right: 5%"></v-icon>
     Change Password
   </v-btn>
+  </v-sheet>
 </template>
 
 <script setup>

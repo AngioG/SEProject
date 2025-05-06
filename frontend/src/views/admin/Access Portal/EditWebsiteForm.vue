@@ -1,14 +1,9 @@
 <template>
-    <v-container>
-      <v-card class="pa-4" elevation="4">
-        <v-card-title>Edit Website</v-card-title>
-  
+  <div class="pa-5">
+    <h2>Edit Website</h2>
         <v-form ref="form" @submit.prevent="editWebsite">
-            <v-btn color="primary" :to="'/admin/accessPortal'">
-                back
-            </v-btn>
-
             <v-text-field
+                class="mt-2"
                 v-model="website.name"
                 label="Name"
                 :rules="[rules.required]"
@@ -25,20 +20,30 @@
                 label="Website link"
                 :rules="[rules.required]"
             ></v-text-field>
-         
+
+          <div class="d-flex justify-space-between">
+            <v-btn
+                color="secondary"
+                to="/admin/accessPortal"
+            >
+              Back
+            </v-btn>
+            <v-spacer></v-spacer>
             <v-btn
                 v-if="this.permissionStore.hasPermission('manage_access_portal')"
-                type="submit" color="primary"
-                class="mt-3"
-                :disabled="!isFormValid">Save changes
+                type="submit"
+                color="success"
+                :disabled="!isFormValid"
+            >
+              Save
             </v-btn>
+          </div>
         </v-form>
 
         <v-alert v-if="message" :type="alertType" class="mt-3">
           {{ message }}
         </v-alert>
-      </v-card>
-    </v-container>
+      </div>
 </template>
   
 <script>

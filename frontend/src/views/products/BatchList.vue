@@ -1,38 +1,38 @@
 <template>
-  <v-container>
-    <v-toolbar color="primary">
-      <v-icon icon="mdi-package-variant" style="margin-left:2%"></v-icon>
-      <v-toolbar-title>Batch Management</v-toolbar-title>
-    </v-toolbar>
+    <v-card elevation="4" class="pa-4">
+      <v-toolbar flat color="primary" dark class="rounded mb-4">
+        <v-icon icon="mdi-package-variant" style="margin-left:2%"></v-icon>
+        <v-toolbar-title>Batch Management</v-toolbar-title>
+      </v-toolbar>
 
-    <v-btn color="primary" class="mt-4 mr-2" @click="goBack">
+    <v-btn color="primary" class="mr-2" @click="goBack">
       <v-icon left>mdi-arrow-left</v-icon> Go back to Product Management
     </v-btn>
 
-    <v-btn color="red" class="mt-4" @click="deleteEmptyBatches">
+    <v-btn color="red" class="" @click="deleteEmptyBatches">
       <v-icon left>mdi-trash-can-outline</v-icon> Delete Empty Batches
     </v-btn>
 
-    <v-card class="mt-4">
+    <v-card class="mt-4" color="tertiary">
       <v-card-title>Valid Batches for {{ productName }}</v-card-title>
-      <v-data-table :items="validBatches" :headers="headers">
+      <v-data-table :items="validBatches" :headers="headers" class="bg-tertiary text-white">
         <template v-slot:item.expirationDate="{ item }">
           <span>{{ item.expirationDate ? new Date(item.expirationDate).toLocaleDateString() : '–' }}</span>
         </template>
         <template v-slot:item.actions="{ item }">
-          <v-btn color="blue" icon @click="openEditDialog(item)">
+          <v-btn class="mr-2" color="blue" rounded="lg" size="small" icon @click="openEditDialog(item)">
             <v-icon>mdi-pencil</v-icon>
           </v-btn>
-          <v-btn color="red" icon @click="deleteBatch(item.id)">
+          <v-btn color="red" rounded="lg" size="small" icon @click="deleteBatch(item.id)">
             <v-icon>mdi-delete</v-icon>
           </v-btn>
         </template>
       </v-data-table>
     </v-card>
 
-    <v-card class="mt-4">
+    <v-card class="mt-4" color="tertiary">
       <v-card-title>Expired Batches</v-card-title>
-      <v-data-table :items="expiredBatches" :headers="headers">
+      <v-data-table :items="expiredBatches" :headers="headers" class="bg-tertiary text-white">
         <template v-slot:item.expirationDate="{ item }">
           <span class="text-red">{{ item.expirationDate ? new Date(item.expirationDate).toLocaleDateString() : '–' }}</span>
         </template>
@@ -47,7 +47,7 @@
       </v-data-table>
     </v-card>
 
-    <v-card class="mt-4 pa-4">
+    <v-card class="mt-4 pa-4" color="tertiary">
       <v-card-title>Add New Batch</v-card-title>
       <v-form ref="form" @submit.prevent="submitBatch">
         <v-text-field v-model="newBatch.quantity" label="Quantity" type="number" outlined class="mb-3" />
@@ -73,7 +73,7 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-  </v-container>
+  </v-card>
 </template>
 
 <script>

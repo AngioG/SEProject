@@ -19,8 +19,8 @@ const event = ref({
   id: null,
   name: '',
   description: '',
-  date: '',
-  duration: 0,
+  startTime: '',
+  endTime: '',
   location: '',
   participants: new Set<{ User }>(), // Set of selected participants
   coverPictureName: '',
@@ -53,7 +53,7 @@ onMounted(async () => {
     // If no ID, create a new event
     isEditing.value = false;
     event.value = {
-      name: '', description: '', date: '', duration: 0, location: '', coverPictureURL: '', participants: [] };
+      name: '', description: '', startTime: '', endTime: '', duration: 0, location: '', coverPictureURL: '', participants: [] };
   }
 
   // Fetch list of users
@@ -76,14 +76,20 @@ const showError = (message: string) => {
 
 // Validate the form data before sending it
 const validateForm = () => {
-  if (!event.value.name || !event.value.description || !event.value.date || !event.value.duration || !event.value.location) {
+  if (!event.value.name || !event.value.description || !event.value.startTime || !event.value.endTime || !event.value.location) {
     showError('Please fill in all the required fields (name, description, date, duration, and location).');
     return false;
   }
-  if (event.value.duration<1){
-    showError("Please select a duration larger than 0 (positive numbers)")
+
+  const start = new Date(event.value.startTime);
+  const end = new Date(event.value.endTime);
+
+  if (end <= start)
+  {
+    showError('End date must be after start date!')
     return false;
   }
+
   return true
 };
 
@@ -99,8 +105,8 @@ const saveEvent = async () => {
     const eventDTO = new Event(
         event.value.name,
         event.value.description,
-        new Date(event.value.date).toISOString(),  // Convert date to ISO format
-        event.value.duration,
+        new Date(event.value.startTime).toISOString(),  // Convert date to ISO format
+        new Date(event.value.endTime).toISOString(),  // Convert date to ISO format
         event.value.location,
         event.value.coverPictureName,  // Use stored image filename
         event.value.participants,
@@ -148,18 +154,16 @@ const saveEvent = async () => {
 </script>
 
 <template>
-  <v-container>
-    <v-card class="pa-5" max-width="1000" outlined>
-      <v-card-title class="text-h5">
-        {{ isEditing ? 'Edit Event' : 'Add Event' }}
-      </v-card-title>
+  <div class="pa-5">
+    <h2 v-if="isEditing">Edit Event</h2>
+    <h2 v-if="!isEditing">Add Event</h2>
 
       <!-- Form for creating or editing an event -->
-      <v-form @submit.prevent="saveEvent">
+      <v-form @submit.prevent="saveEvent" class="mt-2">
         <v-text-field v-model="event.name" label="Event Name" required></v-text-field>
         <v-textarea v-model="event.description" label="Description" required></v-textarea>
-        <v-text-field v-model="event.date" label="Event Date and Time" type="datetime-local" required></v-text-field>
-        <v-text-field v-model="event.duration" label="Duration (minutes)" type="number" required></v-text-field>
+        <v-text-field v-model="event.startTime" label="Event Start Date and Time" type="datetime-local" required></v-text-field>
+        <v-text-field v-model="event.endTime" label="Event End Date and Time" type="datetime-local" required></v-text-field>
         <v-text-field v-model="event.location" label="Location" required></v-text-field>
 
         <!-- Image Upload -->
@@ -179,17 +183,17 @@ const saveEvent = async () => {
         ></v-select>
 
         <!-- Action buttons -->
-        <v-row class="mt-4" justify="end">
-          <v-btn color="blue" type="submit" :loading="isLoading" :disabled="isLoading">
+        <div class="d-flex justify-space-between">
+          <v-btn color="secondary" @click="router.push('/events/admin')">
+            Back
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn color="success" type="submit" :loading="isLoading" :disabled="isLoading">
             {{ isEditing ? 'Update' : 'Create' }}
           </v-btn>
-          <v-btn color="grey" class="ml-3" @click="router.push('/events/admin')">
-            Cancel
-          </v-btn>
-        </v-row>
+        </div>
       </v-form>
-    </v-card>
-  </v-container>
+    </div>
 
   <!-- Error Snackbar -->
   <v-snackbar v-model="snackbarVisible" timeout="5000" color="red" top>

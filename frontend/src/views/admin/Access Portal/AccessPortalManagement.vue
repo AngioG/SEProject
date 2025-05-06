@@ -1,17 +1,24 @@
 <template>
-  <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%">
-    <v-icon icon="mdi-cog" style="margin-left:2%"></v-icon>
-    <v-toolbar-title>WEBSITE LIST</v-toolbar-title>
-  </v-toolbar>
-  <div>
-    <v-btn style="height: inherit" @click="getWebsites">
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-cog" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>WEBSITE LIST</v-toolbar-title>
+    </v-toolbar>
+    <div class="mb-2">
+      <v-btn
+          style="height: inherit"
+          :to="'/admin'"
+          color="secondary"
+          class="mr-2 py-1">
+        <v-icon icon="mdi-arrow-left"></v-icon>
+      </v-btn>
+      <v-btn style="height: inherit" @click="getWebsites" color="tertiary" class="mr-2 py-1">
         <v-icon icon="mdi-refresh"></v-icon>
-    </v-btn>
-
-    <v-btn style="height: inherit" :to="'accessPortal/addNewWebsite'" v-if="permissionStore.hasPermission('manage_access_portal')">
+      </v-btn>
+      <v-btn class="py-1" style="height: inherit" color="tertiary" :to="'accessPortal/addNewWebsite'" v-if="permissionStore.hasPermission('manage_access_portal')">
         <v-icon icon="mdi-plus"></v-icon>
-    </v-btn>
-  </div>
+      </v-btn>
+    </div>
   <div>
     <v-table>
       <thead>
@@ -19,7 +26,7 @@
         <th class="text-left">Name</th>
         <th class="text-left">Description</th>
         <th class="text-left">Link</th>
-        <th class="text-left"></th>
+        <th class="text-right"></th>
       </tr>
       </thead>
       <tbody>
@@ -27,11 +34,11 @@
         <td>{{ website.name }}</td>
         <td>{{ website.description }}</td>
         <td>{{ website.link }}</td>
-        <td>
-          <v-btn :to="'accessPortal/editWebsite/' + website.id">
+        <td class="text-right">
+          <v-btn color="tertiary" size="small" class="mr-2" :to="'accessPortal/editWebsite/' + website.id">
             <v-icon icon="mdi-pencil"></v-icon>
           </v-btn>
-          <v-btn @click="deleteWebsite(website.id)">
+          <v-btn color="tertiary" size="small" @click="deleteWebsite(website.id)">
             <v-icon icon="mdi-delete"></v-icon>
           </v-btn>
         </td>
@@ -39,6 +46,7 @@
       </tbody>
     </v-table>
   </div>
+  </v-card>
 </template>
 
 <script lang="ts" setup>

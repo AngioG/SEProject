@@ -1,21 +1,29 @@
 <template>
-    <div>
-      <h1>Group List</h1>
-      <v-btn style="height: inherit" @click="getGroups">
+    <div class="mb-2">
+      <v-btn
+          style="height: inherit"
+          :to="'/admin'"
+          color="secondary"
+          class="mr-2 py-1">
+        <v-icon icon="mdi-arrow-left"></v-icon>
+      </v-btn>
+      <v-btn style="height: inherit" @click="getGroups" color="tertiary" class="mr-2 py-1">
           <v-icon icon="mdi-refresh"></v-icon>
       </v-btn>
   
       <v-btn v-if="this.permissionStore.hasPermission('manage_groups')"
-             style="height: inherit" :to="'groups/addGroup'">
+             style="height: inherit" :to="'groups/addGroup'"
+             color="tertiary" class="py-1">
           <v-icon icon="mdi-plus"></v-icon>
       </v-btn>
     </div>
     <div>
+      <h1>Group List</h1>
       <v-table>
         <thead>
         <tr>
           <th class="text-left">Name</th>
-          <th class="text-right">Settings</th>
+          <th class="text-right">Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -26,10 +34,12 @@
             <v-btn
                 v-if="!(group.name === 'Admins') && !(group.name === 'Users') && !(group.name === 'Pending')"
                 size="small"
-                @click="deleteGroup(group.id)">
+                @click="deleteGroup(group.id)"
+                color="red"
+                class="mr-2">
               <v-icon icon="mdi-delete"></v-icon>
             </v-btn>
-            <v-btn size="small" :to="'groups/editgroup/' + group.id">
+            <v-btn size="small" :to="'groups/editgroup/' + group.id" color="tertiary">
               <v-icon icon="mdi-dots-vertical"></v-icon>
             </v-btn>
           </td>

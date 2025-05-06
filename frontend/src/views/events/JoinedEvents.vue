@@ -108,10 +108,20 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container fluid class="main-container">
-    <v-toolbar color="primary">
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
       <v-icon icon="mdi-calendar" style="margin-left:2%"></v-icon>
       <v-toolbar-title>Events</v-toolbar-title>
+      <v-spacer></v-spacer>
+      <v-btn
+          color="secondary"
+          variant="flat"
+          prepend-icon="mdi-magnify"
+          class="text-white mr-4"
+          @click="router.push({name : 'EventsView'})"
+      >
+        Search for events
+      </v-btn>
     </v-toolbar>
 
     <!-- Loading State -->
@@ -123,34 +133,24 @@ onMounted(() => {
     </v-row>
 
     <v-row v-else justify="center">
-      <v-col cols="12" md="10">
-        <v-card class="pa-5">
-          <v-container>
-            <v-row justify="end" class="mb-5">
-              <v-btn
-                  color="secondary"
-                  prepend-icon="mdi-magnify"
-                  class="text-white"
-                  @click="router.push({name : 'EventsView'})"
-              >
-                Search for events
-              </v-btn>
-            </v-row>
+      <v-col cols="12">
+        <v-card class="pa-4">
             <!-- 📝 Filtered and Paginated Events -->
             <v-row v-if="paginatedEvents.length" v-for="(event, index) in paginatedEvents" :key="index" class="event-row">
             <v-col cols="8">
                 <h3>{{ event.name }}</h3>
                 <p><strong>Description:</strong> {{ event.description }}</p>
-                <p><strong>Date:</strong> {{ formatDate(event.date) }}</p>
+                <p><strong>Start Date:</strong> {{ formatDate(event.startTime) }}</p>
+                <p><strong>End Date:</strong> {{ formatDate(event.endTime) }}</p>
                 <p><strong>Location:</strong> {{ event.location }}</p>
                 <p><strong>Participants:</strong>
                   <span class="ma-1" v-if="event.participants.length">
                     <span v-for="user in event.participants" :key="user.id" class="mr-1">
-                      <v-chip size="small" color="black lighten-2" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
+                      <v-chip size="small" color="secondary" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
                         {{ user.firstName }} {{ user.lastName }}
                       </v-chip>
                     </span>
-                    <v-chip size="small" color="black lighten-2" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
+                    <v-chip size="small" color="secondary" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
                       +{{getParticipants(event)}} others
                     </v-chip>
                   </span>
@@ -163,6 +163,8 @@ onMounted(() => {
               <v-col cols="4" class="d-flex justify-end actions-col">
                 <v-btn
                     color="red"
+                    rounded="lg"
+                    size="small"
                     icon="mdi-account-minus"
                     @click="leaveEvent(event.id)">
                 </v-btn>
@@ -183,6 +185,7 @@ onMounted(() => {
                 <p>You have not joined any events yet.</p>
               </v-col>
             </v-row>
+        </v-card>
 
             <!-- Pagination Controls -->
             <v-row justify="center" class="mt-5">
@@ -192,11 +195,10 @@ onMounted(() => {
               </v-col>
             </v-row>
 
-          </v-container>
-        </v-card>
+
       </v-col>
     </v-row>
-  </v-container>
+  </v-card>
   <!-- Error Snackbar -->
   <v-snackbar v-model="snackbarError" timeout="3000" color="red" top>
     {{ errorMessage }}

@@ -1,13 +1,13 @@
 <template>
-  <div>
+  <v-card elevation="4" class="pa-4">
     <div v-if="!paymentCompleted">
-      <v-toolbar color="secondary" style="margin-top:3%; margin-bottom:3%">
-        <v-icon icon="mdi-currency-eur" style="margin-left:2%"></v-icon>
-        <v-toolbar-title>CHECKOUT</v-toolbar-title>
-        <v-chip variant="tonal" rounded="0" class="mx-4">
-          Your Balance: {{ currentUser.imagineCoinBalance }}
-        </v-chip>
-      </v-toolbar>
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-currency-eur" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>CHECKOUT</v-toolbar-title>
+      <v-chip variant="tonal" rounded="0" class="mx-4">
+        Your Balance: {{ currentUser.imagineCoinBalance }}
+      </v-chip>
+    </v-toolbar>
 
       <h2 class="mt-4 text-center">Shopping List</h2>
       <v-list>
@@ -30,14 +30,20 @@
                 {{ (shoppingProduct.quantity * conversion_rate * (productPrices[shoppingProduct.product.id] ?? 0)).toFixed(2) }}
                 (€{{ (shoppingProduct.quantity * (productPrices[shoppingProduct.product.id] ?? 0)).toFixed(2) }})
               </v-chip>
-              <v-btn icon="mdi-delete" rounded="0" variant="tonal" size="small" color="red" @click="removeFromShoppingList(shoppingProduct)" class="ml-2"></v-btn>
+              <v-btn
+                  icon="mdi-delete"
+                  rounded="lg"
+                  size="x-small"
+                  color="red"
+                  @click="removeFromShoppingList(shoppingProduct)"
+                  class="ml-2"></v-btn>
             </div>
           </div>
           <v-divider v-if="index < shoppingList.products.length - 1" style="opacity: 0.5;"></v-divider>
         </v-list-item>
       </v-list>
 
-      <v-card class="pa-4 ma-2" elevation="2">
+      <v-card class="pa-4 ma-2" elevation="2" color="tertiary">
         <div class="d-flex justify-space-between w-100">
           <div>Total: </div>
           <div>{{ parseFloat(totalShoppingListPrice.toFixed(2)) * conversion_rate }} (€{{ totalShoppingListPrice.toFixed(2) }})</div>
@@ -57,9 +63,9 @@
       <h2>Payment completed successfully</h2>
       <v-icon icon="mdi-check-circle" size="80" color="green" class="my-4"></v-icon>
       <p>Thank you for your purchase. You can now return to the product page.</p>
-      <v-btn color="secondary" class="mt-4" @click="goToProducts">Go back to products</v-btn>
+      <v-btn color="secondary" class="mt-4" :to="'/products'">Go back to products</v-btn>
     </div>
-  </div>
+  </v-card>
 </template>
 
 <script setup lang="ts">
@@ -170,10 +176,6 @@ async function removeFromShoppingList(product: ShoppingListProduct) {
         fetchShoppingList();
       })
       .catch(error => console.error("Error deleting shopping list:", error));
-}
-
-function goToProducts() {
-  window.location.href = "/products";
 }
 
 async function getConversionRate() {

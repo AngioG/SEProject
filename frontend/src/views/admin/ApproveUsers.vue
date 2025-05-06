@@ -1,8 +1,19 @@
 <template>
-  <v-toolbar color="primary">
-    <v-icon icon="mdi-account-plus" style="margin-left:2%"></v-icon>
-    <v-toolbar-title>Approve users</v-toolbar-title>
-  </v-toolbar>
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-account-plus" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Approve users</v-toolbar-title>
+    </v-toolbar>
+
+    <div class="mb-2">
+      <v-btn
+          style="height: inherit"
+          :to="'/admin'"
+          color="secondary"
+          class="mr-2 py-1">
+        <v-icon icon="mdi-arrow-left"></v-icon>
+      </v-btn>
+    </div>
 
   <v-alert
       style="margin-top: 5%; margin-left: 10%; margin-right: 10%;"
@@ -19,8 +30,7 @@
       <th class="text-left">First Name</th>
       <th class="text-left">Last Name</th>
       <th class="text-left">Email</th>
-      <th class="text-left">Approve</th>
-      <th class="text-left">Delete account</th>
+      <th class="text-right">Approve / Deny</th>
     </tr>
     </thead>
     <tbody>
@@ -28,15 +38,18 @@
       <td>{{ user.firstName }}</td>
       <td>{{ user.lastName }}</td>
       <td>{{ user.email }}</td>
-      <td>
-        <v-btn icon="mdi-plus" size="small" rounded="sm" @click="approve(user.id)" color="green"></v-btn>
-      </td>
-      <td>
-        <v-btn icon="mdi-cancel" size="small" rounded="sm" @click="remove(user.id)" color="red"></v-btn>
+      <td class="text-right">
+        <v-btn size="small" rounded="sm" @click="approve(user.id)" color="green" class="mr-4">
+          <v-icon icon="mdi-plus"></v-icon>
+        </v-btn>
+        <v-btn size="small" rounded="sm" @click="remove(user.id)" color="red">
+          <v-icon icon="mdi-cancel"></v-icon>
+        </v-btn>
       </td>
     </tr>
     </tbody>
   </v-table>
+  </v-card>
 </template>
 
 <script setup>

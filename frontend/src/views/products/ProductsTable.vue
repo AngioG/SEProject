@@ -1,11 +1,7 @@
 <template>
-  <v-container>
-    <v-card elevation="4" class="pa-4">
-      <v-toolbar flat color="primary" dark class="rounded mb-4">
-        <v-toolbar-title>Product List</v-toolbar-title>
-      </v-toolbar>
+      <h1>Product List</h1>
 
-      <v-row class="mb-0" align="center" justify="space-between">
+      <v-row class="mb-0 mt-2" align="center" justify="space-between">
         <v-col cols="12" sm="6">
           <v-text-field
               v-model="searchName"
@@ -38,7 +34,7 @@
           <th class="text-left">Description</th>
           <th class="text-left">Price (€)</th>
           <th class="text-left">Expiration Date</th>
-          <th class="text-left">Actions</th>
+          <th class="text-right">Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -51,22 +47,20 @@
               : 'Out of stock' }}
           </td>
           <td>{{ productExpirations[product.id] || '–' }}</td>
-          <td>
-            <v-btn icon variant="text" class="mx-1" @click="editProduct(product.id)">
-              <v-icon color="primary">mdi-pencil</v-icon>
+          <td class="text-right">
+            <v-btn size="small" color="tertiary" class="mr-2" @click="editProduct(product.id)">
+              <v-icon icon="mdi-pencil"></v-icon>
             </v-btn>
-            <v-btn icon variant="text" class="mx-1" @click="$emit('manage-batches', product.id)">
-              <v-icon color="orange">mdi-package-variant-closed</v-icon>
+            <v-btn size="small" color="tertiary" class="mr-2" @click="$emit('manage-batches', product.id)">
+              <v-icon icon="mdi-package-variant-closed"></v-icon>
             </v-btn>
-            <v-btn icon variant="text" class="mx-1" @click="deleteProduct(product.id)">
-              <v-icon color="red-darken-1">mdi-delete</v-icon>
+            <v-btn size="small" color="red"  @click="deleteProduct(product.id)">
+              <v-icon icon="mdi-delete"></v-icon>
             </v-btn>
           </td>
         </tr>
         </tbody>
       </v-table>
-    </v-card>
-  </v-container>
 </template>
 
 <script setup lang="ts">

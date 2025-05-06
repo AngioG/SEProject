@@ -14,10 +14,19 @@ import {createVuetify} from 'vuetify'
 export default createVuetify({
   theme: {
     themes: {
+      dark: {
+        colors:{
+          primary: '#1976D2',
+          secondary: '#4d93e3',
+          tertiary: '#333333',
+          background: '#535353',
+        }
+      },
       light: {
         colors: {
           primary: '#1867C0',
-          secondary: '#5CBBF6',
+          secondary: '#4fa5ff',
+          tertiary: '#f6f6f6'
         },
       },
     },

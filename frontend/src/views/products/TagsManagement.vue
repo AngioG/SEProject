@@ -1,7 +1,9 @@
 <template>
-  <v-container>
-    <v-card class="pa-4" elevation="4">
-      <v-card-title>Manage Tags</v-card-title>
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
+      <v-icon icon="mdi-tag" style="margin-left:2%"></v-icon>
+      <v-toolbar-title>Manage Tags</v-toolbar-title>
+    </v-toolbar>
 
       <v-form @submit.prevent="saveTag">
         <v-text-field
@@ -12,6 +14,8 @@
             class="mb-3"
         ></v-text-field>
 
+        <v-btn class="mb-3 mr-2" color="secondary" to="/admin/products">
+          <v-icon icon="mdi-arrow-left"></v-icon>BACK</v-btn>
         <v-btn type="submit" color="primary" class="mb-3">Add Tag</v-btn>
       </v-form>
 
@@ -21,7 +25,7 @@
           :headers="headers"
           :items="tags"
           item-value="id"
-          class="elevation-1 mt-5"
+          class="elevation-1 mt-5 bg-tertiary text-white"
           hide-default-footer
       >
         <template #item.name="{ item }">
@@ -35,16 +39,17 @@
         </template>
 
         <template #item.actions="{ item }">
-          <v-btn icon color="green" class="ma-1" @click="updateTag(item)">
-            <v-icon>mdi-content-save</v-icon>
-          </v-btn>
-          <v-btn icon color="red" class="ma-1" @click="deleteTag(item.id)">
-            <v-icon>mdi-delete</v-icon>
-          </v-btn>
+          <div class="text-right">
+            <v-btn size="small" rounded="lg" icon color="green" class="ma-1" @click="updateTag(item)">
+              <v-icon>mdi-content-save</v-icon>
+            </v-btn>
+            <v-btn size="small" rounded="lg" icon color="red" class="ma-1" @click="deleteTag(item.id)">
+              <v-icon>mdi-delete</v-icon>
+            </v-btn>
+          </div>
         </template>
       </v-data-table>
     </v-card>
-  </v-container>
 </template>
 
 <script lang="ts" setup>
@@ -59,7 +64,7 @@ const authStore = useAuthStore();
 
 const headers = [
   { title: 'Name', key: 'name' },
-  { title: 'Actions', key: 'actions', sortable: false },
+  { title: 'Actions', key: 'actions', sortable: false, align:'end'},
 ];
 
 const tags = ref<any[]>([]);

@@ -1,27 +1,26 @@
 <template>
-  <v-container>
-    <v-toolbar color="warning">
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="warning" dark class="rounded mb-4">
       <v-icon icon="mdi-calendar-alert" style="margin-left:2%"></v-icon>
       <v-toolbar-title>Expiring Batches</v-toolbar-title>
     </v-toolbar>
 
-    <v-row class="mt-4 mb-2" align="center" justify="start">
-      <v-col cols="12" md="4">
-        <v-text-field
-            v-model.number="daysAhead"
-            label="Days until expiration"
-            type="number"
-            min="1"
-            outlined
-            dense
-        />
-      </v-col>
-      <v-col cols="12" md="4">
-        <v-btn color="primary" class="mt-1" @click="fetchExpiringBatches">
-          Load Expiring Batches
-        </v-btn>
-      </v-col>
-    </v-row>
+      <v-text-field
+          v-model.number="daysAhead"
+          label="Days until expiration"
+          type="number"
+          min="1"
+          outlined
+          dense
+      />
+
+    <div>
+      <v-btn class="mb-3 mr-2" color="secondary" to="/admin/products">
+        <v-icon icon="mdi-arrow-left"></v-icon>BACK</v-btn>
+      <v-btn class="mb-3 mr-2" color="primary" @click="fetchExpiringBatches">
+        Load Expiring Batches
+      </v-btn>
+    </div>
 
     <v-alert type="info" v-if="hasFetched && batches.length === 0" class="mt-4">
       No batches expiring within the next {{ daysAhead }} days.
@@ -40,7 +39,7 @@
         {{ item.product?.name || '–' }}
       </template>
     </v-data-table>
-  </v-container>
+  </v-card>
 </template>
 
 <script setup lang="ts">

@@ -75,7 +75,7 @@ const filteredEvents = computed(() => {
     const nameMatch = event.name.toLowerCase().includes(nameQuery);
 
     // Date filtering logic
-    const eventDate = event.date ? new Date(event.date) : null;
+    const eventDate = event.startTime ? new Date(event.startTime) : null;
     const start = startDate.value ? new Date(startDate.value) : null;
     const end = endDate.value ? new Date(endDate.value) : null;
 
@@ -188,10 +188,21 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container fluid class="main-container">
-    <v-toolbar color="primary">
+  <v-card elevation="4" class="pa-4">
+    <v-toolbar flat color="primary" dark class="rounded mb-4">
       <v-icon icon="mdi-calendar" style="margin-left:2%"></v-icon>
       <v-toolbar-title>Events</v-toolbar-title>
+      <v-spacer></v-spacer>
+      <v-btn
+          v-if="permissionStore.hasPermission('join_events') && !isLoading"
+          color="secondary"
+          variant="flat"
+          prepend-icon="mdi-account-check"
+          class="text-white mr-4"
+          @click="router.push({name : 'JoinedEvents'})"
+      >
+        View My Joined Events
+      </v-btn>
     </v-toolbar>
 
     <!-- Loading State -->
@@ -203,20 +214,7 @@ onMounted(() => {
     </v-row>
 
     <v-row v-else justify="center">
-      <v-col cols="12" md="10">
-        <v-card class="pa-5">
-          <v-container>
-            <v-row justify="end" class="mb-5">
-              <v-btn
-                  v-if="permissionStore.hasPermission('join_events')"
-                  color="secondary"
-                  prepend-icon="mdi-account-check"
-                  class="text-white"
-                  @click="router.push({name : 'JoinedEvents'})"
-              >
-                View My Joined Events
-              </v-btn>
-            </v-row>
+      <v-col cols="12">
             <!-- 🔎 Search by Name -->
             <v-text-field
                 v-model="searchQuery"
@@ -250,23 +248,23 @@ onMounted(() => {
                 ></v-text-field>
               </v-col>
             </v-row>
-
+            <v-card class="pa-4">
             <!-- 📝 Filtered and Paginated Events -->
             <v-row v-for="(event, index) in paginatedEvents" :key="index" class="event-row">
               <v-col cols="8">
                 <h3>{{ event.name }}</h3>
                 <p><strong>Description:</strong> {{ event.description }}</p>
-                <p><strong>Date:</strong> {{ formatDate(event.date) }}</p>
+                <p><strong>Start Date:</strong> {{ formatDate(event.startTime) }}</p>
+                <p><strong>End Date:</strong> {{ formatDate(event.endTime) }}</p>
                 <p><strong>Location:</strong> {{ event.location }}</p>
-                <p><strong>Duration:</strong> {{ event.duration + ' ' + 'minutes'}}</p>
                 <p><strong>Participants:</strong>
                   <span class="ma-1" v-if="event.participants.length">
                     <span v-for="user in event.participants" :key="user.id" class="mr-1">
-                      <v-chip size="small" color="black lighten-2" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
+                      <v-chip size="small" color="secondary" text-color="white" v-if="user.visibleInEvents || permissionStore.isAdmin()">
                         {{ user.firstName }} {{ user.lastName }}
                       </v-chip>
                     </span>
-                    <v-chip size="small" color="black lighten-2" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
+                    <v-chip size="small" color="secondary" text-color="white" v-if="getParticipants(event)!=0 && !permissionStore.isAdmin()">
                       +{{getParticipants(event)}} others
                     </v-chip>
                   </span>
@@ -283,11 +281,15 @@ onMounted(() => {
                     v-if="!isUserParticipant(event)"
                     color="primary"
                     icon="mdi-account-plus"
+                    rounded="lg"
+                    size="small"
                     @click="joinEvent(event.id)">
                 </v-btn>
                 <v-btn
                     v-else
                     color="red"
+                    rounded="lg"
+                    size="small"
                     icon="mdi-account-minus"
                     @click="leaveEvent(event.id)">
                 </v-btn>
@@ -302,6 +304,7 @@ onMounted(() => {
                 <v-divider></v-divider>
               </v-col>
             </v-row>
+            </v-card>
             <!-- Pagination Controls -->
             <v-row justify="center" class="mt-5">
               <v-col cols="auto">
@@ -316,11 +319,9 @@ onMounted(() => {
               </v-col>
             </v-row>
 
-          </v-container>
-        </v-card>
       </v-col>
     </v-row>
-  </v-container>
+  </v-card>
   <!-- Error Snackbar -->
   <v-snackbar v-model="snackbarError" timeout="3000" color="red" top>
     {{ errorMessage }}
