@@ -80,6 +80,16 @@ const validateForm = () => {
     showError('Please fill in all the required fields (name, description, date, duration, and location).');
     return false;
   }
+
+  const start = new Date(event.value.startTime);
+  const end = new Date(event.value.endTime);
+
+  if (end <= start)
+  {
+    showError('End date must be after start date!')
+    return false;
+  }
+
   return true
 };
 

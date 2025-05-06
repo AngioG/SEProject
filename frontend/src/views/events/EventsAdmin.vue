@@ -86,7 +86,7 @@ const filteredEvents = computed(() => {
     const nameMatch = event.name.toLowerCase().includes(nameQuery);
 
     // Date filtering logic
-    const eventDate = event.date ? new Date(event.date) : null;
+    const eventDate = event.startTime ? new Date(event.startTime) : null;
     const start = startDate.value ? new Date(startDate.value) : null;
     const end = endDate.value ? new Date(endDate.value) : null;
 

@@ -17,8 +17,9 @@
 
     <v-card color="tertiary">
       <v-card-title>Stock Report</v-card-title>
-      <v-card-subtitle>Download Report in PDF format</v-card-subtitle>
-      <v-btn :disabled="st_report.length==0" @click="downloadCSV(st_report, 'stock')" class="ma-4" color="primary">Download</v-btn>
+      <v-card-subtitle>Download Report in PDF/CSV format</v-card-subtitle>
+      <v-btn :disabled="st_report.length==0" @click="downloadStockPDF(st_report)" class="my-4 ml-4" color="primary">Download PDF</v-btn>
+      <v-btn :disabled="st_report.length==0" @click="downloadCSV(st_report, 'stock')" class="ma-4" color="primary">Download CSV</v-btn>
       <v-card-subtitle>View Report</v-card-subtitle>
       <v-btn v-if="!stock" @click="stock = true;" class="ma-4" color="primary">View</v-btn>
       <v-card v-if="stock" class="ma-4 pa-4">
@@ -46,8 +47,9 @@
 
     <v-card color="tertiary" class="mt-4">
       <v-card-title>Projects Report</v-card-title>
-      <v-card-subtitle>Download Report in PDF format</v-card-subtitle>
-      <v-btn :disabled="pr_report.length==0" @click="downloadCSV(pr_report, 'project')" class="ma-4" color="primary">Download</v-btn>
+      <v-card-subtitle>Download Report in PDF/CSV format</v-card-subtitle>
+      <v-btn :disabled="pr_report.length==0" @click="downloadProjectPDF(pr_report)" class="my-4 ml-4" color="primary">Download PDF</v-btn>
+      <v-btn :disabled="pr_report.length==0" @click="downloadCSV(pr_report, 'project')" class="ma-4" color="primary">Download CSV</v-btn>
       <v-card-subtitle>View Report</v-card-subtitle>
       <v-btn v-if="!project" @click="project = true" class="ma-4" color="primary">View</v-btn>
       <v-card v-if="project" class="ma-4 pa-4">
@@ -75,8 +77,9 @@
 
     <v-card color="tertiary" class="mt-4">
       <v-card-title>Events Report</v-card-title>
-      <v-card-subtitle>Download Report in PDF format</v-card-subtitle>
-      <v-btn :disabled="ev_report.length==0" @click="downloadCSV(ev_report, 'event')"  class="ma-4" color="primary">Download</v-btn>
+      <v-card-subtitle>Download Report in PDF/CSV format</v-card-subtitle>
+      <v-btn :disabled="ev_report.length==0" @click="downloadEventPDF(ev_report)"  class="my-4 ml-4" color="primary">Download PDF</v-btn>
+      <v-btn :disabled="ev_report.length==0" @click="downloadCSV(ev_report, 'event')"  class="ma-4" color="primary">Download CSV</v-btn>
       <v-card-subtitle>View Report</v-card-subtitle>
       <v-btn v-if="!event" @click="event = true" class="ma-4" color="primary">View</v-btn>
       <v-card v-if="event" class="ma-4 pa-4">
@@ -188,6 +191,72 @@ function downloadCSV(report: string, name: string) {
   link.click();
   document.body.removeChild(link);
 }
+
+async function downloadProjectPDF(report: string) {
+  try {
+    const response = await axios.get(config['API_URL'] + '/api/reporting/ProjectReport/PDF?data=' + encodeURIComponent(report), {
+      headers: auth.authHeader(),
+      responseType: 'blob', // Important!
+    });
+
+    const blob = new Blob([response.data], { type: 'application/pdf' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'project_report.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(link.href); // Clean up
+
+  } catch (error) {
+    console.error('Download failed:', error);
+  }
+}
+
+async function downloadEventPDF(report: string) {
+  try {
+    const response = await axios.get(config['API_URL'] + '/api/reporting/EventReport/PDF?data=' + encodeURIComponent(report), {
+      headers: auth.authHeader(),
+      responseType: 'blob', // Important!
+    });
+
+    const blob = new Blob([response.data], { type: 'application/pdf' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'event_report.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(link.href); // Clean up
+
+  } catch (error) {
+    console.error('Download failed:', error);
+  }
+}
+
+async function downloadStockPDF(report: string) {
+  try {
+    const response = await axios.get(config['API_URL'] + '/api/reporting/StockReport/PDF?data=' + encodeURIComponent(report), {
+      headers: auth.authHeader(),
+      responseType: 'blob', // Important!
+    });
+
+    const blob = new Blob([response.data], { type: 'application/pdf' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'stock_report.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(link.href); // Clean up
+
+  } catch (error) {
+    console.error('Download failed:', error);
+  }
+}
+
+
+
 
 onMounted(()=>{
   getProjectReport();
