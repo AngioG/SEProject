@@ -41,7 +41,7 @@
             <v-card key="1" class="d-flex flex-column mt-4 pa-2">
               <v-btn color="secondary" prepend-icon="mdi-account" to="/profile" class="mb-2">Profile</v-btn>
               <v-btn color="secondary" prepend-icon="mdi-lock" to="/profile/password" class="mb-2">Change Password</v-btn>
-              <v-btn color="secondary" prepend-icon="mdi-currency-eur" to="/profile/addCoins" class="mb-2">Add ImagineCoins</v-btn>
+              <v-btn  v-if="permissionStore.hasPermission('add_money_paypal')" color="secondary" prepend-icon="mdi-currency-eur" to="/profile/addCoins" class="mb-2">Add ImagineCoins</v-btn>
               <v-btn color="secondary" prepend-icon="mdi-shopping" to="/profile/purchaseHistory" class="mb-2">Purchase History</v-btn>
 
               <v-btn
