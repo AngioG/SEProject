@@ -49,7 +49,7 @@
     <h2>9. Contact</h2>
     <p>
       For any questions or requests related to your data, contact the project supervisor:<br />
-      <strong>Email:</strong> <a href="mailto:thomas.huybrechts@uantwerpen.be">thomas.huybrechts@uantwerpen.be</a><br />
+      <strong>Email:</strong> <a href="mailto:privacy@example.test">privacy@example.test</a><br />
       <strong>Address:</strong> Groenenborgerlaan 171, 2020 Antwerp, Belgium
     </p>
   </div>

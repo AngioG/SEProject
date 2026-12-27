@@ -1,0 +1,16 @@
+# Environment variables
+**/.env
+**/.env.*
+!**/.env.example
+
+# IDE
+.idea/
+*.iml
+
+# Local databases
+backend/data/
+
+# Build artifacts
+**/target/
+**/node_modules/
+**/dist/
